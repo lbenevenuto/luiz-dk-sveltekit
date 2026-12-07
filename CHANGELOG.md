@@ -1,3 +1,7 @@
+## [1.8.6](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.8.5...v1.8.6) (2026-12-07)
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.8.5...v1.8.6
+
 ## [1.8.5](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.8.4...v1.8.5) (2026-11-22)
 
 **Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.8.4...v1.8.5
