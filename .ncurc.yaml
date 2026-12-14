@@ -33,3 +33,8 @@ reject:
   # out of scope for a routine pass; adapter-cloudflare@8+ goes with it.
   - '@sveltejs/kit'
   - '@sveltejs/adapter-cloudflare'
+  # @semantic-release/changelog@8 and @semantic-release/git@12 require node
+  # >=26.13 (same constraint as semantic-release@26 above); the CI release job
+  # runs on Node 22. Revisit together with the semantic-release 26 move.
+  - '@semantic-release/changelog'
+  - '@semantic-release/git'
