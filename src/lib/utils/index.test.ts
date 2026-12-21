@@ -85,7 +85,7 @@ vi.mock('$lib/adapters/factory', () => ({
 vi.mock('$lib/server/db/queries/urls', () => ({
 	getUrlByShortCode: vi.fn(),
 	insertUrl: vi.fn(),
-	deleteUrlById: vi.fn(),
+	renewExpiredUrl: vi.fn(),
 	findExistingUrl: vi.fn()
 }));
 
@@ -123,34 +123,30 @@ describe('createShortUrl', () => {
 			expect(result).toEqual({ shortCode: 'newcode', isExisting: false, expiresAt: null });
 		});
 
-		it('lets the owner reuse their own expired custom code', async () => {
-			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(
-				mockUrl({ id: 5, shortCode: 'sale', userId: 'user123', expiresAt: new Date(Date.now() - 1000) })
-			);
+		it('renews an expired custom code in place, so the code is never free for others', async () => {
+			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(mockUrl({ shortCode: 'sale', userId: 'user123' }));
+			vi.mocked(queries.renewExpiredUrl).mockResolvedValue(true);
 
 			const result = await createShortUrl('https://example.com/new', null, mockPlatform, mockDb, 'user123', 'sale');
 
-			expect(queries.deleteUrlById).toHaveBeenCalledWith(mockDb, 5);
-			expect(queries.insertUrl).toHaveBeenCalledWith(
-				mockDb,
-				expect.objectContaining({ shortCode: 'sale', originalUrl: 'https://example.com/new', userId: 'user123' })
-			);
+			expect(queries.renewExpiredUrl).toHaveBeenCalledWith(mockDb, {
+				shortCode: 'sale',
+				userId: 'user123',
+				originalUrl: 'https://example.com/new',
+				expiresAt: null
+			});
+			expect(queries.insertUrl).not.toHaveBeenCalled();
 			expect(result).toEqual({ shortCode: 'sale', isExisting: false, expiresAt: null });
 		});
 
-		it.each([
-			['another user owns the expired code', 'other', -1000],
-			['the expired code is anonymous', null, -1000],
-			['their own code has not expired yet', 'user123', 60000]
-		])('keeps the conflict when %s', async (_case, owner, expiresInMs) => {
-			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(
-				mockUrl({ shortCode: 'sale', userId: owner, expiresAt: new Date(Date.now() + expiresInMs) })
-			);
+		it('keeps the conflict when the existing code cannot be renewed', async () => {
+			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(mockUrl({ shortCode: 'sale', userId: 'other' }));
+			vi.mocked(queries.renewExpiredUrl).mockResolvedValue(false);
 
 			await expect(
 				createShortUrl('https://example.com/new', null, mockPlatform, mockDb, 'user123', 'sale')
 			).rejects.toThrow(ShortCodeConflictError);
-			expect(queries.deleteUrlById).not.toHaveBeenCalled();
+			expect(queries.insertUrl).not.toHaveBeenCalled();
 		});
 
 		it('maps a unique violation on insert to ShortCodeConflictError', async () => {

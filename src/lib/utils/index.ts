@@ -2,7 +2,7 @@ import { getCacheAdapter, getIdGeneratorAdapter } from '$lib/adapters/factory';
 import { generateShortCode } from './hashids';
 import type { DrizzleClient } from '$lib/server/db/client';
 
-import { getUrlByShortCode, insertUrl, deleteUrlById, findExistingUrl } from '$lib/server/db/queries/urls';
+import { getUrlByShortCode, insertUrl, renewExpiredUrl, findExistingUrl } from '$lib/server/db/queries/urls';
 
 export { normalizeUrl } from './validation';
 
@@ -45,14 +45,16 @@ export const createShortUrl = async (
 		const existing = await getUrlByShortCode(db, customCode);
 
 		if (existing) {
-			// Click analytics are keyed by code, so only the original owner may take over an expired one.
-			const isOwnExpired =
+			const renewed =
 				userId !== null &&
-				existing.userId === userId &&
-				existing.expiresAt !== null &&
-				existing.expiresAt.getTime() <= Date.now();
-			if (!isOwnExpired) throw new ShortCodeConflictError(customCode);
-			await deleteUrlById(db, existing.id);
+				(await renewExpiredUrl(db, {
+					shortCode: customCode,
+					originalUrl: normalizedUrl,
+					userId,
+					expiresAt: expiresAtDate
+				}));
+			if (!renewed) throw new ShortCodeConflictError(customCode);
+			return { shortCode: customCode, isExisting: false, expiresAt };
 		}
 
 		try {

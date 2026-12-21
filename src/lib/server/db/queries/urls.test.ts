@@ -9,6 +9,7 @@ import {
 	deleteUrlById,
 	insertUrl,
 	findExistingUrl,
+	renewExpiredUrl,
 	searchUrls
 } from './urls';
 
@@ -233,6 +234,33 @@ describe('url queries against SQLite', () => {
 		const page = await searchUrls(db, { page: 2, pageSize: 3 });
 		expect(page).toMatchObject({ total: 5, totalPages: 2 });
 		expect(page.urls).toHaveLength(2);
+	});
+
+	it('renewExpiredUrl replaces only an expired link of the same owner', async () => {
+		const past = new Date(Date.now() - 86_400_000);
+		for (const [shortCode, userId] of [
+			['sale', 'u1'],
+			['anonsale', null]
+		] as const) {
+			await insertUrl(db, { shortCode, originalUrl: 'https://example.com/old', userId, expiresAt: past });
+		}
+		const renew = (shortCode: string, userId: string) =>
+			renewExpiredUrl(db, { shortCode, userId, originalUrl: 'https://example.com/new', expiresAt: null });
+
+		expect(await renew('sale', 'u2')).toBe(false);
+		expect(await renew('anonsale', 'u1')).toBe(false);
+		expect(await renew('mine1', 'u1')).toBe(false);
+		expect(await renew('mine2', 'u1')).toBe(false);
+		expect((await getUrlByShortCode(db, 'sale'))?.originalUrl).toBe('https://example.com/old');
+
+		expect(await renew('sale', 'u1')).toBe(true);
+		expect(await getUrlByShortCode(db, 'sale')).toMatchObject({
+			originalUrl: 'https://example.com/new',
+			userId: 'u1',
+			expiresAt: null
+		});
+		// Already renewed, so a second concurrent request must not overwrite it.
+		expect(await renew('sale', 'u1')).toBe(false);
 	});
 
 	it('getShortCodeOwners maps each code to its owner, null for anonymous', async () => {
