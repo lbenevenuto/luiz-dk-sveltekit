@@ -169,16 +169,15 @@ describe('createShortUrl', () => {
 			expect(result.shortCode).toBe('free');
 		});
 
-		it('returns immediately if found in cache (non-expiring)', async () => {
-			const mockCache = { get: vi.fn().mockResolvedValue('cachehit'), set: vi.fn(), delete: vi.fn() };
+		it('looks for an existing link in the database, never in the cache', async () => {
+			const mockCache = { get: vi.fn().mockResolvedValue('deleted'), set: vi.fn(), delete: vi.fn() };
 			vi.mocked(factory.getCacheAdapter).mockResolvedValue(mockCache);
+			vi.mocked(queries.findExistingUrl).mockResolvedValue(mockUrl({ shortCode: 'dbhit' }));
 
 			const result = await createShortUrl('https://example.com', null, mockPlatform, mockDb);
 
-			expect(mockCache.get).toHaveBeenCalledWith('url:anon:https://example.com:permanent');
-			expect(result).toEqual({ shortCode: 'cachehit', isExisting: true, expiresAt: null });
-			// Ensure DB was not queried
-			expect(queries.findExistingUrl).not.toHaveBeenCalled();
+			expect(result).toEqual({ shortCode: 'dbhit', isExisting: true, expiresAt: null });
+			expect(mockCache.get).not.toHaveBeenCalled();
 		});
 
 		it('caches and returns existing non-expired DB entry (user)', async () => {
@@ -193,7 +192,7 @@ describe('createShortUrl', () => {
 				userId: 'user123',
 				expiring: false
 			});
-			expect(mockCache.set).toHaveBeenCalledWith('url:user123:https://example.com:permanent', 'dbhit', 604800);
+			expect(mockCache.set.mock.calls).toEqual([['redirect:dbhit', 'https://example.com', 604800]]);
 			expect(result).toEqual({ shortCode: 'dbhit', isExisting: true, expiresAt: null });
 		});
 
@@ -227,7 +226,7 @@ describe('createShortUrl', () => {
 				userId: null,
 				expiresAt: null
 			});
-			expect(mockCache.set).toHaveBeenCalledWith('url:anon:https://example.com:permanent', 'newgen', 604800);
+			expect(mockCache.set.mock.calls).toEqual([['redirect:newgen', 'https://example.com', 604800]]);
 			expect(result).toEqual({ shortCode: 'newgen', isExisting: false, expiresAt: null });
 		});
 
