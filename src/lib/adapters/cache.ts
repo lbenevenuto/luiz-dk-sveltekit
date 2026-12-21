@@ -65,10 +65,7 @@ export class KVAdapter implements CacheAdapter {
 	}
 
 	async delete(key: string): Promise<void> {
-		try {
-			await this.kv.delete(key);
-		} catch (error) {
-			logger.error('cache.kv.delete_failed', { key, error: getErrorMessage(error) });
-		}
+		// Unlike get and set this must not fail open: the caller has to know the entry is still served.
+		await this.kv.delete(key);
 	}
 }

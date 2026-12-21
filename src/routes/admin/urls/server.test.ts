@@ -1,11 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'svelte/server';
 
-const { mockSearchUrls, mockGetOwners } = vi.hoisted(() => ({ mockSearchUrls: vi.fn(), mockGetOwners: vi.fn() }));
+const { mockSearchUrls, mockGetOwners, mockDeleteUrlById, mockCacheDelete } = vi.hoisted(() => ({
+	mockSearchUrls: vi.fn(),
+	mockGetOwners: vi.fn(),
+	mockDeleteUrlById: vi.fn(),
+	mockCacheDelete: vi.fn()
+}));
 
-vi.mock('$lib/server/db/queries/urls', () => ({ searchUrls: mockSearchUrls }));
+vi.mock('$lib/server/db/queries/urls', () => ({ searchUrls: mockSearchUrls, deleteUrlById: mockDeleteUrlById }));
 vi.mock('$lib/server/clerk', () => ({ getOwners: mockGetOwners }));
+vi.mock('$lib/adapters/factory', () => ({ getCacheAdapter: async () => ({ delete: mockCacheDelete }) }));
+vi.mock('$lib/server/logger', () => ({ logger: { info: vi.fn(), error: vi.fn() } }));
 
-import { load } from './+page.server';
+import { actions, load } from './+page.server';
+import AdminUrls from './+page.svelte';
 
 const runLoad = (search: string, role: 'admin' | 'user' = 'admin', platform?: unknown) =>
 	load({
@@ -42,5 +51,96 @@ describe('admin urls load', () => {
 
 		expect(mockGetOwners).toHaveBeenCalledWith({ env: {} }, ['u_a', 'u_f']);
 		expect(result.owners).toEqual({ u_a: { name: 'Luiz B' } });
+	});
+});
+
+describe('admin urls delete action', () => {
+	const runDelete = (body: Record<string, string>, role: 'admin' | 'user' = 'admin') =>
+		actions.delete({
+			request: new Request('https://luiz.dk/admin/urls?/delete', { method: 'POST', body: new URLSearchParams(body) }),
+			platform: { env: {} },
+			locals: { db: {}, auth: { userId: 'u1', role } }
+		} as unknown as Parameters<typeof actions.delete>[0]);
+
+	beforeEach(() => {
+		vi.resetAllMocks();
+	});
+
+	it('rejects non-admins before deleting anything', async () => {
+		await expect(runDelete({ id: '5', shortCode: 'phish' }, 'user')).rejects.toMatchObject({ status: 403 });
+		expect(mockDeleteUrlById).not.toHaveBeenCalled();
+		expect(mockCacheDelete).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		{ id: '', shortCode: 'phish' },
+		{ id: '5', shortCode: 'not a code' }
+	])('rejects an invalid request: %o', async (body) => {
+		await expect(runDelete(body)).resolves.toMatchObject({ status: 400 });
+		expect(mockDeleteUrlById).not.toHaveBeenCalled();
+	});
+
+	it('deletes the row first, then the cached redirect, so a visit cannot cache it again', async () => {
+		await expect(runDelete({ id: '5', shortCode: 'phish' })).resolves.toEqual({ success: true });
+
+		expect(mockDeleteUrlById).toHaveBeenCalledWith({}, 5);
+		expect(mockCacheDelete).toHaveBeenCalledWith('redirect:phish');
+		expect(mockDeleteUrlById.mock.invocationCallOrder[0]).toBeLessThan(mockCacheDelete.mock.invocationCallOrder[0]);
+	});
+
+	it('keeps the cache untouched when the database delete fails', async () => {
+		mockDeleteUrlById.mockRejectedValue(new Error('d1 down'));
+
+		await expect(runDelete({ id: '5', shortCode: 'phish' })).resolves.toMatchObject({
+			status: 500,
+			data: { error: 'Failed to delete /s/phish.' }
+		});
+		expect(mockCacheDelete).not.toHaveBeenCalled();
+	});
+
+	it('says the link is still cached when only the cache delete fails', async () => {
+		mockCacheDelete.mockRejectedValue(new Error('kv down'));
+
+		await expect(runDelete({ id: '5', shortCode: 'phish' })).resolves.toMatchObject({
+			status: 500,
+			data: { error: expect.stringContaining('may still redirect') }
+		});
+	});
+
+	it('renders a two-step delete per link and shows action errors', () => {
+		const { body } = render(AdminUrls, {
+			props: {
+				params: {},
+				data: {
+					urls: [
+						{
+							id: 5,
+							shortCode: 'phish',
+							originalUrl: 'https://example.com',
+							createdAt: new Date(),
+							updatedAt: new Date(),
+							expiresAt: null,
+							userId: null
+						}
+					],
+					total: 1,
+					page: 1,
+					pageSize: 10,
+					totalPages: 1,
+					owners: {},
+					q: '',
+					userIdFilter: '',
+					anonymous: false,
+					clerkPublishableKey: '',
+					clerkFrontendApi: ''
+				},
+				form: { error: 'Failed to delete /s/phish.' }
+			}
+		});
+
+		expect(body).toMatch(/<details>[\s\S]*<summary[\s\S]*<\/summary>[\s\S]*action="\?\/delete"[\s\S]*<\/details>/);
+		expect(body).toContain('name="id" value="5"');
+		expect(body).toContain('aria-label="Delete /s/phish"');
+		expect(body).toMatch(/role="alert"[\s\S]*Failed to delete \/s\/phish\./);
 	});
 });

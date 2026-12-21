@@ -27,13 +27,16 @@ describe('KVAdapter', () => {
 		delete: vi.fn().mockRejectedValue(failing)
 	} as unknown as KVNamespace;
 
-	it('fails open and logs when KV errors', async () => {
+	it('fails open and logs when KV reads or writes error', async () => {
 		const cache = new KVAdapter(kv);
 
 		expect(await cache.get('k')).toBeNull();
 		await expect(cache.set('k', 'v', 60)).resolves.toBeUndefined();
-		await expect(cache.delete('k')).resolves.toBeUndefined();
-		expect(logger.error).toHaveBeenCalledTimes(3);
+		expect(logger.error).toHaveBeenCalledTimes(2);
+	});
+
+	it('reports a failed delete, since the caller must know the entry is still served', async () => {
+		await expect(new KVAdapter(kv).delete('k')).rejects.toThrow('kv down');
 	});
 
 	it('passes the TTL through to KV', async () => {
