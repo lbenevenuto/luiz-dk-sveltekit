@@ -55,6 +55,15 @@
 	{#if form?.error}
 		<div role="alert" class="rounded-lg border border-red-800 bg-red-900/20 p-4">
 			<p class="text-red-400">{form.error}</p>
+			{#if form.retry}
+				<form method="POST" action="?/delete" use:enhance class="mt-2">
+					<input type="hidden" name="id" value={form.retry.id} />
+					<input type="hidden" name="shortCode" value={form.retry.shortCode} />
+					<button type="submit" class="rounded-md bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-500">
+						Retry
+					</button>
+				</form>
+			{/if}
 		</div>
 	{/if}
 

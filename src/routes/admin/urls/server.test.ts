@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'svelte/server';
 
 const { mockSearchUrls, mockGetOwners, mockDeleteUrlById, mockCacheDelete } = vi.hoisted(() => ({
@@ -55,16 +55,20 @@ describe('admin urls load', () => {
 });
 
 describe('admin urls delete action', () => {
+	const waitUntil = vi.fn();
 	const runDelete = (body: Record<string, string>, role: 'admin' | 'user' = 'admin') =>
 		actions.delete({
 			request: new Request('https://luiz.dk/admin/urls?/delete', { method: 'POST', body: new URLSearchParams(body) }),
-			platform: { env: {} },
+			platform: { env: {}, ctx: { waitUntil } },
 			locals: { db: {}, auth: { userId: 'u1', role } }
 		} as unknown as Parameters<typeof actions.delete>[0]);
 
 	beforeEach(() => {
 		vi.resetAllMocks();
+		vi.useFakeTimers();
 	});
+
+	afterEach(() => vi.useRealTimers());
 
 	it('rejects non-admins before deleting anything', async () => {
 		await expect(runDelete({ id: '5', shortCode: 'phish' }, 'user')).rejects.toMatchObject({ status: 403 });
@@ -80,12 +84,24 @@ describe('admin urls delete action', () => {
 		expect(mockDeleteUrlById).not.toHaveBeenCalled();
 	});
 
-	it('deletes the row first, then the cached redirect, so a visit cannot cache it again', async () => {
+	it('deletes the row first, then the cached redirect', async () => {
 		await expect(runDelete({ id: '5', shortCode: 'phish' })).resolves.toEqual({ success: true });
 
 		expect(mockDeleteUrlById).toHaveBeenCalledWith({}, 5);
 		expect(mockCacheDelete).toHaveBeenCalledWith('redirect:phish');
 		expect(mockDeleteUrlById.mock.invocationCallOrder[0]).toBeLessThan(mockCacheDelete.mock.invocationCallOrder[0]);
+	});
+
+	it('clears the cache again later, in case a visit in progress wrote the redirect back', async () => {
+		await runDelete({ id: '5', shortCode: 'phish' });
+		expect(mockCacheDelete).toHaveBeenCalledTimes(1);
+
+		mockCacheDelete.mockRejectedValueOnce(new Error('kv down'));
+		await vi.advanceTimersByTimeAsync(5000);
+
+		expect(mockCacheDelete.mock.calls).toEqual([['redirect:phish'], ['redirect:phish']]);
+		// A rejection here would surface as an unhandled error in the Worker.
+		await expect(waitUntil.mock.calls[0][0]).resolves.toBeUndefined();
 	});
 
 	it('keeps the cache untouched when the database delete fails', async () => {
@@ -103,8 +119,34 @@ describe('admin urls delete action', () => {
 
 		await expect(runDelete({ id: '5', shortCode: 'phish' })).resolves.toMatchObject({
 			status: 500,
-			data: { error: expect.stringContaining('may still redirect') }
+			data: { error: expect.stringContaining('may still redirect'), retry: { id: 5, shortCode: 'phish' } }
 		});
+	});
+
+	it('offers a retry in the error itself, since the deleted row is no longer listed', () => {
+		const { body } = render(AdminUrls, {
+			props: {
+				params: {},
+				data: {
+					urls: [],
+					total: 0,
+					page: 1,
+					pageSize: 10,
+					totalPages: 0,
+					owners: {},
+					q: '',
+					userIdFilter: '',
+					anonymous: false,
+					clerkPublishableKey: '',
+					clerkFrontendApi: ''
+				},
+				form: { error: '/s/phish may still redirect.', retry: { id: 5, shortCode: 'phish' } }
+			}
+		});
+
+		expect(body).toMatch(/role="alert"[\s\S]*action="\?\/delete"[\s\S]*Retry/);
+		expect(body).toContain('name="id" value="5"');
+		expect(body).toContain('name="shortCode" value="phish"');
 	});
 
 	it('renders a two-step delete per link and shows action errors', () => {

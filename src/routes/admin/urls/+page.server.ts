@@ -18,10 +18,18 @@ const searchParamsSchema = z.object({
 	pageSize: pageSizeSchema.optional()
 });
 
+// Long enough for a visit in progress to finish, and within the 30 seconds waitUntil allows.
+const SECOND_CACHE_CLEAR_MS = 5000;
+
 const deleteSchema = z.object({
 	id: z.coerce.number().int().positive(),
 	shortCode: z.string().regex(SHORT_CODE_REGEX)
 });
+
+interface DeleteFailure {
+	error: string;
+	retry?: z.infer<typeof deleteSchema>;
+}
 
 export const load: PageServerLoad = async ({ url, locals, platform }) => {
 	requireAdmin(locals);
@@ -69,26 +77,38 @@ export const actions = {
 		requireAdmin(locals);
 
 		const parsed = deleteSchema.safeParse(Object.fromEntries(await request.formData()));
-		if (!parsed.success) return fail(400, { error: 'Invalid delete request.' });
+		if (!parsed.success) return fail<DeleteFailure>(400, { error: 'Invalid delete request.' });
 		const { id, shortCode } = parsed.data;
 
 		try {
 			await deleteUrlById(locals.db, id);
 		} catch (error) {
 			logger.error('admin.urls.delete_failed', { shortCode, error: getErrorMessage(error) });
-			return fail(500, { error: `Failed to delete /s/${shortCode}.` });
+			return fail<DeleteFailure>(500, { error: `Failed to delete /s/${shortCode}.` });
 		}
+
+		const clearCache = async () => {
+			const cacheAdapter = await getCacheAdapter(platform);
+			await cacheAdapter?.delete(`redirect:${shortCode}`);
+		};
+		const logCacheError = (error: unknown) =>
+			logger.error('admin.urls.cache_delete_failed', { shortCode, error: getErrorMessage(error) });
 
 		// Row first: a visit after the cache delete would otherwise read the row and cache it again.
 		try {
-			const cacheAdapter = await getCacheAdapter(platform);
-			await cacheAdapter?.delete(`redirect:${shortCode}`);
+			await clearCache();
 		} catch (error) {
-			logger.error('admin.urls.cache_delete_failed', { shortCode, error: getErrorMessage(error) });
-			return fail(500, {
-				error: `/s/${shortCode} is deleted but still cached, so it may still redirect. Click Delete again to retry.`
+			logCacheError(error);
+			return fail<DeleteFailure>(500, {
+				error: `/s/${shortCode} is deleted but still cached, so it may still redirect.`,
+				retry: { id, shortCode }
 			});
 		}
+
+		// A visit that read the row just before it was deleted can still write the redirect back, so clear it twice.
+		platform?.ctx.waitUntil(
+			new Promise((resolve) => setTimeout(resolve, SECOND_CACHE_CLEAR_MS)).then(clearCache).catch(logCacheError)
+		);
 
 		logger.info('admin.urls.deleted', { shortCode, adminId: locals.auth.userId });
 		return { success: true };
