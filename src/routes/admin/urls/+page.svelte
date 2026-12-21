@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { formatDate } from '$lib/utils/date';
 	import { ALLOWED_PAGE_SIZES } from '$lib/utils/constants';
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	let { data, form }: PageProps = $props();
 	let searchInput = $derived(data.q);
 
 	function buildUrl(overrides: Record<string, string | undefined>) {
@@ -50,6 +51,21 @@
 			{data.total} URL{data.total !== 1 ? 's' : ''} found
 		</div>
 	</div>
+
+	{#if form?.error}
+		<div role="alert" class="rounded-lg border border-red-800 bg-red-900/20 p-4">
+			<p class="text-red-400">{form.error}</p>
+			{#if form.retry}
+				<form method="POST" action="?/delete" use:enhance class="mt-2">
+					<input type="hidden" name="id" value={form.retry.id} />
+					<input type="hidden" name="shortCode" value={form.retry.shortCode} />
+					<button type="submit" class="rounded-md bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-500">
+						Retry
+					</button>
+				</form>
+			{/if}
+		</div>
+	{/if}
 
 	<!-- Search & Filters -->
 	<div class="rounded-lg bg-gray-800 p-4">
@@ -112,7 +128,7 @@
 			<table class="w-full">
 				<thead class="bg-gray-700">
 					<tr>
-						{#each ['Short Code', 'Original URL', 'User', 'Created', 'Expires'] as heading (heading)}
+						{#each ['Short Code', 'Original URL', 'User', 'Created', 'Expires', 'Actions'] as heading (heading)}
 							<th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-300 uppercase">
 								{heading}
 							</th>
@@ -181,6 +197,27 @@
 								{:else}
 									<span class="text-sm text-gray-500">Never</span>
 								{/if}
+							</td>
+							<td class="px-6 py-4 text-sm whitespace-nowrap">
+								<!-- Two steps in plain HTML: a confirm() dialog would be skipped until the page's scripts have loaded. -->
+								<details>
+									<summary
+										aria-label="Delete /s/{url.shortCode}"
+										class="cursor-pointer text-red-400 transition-colors hover:text-red-300"
+									>
+										Delete
+									</summary>
+									<form method="POST" action="?/delete" use:enhance class="mt-2">
+										<input type="hidden" name="id" value={url.id} />
+										<input type="hidden" name="shortCode" value={url.shortCode} />
+										<button
+											type="submit"
+											class="rounded-md bg-red-600 px-3 py-1 font-medium text-white hover:bg-red-500"
+										>
+											Delete permanently
+										</button>
+									</form>
+								</details>
 							</td>
 						</tr>
 					{/each}

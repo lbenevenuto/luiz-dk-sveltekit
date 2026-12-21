@@ -67,18 +67,11 @@ export const createShortUrl = async (
 		return { shortCode: customCode, isExisting: false, expiresAt: expiresAt ?? null };
 	}
 
-	// Scoped by owner: a code belongs to whoever created it, so it must never be handed to another user.
-	const cacheKey = `url:${userId ?? 'anon'}:${normalizedUrl}:permanent`;
 	const hashSalt = platform?.env?.SALT || 'abd';
 
 	const cacheAdapter = await getCacheAdapter(platform);
-	if (cacheAdapter && !expiresAt) {
-		const cachedCode = await cacheAdapter.get(cacheKey);
-		if (cachedCode) {
-			return { shortCode: cachedCode, isExisting: true, expiresAt: null };
-		}
-	}
 
+	// Scoped by owner: a code belongs to whoever created it, so it must never be handed to another user.
 	// Expiring links are never reused: the caller asked for this specific expiry.
 	const existing = expiresAt
 		? undefined
@@ -86,8 +79,7 @@ export const createShortUrl = async (
 
 	if (existing) {
 		if (cacheAdapter) {
-			await cacheAdapter.set(cacheKey, existing.shortCode, 604800); // 7 days
-			await cacheAdapter.set(`redirect:${existing.shortCode}`, normalizedUrl, 604800);
+			await cacheAdapter.set(`redirect:${existing.shortCode}`, normalizedUrl, 604800); // 7 days
 		}
 		return { shortCode: existing.shortCode, isExisting: true, expiresAt: null };
 	}
@@ -106,8 +98,7 @@ export const createShortUrl = async (
 	}
 
 	if (cacheAdapter && !expiresAt) {
-		await cacheAdapter.set(cacheKey, shortCode, 604800); // 7 days
-		await cacheAdapter.set(`redirect:${shortCode}`, normalizedUrl, 604800);
+		await cacheAdapter.set(`redirect:${shortCode}`, normalizedUrl, 604800); // 7 days
 	}
 
 	return { shortCode, isExisting: false, expiresAt: expiresAt ?? null };
