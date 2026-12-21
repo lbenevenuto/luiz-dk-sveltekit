@@ -12,12 +12,12 @@ describe('normalizeUrl', () => {
 		expect(normalizeUrl('https://example.com/#top')).toBe('https://example.com/#top');
 	});
 
-	it('should strip trailing slashes from paths', () => {
-		expect(normalizeUrl('https://example.com/path/')).toBe('https://example.com/path');
-		expect(normalizeUrl('https://example.com/a/b/c/')).toBe('https://example.com/a/b/c');
+	it('should keep trailing slashes in paths, since strict servers treat them as different pages', () => {
+		expect(normalizeUrl('https://example.com/path/')).toBe('https://example.com/path/');
+		expect(normalizeUrl('https://example.com/docs/guide/?v=1')).toBe('https://example.com/docs/guide/?v=1');
 	});
 
-	it('should not strip trailing slash from root path', () => {
+	it('should drop the slash of a bare root path', () => {
 		expect(normalizeUrl('https://example.com/')).toBe('https://example.com');
 		expect(normalizeUrl('https://example.com')).toBe('https://example.com');
 	});
