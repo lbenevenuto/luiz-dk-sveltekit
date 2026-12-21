@@ -54,7 +54,7 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) â
 ## Tech Stack
 
 - **Framework:** SvelteKit (Svelte 5 runes) on Cloudflare Pages
-- **Runtime:** Bun (package manager), Node >= 22 (for Wrangler)
+- **Runtime:** Bun (package manager), Node >= 26.13 (for semantic-release and Wrangler)
 - **Database:** Drizzle ORM on SQLite (local) / Cloudflare D1 (prod)
 - **Auth:** Clerk (`@clerk/backend` server-side, JS SDK client-side)
 - **Styling:** Tailwind CSS v4 (utility-first)
@@ -88,7 +88,7 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) â
 | Deploy             | `bun run deploy`                                                             |
 | Clear artifacts    | `bun run clear` (cleanup script; see `package.json` for exact paths removed) |
 
-**CI:** Runs `lint -> check -> test (with coverage thresholds) -> build` on push to `main` and all PRs. Uses `.github/actions/setup` which installs Bun 1.4.4 and runs `bun install --frozen-lockfile`.
+**CI:** Runs `lint -> check -> test (with coverage thresholds) -> build` on push to `main` and all PRs. Uses `.github/actions/setup` which installs Node 26 and Bun 1.5.0 and runs `bun install --frozen-lockfile`.
 
 **Pre-commit:** Husky + lint-staged runs prettier + eslint on `*.{js,ts,svelte}` and prettier on `json`, `jsonc`, `css`, `html`, `md`, `yml`.
 

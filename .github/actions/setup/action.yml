@@ -1,15 +1,20 @@
 name: Setup
-description: Install Bun, cache dependencies, and install packages
+description: Install Node and Bun, cache dependencies, and install packages
 
 runs:
   using: composite
   steps:
+    # semantic-release 26 and its plugins need Node >= 26.13.
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 26
+
     - uses: oven-sh/setup-bun@v2
       with:
-        bun-version: 1.4.4
+        bun-version: 1.5.0
 
     - name: Cache Bun dependencies
-      uses: actions/cache@v5
+      uses: actions/cache@v6
       with:
         path: ~/.bun/install/cache
         key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}

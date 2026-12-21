@@ -16,18 +16,6 @@ reject:
   # ...). Upgrading needs a full rewrite of those layers — out of scope for
   # a routine update pass.
   - layercake
-  # conventional-changelog-conventionalcommits@10.4.x calls createLegacyWriterGuard,
-  # which throws under conventional-changelog-writer <=8 in generateNotes.
-  # @semantic-release/release-notes-generator 14.1.1 (latest, used by
-  # semantic-release 25) is still on writer ^8; writer 9 only ships in the 15.x
-  # betas pulled by semantic-release 26. Revisit with the semantic-release 26 move.
-  - conventional-changelog-conventionalcommits
-  # semantic-release@26 requires node >=26.13 and its bin exits 1 below that; the
-  # CI release job runs `bunx semantic-release` on ubuntu-latest's default Node 22
-  # (no setup-node). v26 also depends on beta core/commit-analyzer/
-  # release-notes-generator/npm plugins. Revisit when CI installs Node >=26.13
-  # and those plugins ship stable.
-  - semantic-release
   # @sveltejs/kit@3 drops svelte.config.js (config moves into the sveltekit(...)
   # Vite plugin) and fails the build with config_file_unsupported. Migration is
   # out of scope for a routine pass; adapter-cloudflare@8+ goes with it.
