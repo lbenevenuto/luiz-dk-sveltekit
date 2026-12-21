@@ -1,3 +1,11 @@
+## [1.8.7](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.8.6...v1.8.7) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* readable headings, exact link targets, reusable expired codes, and release notes ([#104](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/104)) ([be74d9a](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/be74d9a693b2bd4e24ba1eb6eeffd747cfde04f4))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.8.6...v1.8.7
+
 ## [1.8.6](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.8.5...v1.8.6) (2026-12-07)
 
 **Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.8.5...v1.8.6
