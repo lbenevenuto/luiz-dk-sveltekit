@@ -21,7 +21,7 @@ vi.mock('$lib/adapters/factory', () => ({
 }));
 
 import { logger } from '$lib/server/logger';
-import { getUrlByShortCode } from '$lib/server/db/queries/urls';
+import { deleteUrlById, getUrlByShortCode } from '$lib/server/db/queries/urls';
 import { getCacheAdapter, getAnalyticsAdapter } from '$lib/adapters/factory';
 
 describe('GET /s/[shortCode]', () => {
@@ -94,7 +94,7 @@ describe('GET /s/[shortCode]', () => {
 		expect(waitUntil).toHaveBeenCalledWith(refill);
 	});
 
-	it('returns 410 Gone for an expired link and deletes it', async () => {
+	it('returns 410 Gone for an expired link and keeps the row, so later visits get it too', async () => {
 		const mockCache = {
 			get: vi.fn().mockResolvedValue(null),
 			set: vi.fn(),
@@ -121,7 +121,7 @@ describe('GET /s/[shortCode]', () => {
 		expect(response.status).toBe(410);
 		expect(await response.text()).toBe('This link has expired.');
 
-		expect(mockCache.delete).toHaveBeenCalledWith('redirect:abc');
+		expect(deleteUrlById).not.toHaveBeenCalled();
 		expect(logger.warn).toHaveBeenCalledWith('redirect.expired', { shortCode: 'abc' });
 	});
 

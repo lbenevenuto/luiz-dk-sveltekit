@@ -85,6 +85,7 @@ vi.mock('$lib/adapters/factory', () => ({
 vi.mock('$lib/server/db/queries/urls', () => ({
 	getUrlByShortCode: vi.fn(),
 	insertUrl: vi.fn(),
+	deleteUrlById: vi.fn(),
 	findExistingUrl: vi.fn()
 }));
 
@@ -120,6 +121,36 @@ describe('createShortUrl', () => {
 				expiresAt: null
 			});
 			expect(result).toEqual({ shortCode: 'newcode', isExisting: false, expiresAt: null });
+		});
+
+		it('lets the owner reuse their own expired custom code', async () => {
+			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(
+				mockUrl({ id: 5, shortCode: 'sale', userId: 'user123', expiresAt: new Date(Date.now() - 1000) })
+			);
+
+			const result = await createShortUrl('https://example.com/new', null, mockPlatform, mockDb, 'user123', 'sale');
+
+			expect(queries.deleteUrlById).toHaveBeenCalledWith(mockDb, 5);
+			expect(queries.insertUrl).toHaveBeenCalledWith(
+				mockDb,
+				expect.objectContaining({ shortCode: 'sale', originalUrl: 'https://example.com/new', userId: 'user123' })
+			);
+			expect(result).toEqual({ shortCode: 'sale', isExisting: false, expiresAt: null });
+		});
+
+		it.each([
+			['another user owns the expired code', 'other', -1000],
+			['the expired code is anonymous', null, -1000],
+			['their own code has not expired yet', 'user123', 60000]
+		])('keeps the conflict when %s', async (_case, owner, expiresInMs) => {
+			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(
+				mockUrl({ shortCode: 'sale', userId: owner, expiresAt: new Date(Date.now() + expiresInMs) })
+			);
+
+			await expect(
+				createShortUrl('https://example.com/new', null, mockPlatform, mockDb, 'user123', 'sale')
+			).rejects.toThrow(ShortCodeConflictError);
+			expect(queries.deleteUrlById).not.toHaveBeenCalled();
 		});
 
 		it('maps a unique violation on insert to ShortCodeConflictError', async () => {
