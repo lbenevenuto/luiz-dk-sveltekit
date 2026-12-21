@@ -42,6 +42,11 @@ export const POST: RequestHandler = async ({ platform, request, locals }) => {
 		return jsonError('Only http/https URLs are allowed', 400);
 	}
 
+	const { username, password } = new URL(originalUrl);
+	if (username || password) {
+		return jsonError('URLs containing a username or password are not allowed', 400);
+	}
+
 	// Check rate limit for anonymous users
 	if (!auth.userId) {
 		const trustForwardedFor = platform?.env?.TRUST_X_FORWARDED_FOR === 'true';

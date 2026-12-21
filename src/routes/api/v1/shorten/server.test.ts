@@ -224,6 +224,22 @@ describe('POST /api/v1/shorten', () => {
 		expect(createShortUrl).not.toHaveBeenCalled();
 	});
 
+	it.each(['https://user:pw@example.com/file', 'https://user@example.com/file'])(
+		'should reject URLs with embedded credentials: %s',
+		async (url) => {
+			const event = {
+				...mockEvent,
+				request: new Request('http://localhost/api/v1/shorten', { method: 'POST', body: JSON.stringify({ url }) })
+			};
+
+			const response = await POST(event as Parameters<typeof POST>[0]);
+
+			expect(response.status).toBe(400);
+			expect(await response.json()).toEqual({ error: 'URLs containing a username or password are not allowed' });
+			expect(createShortUrl).not.toHaveBeenCalled();
+		}
+	);
+
 	it('should reject custom code from anonymous user', async () => {
 		const event: Partial<RequestEvent> = {
 			platform: mockPlatform,
@@ -374,7 +390,7 @@ describe('POST /api/v1/shorten', () => {
 		expect(response.status).toBe(200);
 		expect(logger.info).toHaveBeenCalledWith(
 			'shorten.created',
-			expect.objectContaining({ url: 'https://example.com/path' })
+			expect.objectContaining({ url: 'https://example.com/path/' })
 		);
 	});
 

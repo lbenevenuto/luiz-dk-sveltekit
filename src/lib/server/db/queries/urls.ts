@@ -1,4 +1,4 @@
-import { eq, and, inArray, isNull, isNotNull, desc, sql } from 'drizzle-orm';
+import { eq, and, inArray, isNull, isNotNull, lte, desc, sql } from 'drizzle-orm';
 import { urls } from '../schemas';
 import type { Url } from '../schemas';
 import type { DrizzleClient } from '../client';
@@ -86,6 +86,23 @@ export async function insertUrl(
 	values: { shortCode: string; originalUrl: string; userId: string | null; expiresAt: Date | null }
 ) {
 	return db.insert(urls).values(values);
+}
+
+/**
+ * Point an expired link at a new target, keeping its code reserved for the same owner.
+ * One conditional update: freeing the code first would let another user claim it and its click analytics.
+ */
+export async function renewExpiredUrl(
+	db: DrizzleClient,
+	values: { shortCode: string; originalUrl: string; userId: string; expiresAt: Date | null }
+): Promise<boolean> {
+	const now = new Date();
+	const renewed = await db
+		.update(urls)
+		.set({ originalUrl: values.originalUrl, expiresAt: values.expiresAt, createdAt: now, updatedAt: now })
+		.where(and(eq(urls.shortCode, values.shortCode), eq(urls.userId, values.userId), lte(urls.expiresAt, now)))
+		.returning({ id: urls.id });
+	return renewed.length > 0;
 }
 
 export async function findExistingUrl(

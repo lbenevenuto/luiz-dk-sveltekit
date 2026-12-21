@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getAnalyticsAdapter, getCacheAdapter } from '$lib/adapters/factory';
-import { getUrlByShortCode, deleteUrlById } from '$lib/server/db/queries/urls';
+import { getUrlByShortCode } from '$lib/server/db/queries/urls';
 import { logger } from '$lib/server/logger';
 import { getErrorMessage, sanitizeUrlForLog } from '$lib/utils/validation';
 
@@ -44,8 +44,6 @@ export const GET: RequestHandler = async ({ platform, params, request, locals })
 	if (res) {
 		const expiresAtMs = res.expiresAt ? res.expiresAt.getTime() : null;
 		if (expiresAtMs && expiresAtMs <= Date.now()) {
-			await deleteUrlById(locals.db, res.id);
-			if (cacheAdapter) await cacheAdapter.delete(`redirect:${shortCode}`);
 			logger.warn('redirect.expired', { shortCode });
 			return new Response('This link has expired.', { status: 410 });
 		}

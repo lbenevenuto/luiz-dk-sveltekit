@@ -25,6 +25,11 @@ jobs:
           # PAT so Claude can push the branch and open a PR that triggers CI.
           token: ${{ secrets.RELEASE_TOKEN }}
 
+      # Same Node as .github/actions/setup, so the checks Claude runs match CI.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest

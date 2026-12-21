@@ -12,12 +12,12 @@ describe('normalizeUrl', () => {
 		expect(normalizeUrl('https://example.com/#top')).toBe('https://example.com/#top');
 	});
 
-	it('should strip trailing slashes from paths', () => {
-		expect(normalizeUrl('https://example.com/path/')).toBe('https://example.com/path');
-		expect(normalizeUrl('https://example.com/a/b/c/')).toBe('https://example.com/a/b/c');
+	it('should keep trailing slashes in paths, since strict servers treat them as different pages', () => {
+		expect(normalizeUrl('https://example.com/path/')).toBe('https://example.com/path/');
+		expect(normalizeUrl('https://example.com/docs/guide/?v=1')).toBe('https://example.com/docs/guide/?v=1');
 	});
 
-	it('should not strip trailing slash from root path', () => {
+	it('should drop the slash of a bare root path', () => {
 		expect(normalizeUrl('https://example.com/')).toBe('https://example.com');
 		expect(normalizeUrl('https://example.com')).toBe('https://example.com');
 	});
@@ -85,6 +85,7 @@ vi.mock('$lib/adapters/factory', () => ({
 vi.mock('$lib/server/db/queries/urls', () => ({
 	getUrlByShortCode: vi.fn(),
 	insertUrl: vi.fn(),
+	renewExpiredUrl: vi.fn(),
 	findExistingUrl: vi.fn()
 }));
 
@@ -120,6 +121,32 @@ describe('createShortUrl', () => {
 				expiresAt: null
 			});
 			expect(result).toEqual({ shortCode: 'newcode', isExisting: false, expiresAt: null });
+		});
+
+		it('renews an expired custom code in place, so the code is never free for others', async () => {
+			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(mockUrl({ shortCode: 'sale', userId: 'user123' }));
+			vi.mocked(queries.renewExpiredUrl).mockResolvedValue(true);
+
+			const result = await createShortUrl('https://example.com/new', null, mockPlatform, mockDb, 'user123', 'sale');
+
+			expect(queries.renewExpiredUrl).toHaveBeenCalledWith(mockDb, {
+				shortCode: 'sale',
+				userId: 'user123',
+				originalUrl: 'https://example.com/new',
+				expiresAt: null
+			});
+			expect(queries.insertUrl).not.toHaveBeenCalled();
+			expect(result).toEqual({ shortCode: 'sale', isExisting: false, expiresAt: null });
+		});
+
+		it('keeps the conflict when the existing code cannot be renewed', async () => {
+			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(mockUrl({ shortCode: 'sale', userId: 'other' }));
+			vi.mocked(queries.renewExpiredUrl).mockResolvedValue(false);
+
+			await expect(
+				createShortUrl('https://example.com/new', null, mockPlatform, mockDb, 'user123', 'sale')
+			).rejects.toThrow(ShortCodeConflictError);
+			expect(queries.insertUrl).not.toHaveBeenCalled();
 		});
 
 		it('maps a unique violation on insert to ShortCodeConflictError', async () => {

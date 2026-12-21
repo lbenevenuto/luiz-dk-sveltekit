@@ -44,20 +44,7 @@ export default {
 						}
 						return context;
 					},
-					footerPartial: [
-						'{{#if noteGroups}}',
-						'{{#each noteGroups}}',
-						'',
-						'### {{title}}',
-						'',
-						'{{#each notes}}',
-						'- {{#if commit.scope}}**{{commit.scope}}:** {{/if}}{{text}}',
-						'{{/each}}',
-						'{{/each}}',
-						'{{/if}}',
-						'',
-						'{{extraFooter}}'
-					].join('\n')
+					footerPartial: (context) => context.extraFooter ?? ''
 				}
 			}
 		],

@@ -2,7 +2,7 @@ import { getCacheAdapter, getIdGeneratorAdapter } from '$lib/adapters/factory';
 import { generateShortCode } from './hashids';
 import type { DrizzleClient } from '$lib/server/db/client';
 
-import { getUrlByShortCode, insertUrl, findExistingUrl } from '$lib/server/db/queries/urls';
+import { getUrlByShortCode, insertUrl, renewExpiredUrl, findExistingUrl } from '$lib/server/db/queries/urls';
 
 export { normalizeUrl } from './validation';
 
@@ -45,7 +45,16 @@ export const createShortUrl = async (
 		const existing = await getUrlByShortCode(db, customCode);
 
 		if (existing) {
-			throw new ShortCodeConflictError(customCode);
+			const renewed =
+				userId !== null &&
+				(await renewExpiredUrl(db, {
+					shortCode: customCode,
+					originalUrl: normalizedUrl,
+					userId,
+					expiresAt: expiresAtDate
+				}));
+			if (!renewed) throw new ShortCodeConflictError(customCode);
+			return { shortCode: customCode, isExisting: false, expiresAt };
 		}
 
 		try {

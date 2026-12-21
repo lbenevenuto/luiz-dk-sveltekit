@@ -38,10 +38,6 @@ export function normalizeUrl(input: string): string {
 	const u = new URL(input.trim());
 	u.hostname = u.hostname.toLowerCase();
 
-	if (u.pathname !== '/' && u.pathname.endsWith('/')) {
-		u.pathname = u.pathname.slice(0, -1);
-	}
-
 	const base = `${u.protocol}//${u.host}`;
 	if ((u.pathname === '/' || u.pathname === '') && !u.search && !u.hash) {
 		return base;

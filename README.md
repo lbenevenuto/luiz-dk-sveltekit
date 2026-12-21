@@ -13,7 +13,7 @@ Personal URL shortener and playground for serverless tooling. Built with SvelteK
 ## Requirements
 
 - Bun (CI pins the version in `.github/actions/setup/action.yml`)
-- Node >= 22 for Wrangler tooling
+- Node >= 26.13 for semantic-release and Wrangler tooling
 
 ## Environment
 
