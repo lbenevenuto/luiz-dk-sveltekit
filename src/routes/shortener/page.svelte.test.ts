@@ -77,6 +77,21 @@ describe('shortener page', () => {
 		expect(sentBody()).toEqual({ url: LONG_URL, customCode: 'summer', expiresIn: 86400 });
 	});
 
+	it('sends the values from the moment of submitting when the form changes while signing the request', async () => {
+		const token = Promise.withResolvers<string>();
+		vi.stubGlobal('Clerk', { session: { getToken: () => token.promise } });
+		fetchMock.mockResolvedValue(Response.json(created));
+		type('#url', 'https://example.com/first');
+		type('#customCode', 'first');
+		submit();
+		type('#url', 'https://example.com/second');
+		type('#customCode', 'second');
+		token.resolve('session-token');
+
+		await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+		expect(sentBody()).toEqual({ url: 'https://example.com/first', customCode: 'first' });
+	});
+
 	it('keeps what was typed and shows the reason when the request is refused', async () => {
 		fetchMock.mockResolvedValue(Response.json({ error: 'Custom code "summer" is already taken' }, { status: 409 }));
 		type('#url', LONG_URL);

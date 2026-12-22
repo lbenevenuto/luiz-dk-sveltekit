@@ -48,14 +48,16 @@
 
 		try {
 			const code = customCode.trim();
+			// Read the form before waiting for the token: it can still be edited meanwhile.
+			const body = JSON.stringify({
+				url,
+				...(expiresIn ? { expiresIn: expiresIn * 3600 } : {}),
+				...(code ? { customCode: code } : {})
+			});
 			const response = await fetch('/api/v1/shorten', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json', ...(await getAuthHeader()) },
-				body: JSON.stringify({
-					url,
-					...(expiresIn ? { expiresIn: expiresIn * 3600 } : {}),
-					...(code ? { customCode: code } : {})
-				})
+				body
 			});
 			const data = (await response.json()) as ShortenResult & { error?: string };
 

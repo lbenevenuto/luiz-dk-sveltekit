@@ -182,8 +182,8 @@
 				</nav>
 				<div class="mt-3 flex items-center gap-4 border-t border-line px-3 pt-4 text-sm">
 					{#if user}
-						<button onclick={handleSignOut} class="btn btn-quiet">Sign Out</button>
-						<a href={resolve('/profile')} class="text-muted" onclick={closeMobileMenu}>
+						<button onclick={handleSignOut} class="btn btn-quiet shrink-0">Sign Out</button>
+						<a href={resolve('/profile')} class="min-w-0 wrap-anywhere text-muted" onclick={closeMobileMenu}>
 							{user.firstName || user.emailAddresses?.[0]?.emailAddress}
 						</a>
 					{:else}
