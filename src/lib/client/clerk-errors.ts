@@ -15,7 +15,8 @@ export const DEFAULT_CLERK_ERROR_MESSAGES: Record<string, string> = {
 	form_password_length_too_short: 'Password must be at least 8 characters',
 	form_password_pwned: 'This password has been compromised in a data breach. Please choose a different one.',
 	form_code_incorrect: 'Incorrect verification code. Please try again.',
-	session_exists: 'You are already logged in'
+	session_exists: 'You are already logged in',
+	oauth_access_denied: 'Access was not granted, so you are not signed in. Please try again.'
 };
 
 /**

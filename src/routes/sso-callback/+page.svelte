@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
-	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { waitForClerk } from '#lib/client/clerk.ts';
+	import { getClerkErrorMessage } from '#lib/client/clerk-errors.ts';
 	import { normalizeRedirectPath } from '#lib/client/redirect.ts';
+	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
 	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
-	import { getErrorMessage } from '#lib/utils/validation.ts';
 
 	let error = $state('');
 	let redirectTo = $state('/');
@@ -26,7 +27,7 @@
 			if (clerk.session?.id || clerk.user) {
 				return true;
 			}
-			await new Promise((resolve) => setTimeout(resolve, SESSION_POLL_INTERVAL_MS));
+			await new Promise((done) => setTimeout(done, SESSION_POLL_INTERVAL_MS));
 		}
 
 		return false;
@@ -40,13 +41,24 @@
 
 		try {
 			const clerk = await waitForClerk();
+			let finished = true;
 			await clerk.handleRedirectCallback(
 				{
 					signInFallbackRedirectUrl: redirectTo,
 					signUpFallbackRedirectUrl: redirectTo
 				},
-				(to: string) => goto(to)
+				// Clerk calls this only when the sign-in did not finish, with a page of its hosted portal, which we don't use.
+				() => {
+					finished = false;
+				}
 			);
+
+			if (!finished && !clerk.session) {
+				const { signUp, signIn } = clerk.client;
+				const cause = signUp.verifications?.externalAccount?.error ?? signIn.firstFactorVerification?.error;
+				error = getClerkErrorMessage({ errors: cause ? [cause] : [] });
+				return;
+			}
 
 			// Session/user can take a moment to hydrate after OAuth callback.
 			const hasSession = await waitForSession(clerk);
@@ -60,9 +72,6 @@
 			}
 
 			error = 'Authentication failed. No session was created.';
-			setTimeout(() => {
-				redirectNow('/login');
-			}, 3000);
 		} catch (err) {
 			console.error('OAuth callback error:', err);
 			// If callback handling throws due to timing/race, check session once before surfacing an error.
@@ -77,8 +86,7 @@
 				// ignore secondary failure and show original error
 			}
 
-			error = `Error: ${getErrorMessage(err)}`;
-			setTimeout(() => redirectNow('/login'), 3000);
+			error = getClerkErrorMessage(err);
 		}
 	});
 </script>
@@ -86,10 +94,10 @@
 <div class="page-center max-w-md">
 	<div class="text-center">
 		{#if error}
-			<div class="rounded-md border border-danger/40 bg-danger/10 p-4 break-words text-danger">
-				{error}
-				<p class="mt-2 text-sm">Redirecting to login...</p>
-			</div>
+			<ErrorAlert message={error} />
+			<a href={resolve(`/login?redirect_url=${encodeURIComponent(redirectTo)}`)} class="link mt-4 inline-block">
+				Back to login
+			</a>
 		{:else}
 			<div class="mb-4 flex justify-center">
 				<LoadingSpinner class="border-2 border-accent border-t-transparent" />
