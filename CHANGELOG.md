@@ -1,3 +1,11 @@
+## [1.10.7](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.6...v1.10.7) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **profile:** center the account card ([#116](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/116)) ([d55e6fa](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/d55e6fa2316ae7579776ace77ddb8c82e25f5415))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.6...v1.10.7
+
 ## [1.10.6](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.5...v1.10.6) (2026-12-22)
 
 ### 🐛 Bug Fixes
