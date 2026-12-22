@@ -1,3 +1,11 @@
+## [1.10.14](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.13...v1.10.14) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **admin:** list all users, 100 per page ([#131](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/131)) ([bb9be01](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/bb9be0196f24542b54313f55eae5fe118d024fdf))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.13...v1.10.14
+
 ## [1.10.13](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.12...v1.10.13) (2026-12-22)
 
 ### 🐛 Bug Fixes
