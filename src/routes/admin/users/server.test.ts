@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ActionFailure } from '@sveltejs/kit';
 import { render } from 'svelte/server';
 
-const { mockGetUserList, mockUpdateUserMetadata, mockRequireAdmin, mockLogger } = vi.hoisted(() => ({
+const { mockGetUser, mockGetUserList, mockUpdateUserMetadata, mockRequireAdmin, mockLogger } = vi.hoisted(() => ({
+	mockGetUser: vi.fn(),
 	mockGetUserList: vi.fn(),
 	mockUpdateUserMetadata: vi.fn(),
 	mockRequireAdmin: vi.fn(),
@@ -20,6 +21,7 @@ vi.mock('#lib/server/auth.ts', () => ({
 vi.mock('#lib/server/clerk.ts', () => ({
 	getClerkClient: vi.fn(() => ({
 		users: {
+			getUser: mockGetUser,
 			getUserList: mockGetUserList,
 			updateUserMetadata: mockUpdateUserMetadata
 		}
@@ -35,12 +37,12 @@ import AdminUsers from './+page.svelte';
 
 const ADMIN_USER_ID = 'admin_1';
 
-function createLocals(): App.Locals {
+function createLocals(userId = ADMIN_USER_ID): App.Locals {
 	return {
 		requestId: 'req-1',
 		db: {} as App.Locals['db'],
 		auth: {
-			userId: ADMIN_USER_ID,
+			userId,
 			sessionId: 'sess_1',
 			user: null,
 			role: 'admin'
@@ -51,6 +53,7 @@ function createLocals(): App.Locals {
 describe('admin users page server', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		mockGetUser.mockResolvedValue({ publicMetadata: { role: 'admin' } });
 	});
 
 	it('maps clerk users with normalized roles', async () => {
@@ -152,6 +155,63 @@ describe('admin users page server', () => {
 		).resolves.toEqual({ success: true });
 		expect(mockUpdateUserMetadata).toHaveBeenCalledWith('admin_2', {
 			publicMetadata: { role: 'user' }
+		});
+	});
+
+	describe.each(['setRole', 'removeRole'] as const)('%s keeps at least one admin', (action) => {
+		let roles: Record<string, string>;
+
+		beforeEach(() => {
+			roles = { admin_1: 'admin', admin_2: 'admin', user_1: 'user' };
+			mockGetUser.mockImplementation(async (id: string) => ({ publicMetadata: { role: roles[id] } }));
+			mockUpdateUserMetadata.mockImplementation(
+				async (id: string, { publicMetadata }: { publicMetadata: { role: string } }) => {
+					roles[id] = publicMetadata.role;
+				}
+			);
+		});
+
+		const removeAdmin = (caller: string, target: string) =>
+			actions[action]({
+				request: new Request(`https://luiz.dk/admin/users?/${action}`, {
+					method: 'POST',
+					body: new URLSearchParams({ userId: target, role: 'user' })
+				}),
+				locals: createLocals(caller)
+			});
+
+		it('when two admins remove each other at the same time', async () => {
+			await Promise.all([removeAdmin('admin_1', 'admin_2'), removeAdmin('admin_2', 'admin_1')]);
+
+			expect(Object.values(roles)).toContain('admin');
+		});
+
+		it('by undoing the change when the caller has just lost admin access', async () => {
+			roles.admin_1 = 'user';
+
+			await expect(removeAdmin('admin_1', 'admin_2')).resolves.toMatchObject({
+				status: 409,
+				data: { success: false, error: 'Nothing was changed, because your own admin access could not be confirmed.' }
+			});
+			expect(roles.admin_2).toBe('admin');
+		});
+
+		it('by undoing the change when the caller cannot be checked', async () => {
+			mockGetUser.mockImplementation(async (id: string) => {
+				if (id === 'admin_1') throw new Error('clerk down');
+				return { publicMetadata: { role: roles[id] } };
+			});
+
+			await expect(removeAdmin('admin_1', 'admin_2')).resolves.toMatchObject({ status: 409 });
+			expect(roles.admin_2).toBe('admin');
+		});
+
+		it('without ever making a normal user an admin', async () => {
+			roles.admin_1 = 'user';
+
+			await removeAdmin('admin_1', 'user_1');
+
+			expect(roles.user_1).toBe('user');
 		});
 	});
 

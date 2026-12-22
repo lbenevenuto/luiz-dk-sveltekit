@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 const userRoleSchema = z.enum(['admin', 'user']);
 const SELF_REMOVAL_ERROR = 'You cannot remove your own admin access.';
+const REMOVAL_UNDONE_ERROR = 'Nothing was changed, because your own admin access could not be confirmed.';
 
 const setRoleSchema = z.object({
 	userId: z.string().min(1),
@@ -44,6 +45,28 @@ export const load = async ({ locals }: { locals: App.Locals }) => {
 	}
 };
 
+/**
+ * Admins cannot remove themselves, so one admin always remains as long as the caller still is one.
+ * That is checked after the change: two admins who remove each other at the same time would both pass a check before it.
+ * @returns false when the change was undone
+ */
+async function removeAdmin(userId: string, callerId: string): Promise<boolean> {
+	const { users } = getClerkClient();
+	const target = await users.getUser(userId);
+	if (target.publicMetadata.role !== 'admin') return true;
+
+	await users.updateUserMetadata(userId, { publicMetadata: { role: 'user' } });
+
+	const caller = await users.getUser(callerId).catch((error: unknown) => {
+		logger.error('admin.users.confirm_admin_failed', { userId: callerId, error: getErrorMessage(error) });
+		return null;
+	});
+	if (caller?.publicMetadata.role === 'admin') return true;
+
+	await users.updateUserMetadata(userId, { publicMetadata: { role: 'admin' } });
+	return false;
+}
+
 export const actions = {
 	setRole: async ({ request, locals }: { request: Request; locals: App.Locals }) => {
 		requireAdmin(locals);
@@ -66,10 +89,13 @@ export const actions = {
 		}
 
 		try {
-			const clerkClient = getClerkClient();
-			await clerkClient.users.updateUserMetadata(userId, {
-				publicMetadata: { role }
-			});
+			if (role === 'user') {
+				if (!(await removeAdmin(userId, locals.auth.userId))) {
+					return fail(409, { success: false, error: REMOVAL_UNDONE_ERROR });
+				}
+			} else {
+				await getClerkClient().users.updateUserMetadata(userId, { publicMetadata: { role } });
+			}
 
 			return { success: true };
 		} catch (error) {
@@ -102,10 +128,9 @@ export const actions = {
 		}
 
 		try {
-			const clerkClient = getClerkClient();
-			await clerkClient.users.updateUserMetadata(userId, {
-				publicMetadata: { role: 'user' } // Default to 'user'
-			});
+			if (!(await removeAdmin(userId, locals.auth.userId))) {
+				return fail(409, { success: false, error: REMOVAL_UNDONE_ERROR });
+			}
 
 			return { success: true };
 		} catch (error) {
