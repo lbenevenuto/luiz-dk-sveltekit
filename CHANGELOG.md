@@ -1,3 +1,11 @@
+## [1.10.8](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.7...v1.10.8) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **admin:** search URLs by text of any length ([#117](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/117)) ([6406014](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/640601429cb958c0dbb6e51e00150dec13ab7098))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.7...v1.10.8
+
 ## [1.10.7](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.6...v1.10.7) (2026-12-22)
 
 ### 🐛 Bug Fixes
