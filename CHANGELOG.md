@@ -1,3 +1,11 @@
+## [1.10.9](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.8...v1.10.9) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **admin:** keep the activity log on the selected user ([#118](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/118)) ([efc694a](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/efc694a4223b147a49a88712fea8ae81b82ea1e3))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.8...v1.10.9
+
 ## [1.10.8](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.7...v1.10.8) (2026-12-22)
 
 ### 🐛 Bug Fixes
