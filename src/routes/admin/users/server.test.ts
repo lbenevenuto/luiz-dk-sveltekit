@@ -171,7 +171,7 @@ describe('admin users page server', () => {
 		const { body } = render(AdminUsers, {
 			props: {
 				params: {},
-				data: { ...data, clerkPublishableKey: '', clerkFrontendApi: '' },
+				data: { ...data, clerkPublishableKey: '', clerkFrontendApi: '', mayBeSignedIn: false },
 				form: null
 			}
 		});
@@ -185,7 +185,7 @@ describe('admin users page server', () => {
 		const { body } = render(AdminUsers, {
 			props: {
 				params: {},
-				data: { users: [], clerkPublishableKey: '', clerkFrontendApi: '' },
+				data: { users: [], clerkPublishableKey: '', clerkFrontendApi: '', mayBeSignedIn: false },
 				form: { success: false, error: 'You cannot remove your own admin access.' }
 			}
 		});
