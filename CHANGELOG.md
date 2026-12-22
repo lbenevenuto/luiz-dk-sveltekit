@@ -1,3 +1,11 @@
+## [1.10.12](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.11...v1.10.12) (2026-12-22)
+
+### 👷 CI/CD
+
+* cancel superseded builds on main ([#129](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/129)) ([b78fae6](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/b78fae6ce50916794aa95dac5cc3188d648af1e7))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.11...v1.10.12
+
 ## [1.10.11](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.10...v1.10.11) (2026-12-22)
 
 ### 🐛 Bug Fixes
