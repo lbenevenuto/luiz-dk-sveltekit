@@ -3,14 +3,13 @@
 	import { layerCake } from './context';
 
 	interface Props {
-		colors: string[];
 		hoveredIndex?: number | null;
 		onhover?: (index: number | null) => void;
 	}
 
-	let { colors, hoveredIndex = $bindable(null), onhover }: Props = $props();
+	let { hoveredIndex = $bindable(null), onhover }: Props = $props();
 
-	const { data, yGet, yScale } = layerCake<{ label: string; value: number }>();
+	const { data, yGet, yScale, width } = layerCake<{ label: string; value: number }>();
 
 	let mousePos = $state({ x: 0, y: 0 });
 
@@ -44,16 +43,15 @@
 <div class="absolute inset-0" onmousemove={handleMouseMove} onmouseleave={handleMouseLeave}>
 	{#if hoveredIndex !== null}
 		{@const item = $data[hoveredIndex]}
-		{@const itemColor = colors[hoveredIndex % colors.length]}
 		<div
-			class="pointer-events-none absolute z-10 rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-xs text-white shadow-lg"
-			style="left: {mousePos.x + 12}px; top: {mousePos.y - 40}px;"
+			class="pointer-events-none absolute z-10 rounded-md bg-raised px-3 py-2 text-xs whitespace-nowrap text-ink {mousePos.x >
+			$width / 2
+				? '-translate-x-full'
+				: ''}"
+			style="left: {mousePos.x + (mousePos.x > $width / 2 ? -12 : 12)}px; top: {mousePos.y - 40}px;"
 		>
-			<div class="mb-1 font-semibold">{item.label}</div>
-			<div class="flex items-center gap-1.5">
-				<span class="inline-block h-2.5 w-2.5 rounded-sm" style="background-color: {itemColor}"></span>
-				Clicks: {formatNumber(item.value)}
-			</div>
+			<div>{item.label}</div>
+			<div class="font-bold">Clicks: {formatNumber(item.value)}</div>
 		</div>
 	{/if}
 </div>

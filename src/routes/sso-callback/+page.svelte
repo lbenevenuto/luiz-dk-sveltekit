@@ -83,18 +83,18 @@
 	});
 </script>
 
-<div class="flex min-h-screen items-center justify-center bg-gray-900">
+<div class="page-center max-w-md">
 	<div class="text-center">
 		{#if error}
-			<div class="mb-4 rounded-lg bg-red-900/50 p-4 text-red-200">
+			<div class="rounded-md border border-danger/40 bg-danger/10 p-4 break-words text-danger">
 				{error}
 				<p class="mt-2 text-sm">Redirecting to login...</p>
 			</div>
 		{:else}
 			<div class="mb-4 flex justify-center">
-				<LoadingSpinner size="xl" class="border-4 border-indigo-500 border-t-transparent" />
+				<LoadingSpinner class="border-2 border-accent border-t-transparent" />
 			</div>
-			<h2 class="text-xl font-semibold text-white">Completing sign in...</h2>
+			<h2 class="section-title">Completing sign in...</h2>
 		{/if}
 	</div>
 </div>

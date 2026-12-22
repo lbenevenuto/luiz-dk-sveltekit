@@ -7,15 +7,9 @@
 		formatDate?: (d: Date) => string;
 		formatValue?: (v: number) => string;
 		label?: string;
-		color?: string;
 	}
 
-	let {
-		formatDate = formatDateShort,
-		formatValue = formatNumber,
-		label = 'Clicks',
-		color = '#3b82f6'
-	}: Props = $props();
+	let { formatDate = formatDateShort, formatValue = formatNumber, label = 'Clicks' }: Props = $props();
 
 	const { data, xGet, yGet, width } = layerCake<{ date: Date; value: number }>();
 
@@ -47,27 +41,27 @@
 	const tooltipY = $derived(hoveredIndex !== null ? $yGet($data[hoveredIndex]) : 0);
 	const tooltipPoint = $derived(hoveredIndex !== null ? $data[hoveredIndex] : null);
 
-	const tooltipLeft = $derived(tooltipX > $width / 2 ? tooltipX - 140 : tooltipX + 12);
+	const opensLeft = $derived(tooltipX > $width / 2);
+	const tooltipLeft = $derived(tooltipX + (opensLeft ? -12 : 12));
 	const tooltipTop = $derived(Math.max(0, tooltipY - 50));
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="absolute inset-0" onmousemove={handleMouseMove} onmouseleave={handleMouseLeave}>
 	{#if tooltipPoint}
+		<div class="pointer-events-none absolute top-0 h-full border-l border-muted" style="left: {tooltipX}px;"></div>
 		<div
-			class="pointer-events-none absolute z-10 rounded-md border border-gray-600 bg-gray-900 px-3 py-2 text-xs text-white shadow-lg"
+			class="pointer-events-none absolute size-3 -translate-1/2 rounded-full bg-accent ring-2 ring-panel"
+			style="left: {tooltipX}px; top: {tooltipY}px;"
+		></div>
+		<div
+			class="pointer-events-none absolute z-10 rounded-md bg-raised px-3 py-2 text-xs whitespace-nowrap text-ink {opensLeft
+				? '-translate-x-full'
+				: ''}"
 			style="left: {tooltipLeft}px; top: {tooltipTop}px;"
 		>
-			<div class="mb-1 font-semibold">{formatDate(tooltipPoint.date)}</div>
-			<div class="flex items-center gap-1.5">
-				<span class="inline-block h-2.5 w-2.5 rounded-sm" style="background-color: {color}"></span>
-				{label}: {formatValue(tooltipPoint.value)}
-			</div>
+			<div>{formatDate(tooltipPoint.date)}</div>
+			<div class="font-bold">{label}: {formatValue(tooltipPoint.value)}</div>
 		</div>
-
-		<div
-			class="pointer-events-none absolute h-full border-l border-dashed border-gray-400/50"
-			style="left: {tooltipX}px; top: 0;"
-		></div>
 	{/if}
 </div>

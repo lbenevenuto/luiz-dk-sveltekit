@@ -4,12 +4,6 @@
 
 	const { data, xGet, yGet, yScale } = layerCake<{ date: Date; value: number }>();
 
-	interface Props {
-		fill?: string;
-	}
-
-	let { fill = 'rgba(59, 130, 246, 0.2)' }: Props = $props();
-
 	const areaGenerator = $derived(
 		d3Area<{ date: Date; value: number }>()
 			.x((d) => $xGet(d))
@@ -21,4 +15,4 @@
 	const path = $derived(areaGenerator($data) || '');
 </script>
 
-<path d={path} {fill} />
+<path d={path} fill="var(--accent)" fill-opacity="0.1" />

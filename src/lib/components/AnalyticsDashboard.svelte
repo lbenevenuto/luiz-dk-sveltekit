@@ -1,9 +1,10 @@
 <script lang="ts">
 	import LineChart from '$lib/components/charts/LineChart.svelte';
 	import BarChart from '$lib/components/charts/BarChart.svelte';
-	import DoughnutChart from '$lib/components/charts/DoughnutChart.svelte';
+	import ErrorAlert from '$lib/components/ErrorAlert.svelte';
 	import LoadingSpinner from '$lib/components/LoadingSpinner.svelte';
 	import { formatDate } from '$lib/utils/date';
+	import { formatNumber } from '$lib/utils/format';
 	import { ALLOWED_PAGE_SIZES, DEFAULT_PAGE_SIZE } from '$lib/utils/constants';
 
 	interface Props {
@@ -87,11 +88,25 @@
 			if (res.ok) {
 				logData = await res.json();
 			} else {
-				logData = { rows: [], totalRows: 0, page: 1, pageSize, totalPages: 0, error: 'Failed to load' };
+				logData = {
+					rows: [],
+					totalRows: 0,
+					page: 1,
+					pageSize,
+					totalPages: 0,
+					error: 'Failed to load'
+				};
 			}
 		} catch {
 			if (currentFetchId !== fetchId) return;
-			logData = { rows: [], totalRows: 0, page: 1, pageSize, totalPages: 0, error: 'Failed to load' };
+			logData = {
+				rows: [],
+				totalRows: 0,
+				page: 1,
+				pageSize,
+				totalPages: 0,
+				error: 'Failed to load'
+			};
 		} finally {
 			if (currentFetchId === fetchId) {
 				logLoading = false;
@@ -112,212 +127,151 @@
 	});
 </script>
 
-<div>
-	{#await data.streamed.charts}
-		<div
-			class="flex h-64 items-center justify-center rounded-lg border border-gray-200 bg-white shadow dark:border-gray-700 dark:bg-gray-800"
-		>
-			<div class="flex flex-col items-center space-y-4">
-				<LoadingSpinner size="xl" class="border-4 border-gray-200 border-t-blue-600" />
-				<p class="text-gray-500 dark:text-gray-400">Loading analytics...</p>
+{#snippet bars(title: string, items: { label: string; value: number }[], empty: string)}
+	<section class="panel min-w-0 p-5">
+		<h2 class="section-title mb-4">{title}</h2>
+		{#if items.length > 0}
+			<!-- One row per bar, as tall as the rows of the referrer list beside it. -->
+			<div style:height="{items.length * 2.5}rem">
+				<BarChart data={items} />
 			</div>
-		</div>
-	{:then result}
-		{#if result.error}
-			<div
-				class="relative mb-8 rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:bg-red-900/20 dark:text-red-400"
-				role="alert"
-			>
-				<span class="block sm:inline">{result.error}</span>
-			</div>
+		{:else}
+			<p class="text-muted">{empty}</p>
 		{/if}
+	</section>
+{/snippet}
 
-		<!-- Charts Section -->
-		{#if !result.error && result.charts}
-			<div class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-				<div class="rounded-lg border border-gray-200 bg-white p-6 shadow dark:border-gray-700 dark:bg-gray-800">
-					<h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">Daily Clicks</h3>
-					{#if result.charts.daily.length > 0}
-						<div class="h-80 w-full">
-							<LineChart data={result.charts.daily} />
-						</div>
-					{:else}
-						<p class="py-8 text-center text-sm text-gray-500 dark:text-gray-400">No click data available.</p>
-					{/if}
+{#await data.streamed.charts}
+	<div class="flex h-72 items-center gap-3">
+		<LoadingSpinner size="md" class="border-2 border-line border-t-accent" />
+		<p class="text-muted">Loading analytics…</p>
+	</div>
+{:then result}
+	{#if result.error}
+		<ErrorAlert message={result.error} />
+	{/if}
+
+	{#if !result.error && result.charts}
+		<section class="panel p-5">
+			<h2 class="section-title mb-4">Daily Clicks</h2>
+			{#if result.charts.daily.length > 0}
+				<div class="h-72">
+					<LineChart data={result.charts.daily} />
 				</div>
+			{:else}
+				<p class="text-muted">No click data available.</p>
+			{/if}
+		</section>
 
-				<div class="rounded-lg border border-gray-200 bg-white p-6 shadow dark:border-gray-700 dark:bg-gray-800">
-					<h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">Top Countries</h3>
-					{#if result.charts.countries.length > 0}
-						<div class="h-80 w-full">
-							<BarChart data={result.charts.countries} />
-						</div>
-					{:else}
-						<p class="py-8 text-center text-sm text-gray-500 dark:text-gray-400">No country data available.</p>
-					{/if}
-				</div>
+		<div class="mt-4 grid gap-4 lg:grid-cols-3">
+			{@render bars('Top Countries', result.charts.countries, 'No country data available.')}
+			{@render bars('Browsers', result.charts.browsers, 'No browser data available.')}
 
-				<div class="rounded-lg border border-gray-200 bg-white p-6 shadow dark:border-gray-700 dark:bg-gray-800">
-					<h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">Browsers</h3>
-					{#if result.charts.browsers.length > 0}
-						<div class="flex h-64 justify-center">
-							<DoughnutChart data={result.charts.browsers} />
-						</div>
-					{:else}
-						<p class="py-8 text-center text-sm text-gray-500 dark:text-gray-400">No browser data available.</p>
-					{/if}
-				</div>
-
-				<div class="rounded-lg border border-gray-200 bg-white p-6 shadow dark:border-gray-700 dark:bg-gray-800">
-					<h3 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">Top Referrers</h3>
-					<ul class="divide-y divide-gray-200 dark:divide-gray-700">
+			<section class="panel min-w-0 p-5">
+				<h2 class="section-title mb-4">Top Referrers</h2>
+				{#if result.charts.referrers.length > 0}
+					<ul>
 						{#each result.charts.referrers as referrer (referrer.label)}
-							<li class="flex justify-between py-3">
-								<span class="text-gray-700 dark:text-gray-300">{referrer.label}</span>
-								<span class="font-medium text-gray-900 dark:text-white">{referrer.value}</span>
+							<li class="flex h-10 items-center justify-between gap-6 text-sm">
+								<span class="truncate" title={referrer.label}>{referrer.label}</span>
+								<span class="font-semibold tabular-nums">{formatNumber(referrer.value)}</span>
 							</li>
 						{/each}
-						{#if result.charts.referrers.length === 0}
-							<li class="py-3 text-sm text-gray-500">No referrer data available.</li>
-						{/if}
 					</ul>
-				</div>
-			</div>
-		{/if}
-	{:catch error}
-		<div
-			class="relative mb-8 rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:bg-red-900/20 dark:text-red-400"
-			role="alert"
-		>
-			<span class="block sm:inline">An error occurred: {error.message}</span>
+				{:else}
+					<p class="text-muted">No referrer data available.</p>
+				{/if}
+			</section>
 		</div>
-	{/await}
+	{/if}
+{:catch error}
+	<ErrorAlert message="The charts could not be loaded: {error.message}" />
+{/await}
 
-	<!-- Activity Log (fetched client-side) -->
-	<div class="mt-8">
-		<h2 class="mb-4 text-xl font-semibold text-gray-900 dark:text-white">Recent Activity Log</h2>
+<section class="mt-8">
+	<h2 class="section-title mb-4">Recent Activity Log</h2>
 
-		{#if logLoading && !logData}
-			<div
-				class="flex h-32 items-center justify-center rounded-lg border border-gray-200 bg-white shadow dark:border-gray-700 dark:bg-gray-800"
-			>
-				<div class="flex items-center gap-3">
-					<LoadingSpinner size="md" class="border-2 border-gray-300 border-t-blue-600" />
-					<p class="text-sm text-gray-500 dark:text-gray-400">Loading activity log...</p>
-				</div>
-			</div>
-		{:else if logData?.error}
-			<div
-				class="relative rounded border border-red-400 bg-red-100 px-4 py-3 text-red-700 dark:bg-red-900/20 dark:text-red-400"
-			>
-				{logData.error}
-			</div>
-		{:else if logData && logData.rows.length > 0}
-			<div
-				class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow dark:border-gray-700 dark:bg-gray-800"
-				class:opacity-60={logLoading}
-			>
-				<div class="overflow-x-auto">
-					<table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-						<thead class="bg-gray-50 dark:bg-gray-700/50">
-							<tr>
-								{#each headings as heading (heading)}
-									<th
-										scope="col"
-										class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-500 uppercase dark:text-gray-400"
-									>
-										{heading}
-									</th>
-								{/each}
-							</tr>
-						</thead>
-						<tbody class="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
-							{#each logData.rows as row (row.id)}
-								<tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
-									<td class="px-6 py-4 text-sm whitespace-nowrap text-gray-500 dark:text-gray-400">
-										{formatDate(row.timestamp)}
-									</td>
-									<td class="px-6 py-4 text-sm font-medium whitespace-nowrap text-blue-600 dark:text-blue-400">
-										<a href={`/s/${row.shortCode}`} target="_blank" rel="noopener noreferrer" class="hover:underline">
-											{row.shortCode}
-										</a>
-									</td>
-									{#if showOwner}
-										<td class="px-6 py-4 text-sm whitespace-nowrap text-gray-900 dark:text-white">
-											{#if row.owner}
-												{row.owner.name}
-												{#if row.owner.email}
-													<span class="block text-xs text-gray-500 dark:text-gray-400">{row.owner.email}</span>
-												{/if}
-											{:else}
-												<span class="text-gray-500 italic dark:text-gray-400">anonymous</span>
-											{/if}
-										</td>
-									{/if}
-									<td class="px-6 py-4 text-sm whitespace-nowrap text-gray-900 dark:text-white">
-										{row.country || 'Unknown'}
-									</td>
-									<td class="max-w-xs truncate px-6 py-4 text-sm text-gray-500 dark:text-gray-400" title={row.referrer}>
-										{row.referrer || '-'}
-									</td>
-									<td
-										class="max-w-xs truncate px-6 py-4 text-sm text-gray-500 dark:text-gray-400"
-										title={row.userAgent}
-									>
-										{row.userAgent || '-'}
-									</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
-			</div>
-			<div class="mt-4 flex items-center justify-between">
-				<div class="flex items-center gap-3">
-					<p class="text-sm text-gray-500 dark:text-gray-400">
-						Page {page} of {totalPages} ({logData.totalRows} entries)
-					</p>
-					<select
-						value={pageSize}
-						onchange={(e) => {
-							pageSize = Number(e.currentTarget.value);
-							goToPage(1);
-						}}
-						class="rounded-md border border-gray-600 bg-gray-700 px-2 py-1 text-sm text-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus:outline-none"
-					>
-						{#each ALLOWED_PAGE_SIZES as size (size)}
-							<option value={size}>{size} / page</option>
+	{#if logLoading && !logData}
+		<div class="flex h-32 items-center gap-3">
+			<LoadingSpinner size="md" class="border-2 border-line border-t-accent" />
+			<p class="text-muted">Loading activity log…</p>
+		</div>
+	{:else if logData?.error}
+		<p class="font-medium text-danger">{logData.error}</p>
+	{:else if logData && logData.rows.length > 0}
+		<div class="panel overflow-x-auto" class:opacity-60={logLoading}>
+			<table class="data-table">
+				<thead>
+					<tr>
+						{#each headings as heading (heading)}
+							<th scope="col">{heading}</th>
 						{/each}
-					</select>
-				</div>
-				<div class="flex gap-2">
-					{#if page > 1}
-						<button
-							onclick={() => goToPage(page - 1)}
-							disabled={logLoading}
-							class="rounded-md bg-gray-700 px-3 py-2 text-sm font-medium text-gray-200 hover:bg-gray-600 disabled:opacity-50 dark:bg-gray-600 dark:hover:bg-gray-500"
-						>
-							Previous
-						</button>
-					{/if}
-					{#if page < totalPages}
-						<button
-							onclick={() => goToPage(page + 1)}
-							disabled={logLoading}
-							class="rounded-md bg-gray-700 px-3 py-2 text-sm font-medium text-gray-200 hover:bg-gray-600 disabled:opacity-50 dark:bg-gray-600 dark:hover:bg-gray-500"
-						>
-							Next
-						</button>
-					{/if}
-				</div>
-			</div>
-		{:else if logData}
-			<div class="rounded-lg border-2 border-dashed border-gray-300 p-12 text-center dark:border-gray-700">
-				<h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No analytics data</h3>
-				<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-					No redirects have been recorded in the last {data.days} days.
+					</tr>
+				</thead>
+				<tbody>
+					{#each logData.rows as row (row.id)}
+						<tr>
+							<td class="whitespace-nowrap text-muted">{formatDate(row.timestamp)}</td>
+							<td class="whitespace-nowrap">
+								<a href={`/s/${row.shortCode}`} target="_blank" rel="noopener noreferrer" class="link font-medium">
+									{row.shortCode}
+								</a>
+							</td>
+							{#if showOwner}
+								<td class="whitespace-nowrap">
+									{#if row.owner}
+										{row.owner.name}
+										{#if row.owner.email}
+											<span class="block text-xs text-muted">{row.owner.email}</span>
+										{/if}
+									{:else}
+										<span class="text-muted">anonymous</span>
+									{/if}
+								</td>
+							{/if}
+							<td class="whitespace-nowrap">{row.country || 'Unknown'}</td>
+							<td class="max-w-xs truncate" title={row.referrer}>
+								{row.referrer || '-'}
+							</td>
+							<td class="max-w-xs truncate text-muted" title={row.userAgent}>
+								{row.userAgent || '-'}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+		<div class="mt-4 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-sm">
+			<div class="flex flex-wrap items-center gap-4">
+				<p class="text-muted">
+					Page {page} of {totalPages} ({logData.totalRows} entries)
 				</p>
+				<select
+					value={pageSize}
+					onchange={(e) => {
+						pageSize = Number(e.currentTarget.value);
+						goToPage(1);
+					}}
+					aria-label="Rows per page"
+					class="field w-auto py-1.5"
+				>
+					{#each ALLOWED_PAGE_SIZES as size (size)}
+						<option value={size}>{size} per page</option>
+					{/each}
+				</select>
 			</div>
-		{/if}
-	</div>
-</div>
+			<div class="flex gap-2">
+				{#if page > 1}
+					<button onclick={() => goToPage(page - 1)} disabled={logLoading} class="btn btn-quiet py-1.5">
+						Previous
+					</button>
+				{/if}
+				{#if page < totalPages}
+					<button onclick={() => goToPage(page + 1)} disabled={logLoading} class="btn btn-quiet py-1.5"> Next </button>
+				{/if}
+			</div>
+		</div>
+	{:else if logData}
+		<p class="text-muted">No redirects have been recorded in the last {data.days} days.</p>
+	{/if}
+</section>

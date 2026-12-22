@@ -1,15 +1,14 @@
 <script lang="ts">
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
+	import font from '$lib/assets/schibsted-grotesk.woff2';
 	import Toast from '$lib/components/Toast.svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
-	import { dark } from '@clerk/themes';
 	import type { User } from '@clerk/backend';
 	import { getClerkUser, initializeClerk, subscribeToClerkState, waitForClerk } from '$lib/client/clerk';
-	import { isPublicRoute } from '$lib/routes/public';
 
 	interface LayoutData {
 		clerkPublishableKey: string;
@@ -26,17 +25,20 @@
 
 	let isMobileMenuOpen = $state(false);
 	let user = $state<User | null>(null);
-	const RAW_NAV_LINKS = [
-		{ path: '/', label: 'Home' },
-		{ path: '/shortener', label: 'Shortener' },
-		{ path: '/about', label: 'About' }
-	] as const;
-	const NAV_LINKS = RAW_NAV_LINKS.filter((link): link is (typeof RAW_NAV_LINKS)[number] =>
-		isPublicRoute(link.path)
-	).map((link) => ({ ...link, href: resolve(link.path) }));
+	const navLinks = $derived([
+		{ href: resolve('/'), label: 'Home' },
+		{ href: resolve('/shortener'), label: 'Shortener' },
+		{ href: resolve('/about'), label: 'About' },
+		...(user ? [{ href: resolve('/dashboard'), label: 'Dashboard' }] : []),
+		...(user?.publicMetadata?.role === 'admin' ? [{ href: resolve('/admin'), label: 'Admin' }] : [])
+	]);
 
 	function toggleMobileMenu() {
 		isMobileMenuOpen = !isMobileMenuOpen;
+	}
+
+	function closeMobileMenu() {
+		isMobileMenuOpen = false;
 	}
 
 	onMount(() => {
@@ -51,7 +53,21 @@
 				await initializeClerk({
 					publishableKey: data.clerkPublishableKey,
 					appearance: {
-						baseTheme: dark
+						variables: {
+							colorPrimary: 'var(--accent)',
+							colorPrimaryForeground: 'var(--on-accent)',
+							colorBackground: 'var(--panel)',
+							colorForeground: 'var(--ink)',
+							colorMuted: 'var(--raised)',
+							colorMutedForeground: 'var(--muted)',
+							colorInput: 'var(--ground)',
+							colorInputForeground: 'var(--ink)',
+							colorNeutral: 'var(--ink)',
+							colorBorder: 'var(--line)',
+							colorDanger: 'var(--danger)',
+							colorRing: 'var(--accent)',
+							fontFamily: 'inherit'
+						}
 					}
 				});
 
@@ -77,22 +93,14 @@
 		}
 	}
 
-	$effect(() => {
-		// Check if user is admin
-	});
-
-	function linkClasses(href: string, mobile = false) {
-		const active = page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
-		const base = mobile
-			? 'block rounded-md px-3 py-2 text-base font-medium transition-colors'
-			: 'rounded-md px-3 py-2 text-sm font-medium transition-colors';
-		const activeClass = active ? 'bg-gray-900 text-white' : 'text-gray-300 hover:bg-gray-700 hover:text-white';
-		return `${base} ${activeClass}`;
+	function isCurrent(href: string) {
+		return page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
 	}
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
 
 	{#if data.clerkPublishableKey && data.clerkFrontendApi}
 		<script
@@ -105,202 +113,102 @@
 	{/if}
 </svelte:head>
 
-<div
-	class="flex h-screen flex-col overflow-hidden bg-gray-900 font-sans text-gray-100 selection:bg-indigo-500 selection:text-white"
->
-	<nav class="relative z-50 flex-none border-b border-gray-700 bg-gray-800/95 backdrop-blur-sm">
-		<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-			<div class="flex h-16 items-center justify-between">
-				<div class="flex items-center">
-					<a href={resolve('/')} class="flex-shrink-0">
-						<span class="text-xl font-bold text-indigo-500">🔗 luiz.dk</span>
-					</a>
-					<div class="hidden md:block">
-						<div class="ml-10 flex items-baseline space-x-4">
-							{#each NAV_LINKS as link (link.href)}
-								<a href={link.href} class={linkClasses(link.href)}>
-									{link.label}
-								</a>
-							{/each}
-							{#if user}
-								<a href={resolve('/dashboard')} class={linkClasses('/dashboard')}> Dashboard </a>
-							{/if}
-							{#if user && user.publicMetadata?.role === 'admin'}
-								<a
-									href={resolve('/admin')}
-									class="rounded-md px-3 py-2 text-sm font-medium transition-colors {page.url.pathname.startsWith(
-										'/admin'
-									)
-										? 'bg-gray-900 text-white'
-										: 'text-gray-300 hover:bg-gray-700 hover:text-white'}"
-								>
-									Admin
-								</a>
-							{/if}
-						</div>
-					</div>
-				</div>
+{#snippet navLink(link: (typeof navLinks)[number], className: string)}
+	<a
+		href={link.href}
+		class="rounded-md px-3 py-2 font-medium text-muted hover:text-ink aria-[current]:bg-raised aria-[current]:text-ink {className}"
+		aria-current={isCurrent(link.href) ? 'page' : undefined}
+		onclick={closeMobileMenu}
+	>
+		{link.label}
+	</a>
+{/snippet}
 
-				<!-- Auth buttons (desktop) -->
-				<div class="hidden items-center space-x-4 md:flex">
-					{#if user}
-						<!-- User menu -->
-						<div class="flex items-center space-x-3">
-							<a href={resolve('/profile')} class="text-sm text-gray-300 transition-colors hover:text-white">
-								{user.firstName || user.emailAddresses?.[0]?.emailAddress}
-							</a>
-							<button
-								onclick={handleSignOut}
-								class="rounded-md bg-gray-700 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-600"
-							>
-								Sign Out
-							</button>
-						</div>
-					{:else}
-						<!-- Sign in/up buttons - always show -->
-						<a
-							href={resolve('/login')}
-							class="rounded-md px-3 py-2 text-sm font-medium text-gray-300 transition-colors hover:text-white"
-						>
-							Sign In
-						</a>
-						<a
-							href={resolve('/register')}
-							class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-700"
-						>
-							Sign Up
-						</a>
-					{/if}
-				</div>
+{#snippet wordmark()}
+	<a href={resolve('/')} class="flex items-center gap-2 font-semibold">
+		<img src={favicon} alt="" class="size-6" />
+		luiz.dk
+	</a>
+{/snippet}
 
-				<!-- Mobile menu button -->
-				<div class="-mr-2 flex md:hidden">
-					<button
-						type="button"
-						class="inline-flex items-center justify-center rounded-md bg-gray-800 p-2 text-gray-400 hover:bg-gray-700 hover:text-white focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800 focus:outline-none"
-						aria-controls="mobile-menu"
-						aria-expanded={isMobileMenuOpen}
-						onclick={toggleMobileMenu}
-					>
-						<span class="sr-only">Open main menu</span>
-						{#if !isMobileMenuOpen}
-							<svg
-								class="block h-6 w-6"
-								fill="none"
-								viewBox="0 0 24 24"
-								stroke-width="1.5"
-								stroke="currentColor"
-								aria-hidden="true"
-							>
-								<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-							</svg>
-						{:else}
-							<svg
-								class="block h-6 w-6"
-								fill="none"
-								viewBox="0 0 24 24"
-								stroke-width="1.5"
-								stroke="currentColor"
-								aria-hidden="true"
-							>
-								<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-							</svg>
-						{/if}
-					</button>
-				</div>
+<div class="flex min-h-dvh flex-col">
+	<header class="border-b border-line">
+		<div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+			<div class="flex items-center gap-6">
+				{@render wordmark()}
+				<nav class="hidden gap-1 text-sm md:flex" aria-label="Main">
+					{#each navLinks as link (link.href)}
+						{@render navLink(link, 'py-1.5')}
+					{/each}
+				</nav>
 			</div>
+
+			<div class="hidden items-center gap-4 text-sm md:flex">
+				{#if user}
+					<a href={resolve('/profile')} class="text-muted hover:text-ink">
+						{user.firstName || user.emailAddresses?.[0]?.emailAddress}
+					</a>
+					<button onclick={handleSignOut} class="btn btn-quiet py-1.5">Sign Out</button>
+				{:else}
+					<a href={resolve('/login')} class="font-medium text-muted hover:text-ink">Sign In</a>
+					<a href={resolve('/register')} class="btn py-1.5">Sign Up</a>
+				{/if}
+			</div>
+
+			<button
+				type="button"
+				class="-mr-2 rounded-md p-2 text-muted hover:text-ink md:hidden"
+				aria-controls="mobile-menu"
+				aria-expanded={isMobileMenuOpen}
+				onclick={toggleMobileMenu}
+			>
+				<span class="sr-only">{isMobileMenuOpen ? 'Close main menu' : 'Open main menu'}</span>
+				<svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+					<path
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						d={isMobileMenuOpen ? 'M6 18L18 6M6 6l12 12' : 'M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5'}
+					/>
+				</svg>
+			</button>
 		</div>
 
-		<!-- Mobile menu -->
 		{#if isMobileMenuOpen}
-			<div class="md:hidden" id="mobile-menu">
-				<div class="space-y-1 px-2 pt-2 pb-3 sm:px-3">
-					{#each NAV_LINKS as link (link.href)}
-						<a href={link.href} class={linkClasses(link.href, true)} onclick={toggleMobileMenu}>
-							{link.label}
-						</a>
+			<div class="border-t border-line px-2 py-3 md:hidden" id="mobile-menu">
+				<nav class="flex flex-col gap-1" aria-label="Main">
+					{#each navLinks as link (link.href)}
+						{@render navLink(link, '')}
 					{/each}
+				</nav>
+				<div class="mt-3 flex items-center gap-4 border-t border-line px-3 pt-4 text-sm">
 					{#if user}
-						<a href={resolve('/dashboard')} class={linkClasses('/dashboard', true)} onclick={toggleMobileMenu}>
-							Dashboard
+						<button onclick={handleSignOut} class="btn btn-quiet">Sign Out</button>
+						<a href={resolve('/profile')} class="text-muted" onclick={closeMobileMenu}>
+							{user.firstName || user.emailAddresses?.[0]?.emailAddress}
 						</a>
-					{/if}
-					{#if user && user.publicMetadata?.role === 'admin'}
-						<a
-							href={resolve('/admin')}
-							class="block rounded-md px-3 py-2 text-base font-medium transition-colors {page.url.pathname.startsWith(
-								'/admin'
-							)
-								? 'bg-gray-900 text-white'
-								: 'text-gray-300 hover:bg-gray-700 hover:text-white'}"
-							onclick={toggleMobileMenu}
-						>
-							Admin
-						</a>
-					{/if}
-
-					<!-- Mobile auth -->
-					{#if user}
-						<div class="mt-4 border-t border-gray-700 pt-4">
-							<a
-								href={resolve('/profile')}
-								class="block px-3 py-2 text-sm text-gray-400 hover:text-white"
-								onclick={toggleMobileMenu}
-							>
-								{user.firstName || user.emailAddresses?.[0]?.emailAddress}
-							</a>
-							<button
-								onclick={handleSignOut}
-								class="block w-full rounded-md px-3 py-2 text-left text-base font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
-							>
-								Sign Out
-							</button>
-						</div>
 					{:else}
-						<div class="mt-4 space-y-1 border-t border-gray-700 pt-4">
-							<a
-								href={resolve('/login')}
-								class="block rounded-md px-3 py-2 text-base font-medium text-gray-300 hover:bg-gray-700 hover:text-white"
-								onclick={toggleMobileMenu}
-							>
-								Sign In
-							</a>
-							<a
-								href={resolve('/register')}
-								class="block rounded-md bg-indigo-600 px-3 py-2 text-base font-medium text-white hover:bg-indigo-700"
-								onclick={toggleMobileMenu}
-							>
-								Sign Up
-							</a>
-						</div>
+						<a href={resolve('/register')} class="btn" onclick={closeMobileMenu}>Sign Up</a>
+						<a href={resolve('/login')} class="font-medium text-muted" onclick={closeMobileMenu}>Sign In</a>
 					{/if}
 				</div>
 			</div>
 		{/if}
-	</nav>
+	</header>
 
-	<main class="w-full flex-1 overflow-y-auto">
-		<div class="container mx-auto h-full px-4 py-8">
-			{@render children()}
-		</div>
+	<main class="flex flex-1 flex-col">
+		{@render children()}
 	</main>
 
-	<footer class="flex-none border-t border-gray-700/50 bg-gray-800/50">
+	<footer class="border-t border-line">
 		<div
-			class="mx-auto flex max-w-7xl flex-col items-center gap-2 px-4 py-3 sm:flex-row sm:justify-between sm:px-6 lg:px-8"
+			class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-sm text-muted sm:px-6"
 		>
-			<div class="flex items-center gap-3">
-				<a href={resolve('/')} class="text-xs font-semibold text-indigo-500">🔗 luiz.dk</a>
-				<span class="text-gray-700">&middot;</span>
-				<nav class="flex gap-3">
-					{#each NAV_LINKS as link (link.href)}
-						<a href={link.href} class="text-xs text-gray-500 transition-colors hover:text-gray-300">{link.label}</a>
-					{/each}
-				</nav>
-			</div>
-			<p class="text-xs text-gray-600">
-				&copy; {new Date().getFullYear()} luiz.dk
-			</p>
+			<p>&copy; {new Date().getFullYear()} luiz.dk</p>
+			<nav class="flex gap-5" aria-label="Footer">
+				<a href={resolve('/')} class="hover:text-ink">Home</a>
+				<a href={resolve('/shortener')} class="hover:text-ink">Shortener</a>
+				<a href={resolve('/about')} class="hover:text-ink">About</a>
+			</nav>
 		</div>
 	</footer>
 </div>

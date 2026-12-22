@@ -1,4 +1,156 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
-@custom-variant dark (&:where(.dark, .dark *));
+@font-face {
+	font-family: 'Schibsted Grotesk';
+	src: url('$lib/assets/schibsted-grotesk.woff2') format('woff2');
+	font-weight: 400 900;
+	font-display: swap;
+}
+
+:root {
+	color-scheme: dark;
+	--ground: #14171b;
+	--panel: #1b1f24;
+	--raised: #272c33;
+	--line: #30363f;
+	--ink: #e8eaed;
+	--muted: #9ea6b1;
+	--accent: #8fc1b5;
+	--on-accent: #10211d;
+	--danger: #f0928b;
+}
+
+@theme inline {
+	--font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif;
+	--color-ground: var(--ground);
+	--color-panel: var(--panel);
+	--color-raised: var(--raised);
+	--color-line: var(--line);
+	--color-ink: var(--ink);
+	--color-muted: var(--muted);
+	--color-accent: var(--accent);
+	--color-on-accent: var(--on-accent);
+	--color-danger: var(--danger);
+}
+
+@layer base {
+	::selection {
+		background: var(--accent);
+		color: var(--on-accent);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+
+	button:not(:disabled),
+	select {
+		cursor: pointer;
+	}
+}
+
+@layer components {
+	.page {
+		@apply mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10;
+	}
+
+	/* For a single form or message in the middle of the page. */
+	.page-center {
+		@apply mx-auto my-auto w-full px-4 py-10 sm:px-6;
+	}
+
+	.page-title {
+		@apply text-2xl font-semibold tracking-tight;
+	}
+
+	.section-title {
+		@apply text-base font-semibold;
+	}
+
+	.panel {
+		@apply rounded-lg border border-line bg-panel;
+	}
+
+	.link {
+		@apply text-accent underline-offset-4 hover:underline;
+	}
+
+	.btn {
+		@apply inline-flex items-center justify-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50;
+	}
+
+	.btn-quiet {
+		@apply bg-raised text-ink hover:brightness-125;
+	}
+
+	.btn-danger {
+		@apply bg-danger text-ground;
+	}
+
+	.field {
+		@apply w-full rounded-md border border-line bg-ground px-3 py-2 text-ink placeholder:text-muted/80 focus:border-accent disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger;
+	}
+
+	/* Browsers without base-select keep the operating system's own list. */
+	@supports (appearance: base-select) {
+		select.field,
+		select.field::picker(select) {
+			appearance: base-select;
+		}
+
+		select.field {
+			@apply items-center gap-2 sm:text-sm;
+		}
+
+		select.field::picker-icon {
+			@apply size-2 -translate-y-0.5 rotate-45 border-r-2 border-b-2 border-muted;
+			content: '';
+		}
+
+		select.field::picker(select) {
+			@apply my-1 rounded-md border border-line bg-panel p-1 text-ink shadow-lg;
+		}
+
+		select.field option {
+			@apply rounded-sm px-3 py-1.5 text-sm -outline-offset-2 checked:text-accent hover:bg-raised focus-visible:bg-raised;
+		}
+
+		select.field option::checkmark {
+			@apply order-1 ml-auto;
+		}
+	}
+
+	.data-table {
+		@apply w-full text-left text-sm;
+
+		th {
+			@apply border-b border-line px-4 py-2.5 font-medium whitespace-nowrap text-muted;
+		}
+
+		td {
+			@apply px-4 py-2.5 align-top;
+		}
+
+		tbody tr + tr td {
+			@apply border-t border-line;
+		}
+
+		tbody tr:hover {
+			@apply bg-raised/40;
+		}
+	}
+
+	/* Clerk's black provider marks and dark device icons are unreadable on this palette. */
+	.cl-providerIcon__github {
+		filter: invert(1);
+	}
+
+	.cl-activeDeviceIcon {
+		--cl-chassis-bottom: #d2d2d2;
+		--cl-chassis-back: #e6e6e6;
+		--cl-chassis-screen: #e6e6e6;
+		--cl-screen: #111111;
+	}
+}

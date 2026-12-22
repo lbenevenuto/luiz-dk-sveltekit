@@ -16,30 +16,21 @@
 	}
 </script>
 
-<div class="container mx-auto max-w-7xl px-4 py-8">
-	<!-- Admin Header -->
-	<div class="mb-8">
-		<h1 class="text-3xl font-bold text-gray-900 dark:text-white">Admin Dashboard</h1>
-		<p class="mt-2 text-gray-600 dark:text-gray-400">Manage users and view global analytics.</p>
-	</div>
+<div class="page">
+	<h1 class="page-title">Admin Dashboard</h1>
+	<p class="mt-1 text-muted">Manage users and view global analytics.</p>
 
-	<!-- Tabs -->
-	<div class="mb-8 border-b border-gray-200 dark:border-gray-700">
-		<nav class="-mb-px flex space-x-8" aria-label="Tabs">
-			{#each tabs as tab (tab.href)}
-				<a
-					href={resolve(tab.href)}
-					class="border-b-2 px-1 py-4 text-sm font-medium whitespace-nowrap {isCurrent(tab.href)
-						? 'border-indigo-500 text-indigo-600 dark:border-indigo-400 dark:text-indigo-400'
-						: 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 dark:text-gray-400 dark:hover:border-gray-300 dark:hover:text-gray-300'}"
-					aria-current={isCurrent(tab.href) ? 'page' : undefined}
-				>
-					{tab.name}
-				</a>
-			{/each}
-		</nav>
-	</div>
+	<nav class="mt-5 mb-6 flex gap-6 border-b border-line text-sm" aria-label="Tabs">
+		{#each tabs as tab (tab.href)}
+			<a
+				href={resolve(tab.href)}
+				class="-mb-px border-b-2 border-transparent pb-3 font-medium text-muted hover:text-ink aria-[current]:border-accent aria-[current]:text-ink"
+				aria-current={isCurrent(tab.href) ? 'page' : undefined}
+			>
+				{tab.name}
+			</a>
+		{/each}
+	</nav>
 
-	<!-- Content -->
 	{@render children()}
 </div>

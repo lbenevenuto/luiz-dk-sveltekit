@@ -236,17 +236,17 @@
 
 <SEO title="Login" description="Sign in to your luiz.dk account" noindex />
 
-<div class="flex min-h-full items-center justify-center py-12">
-	<div class="w-full max-w-md">
-		<div class="mb-8 text-center">
-			<h1 class="text-3xl font-bold text-white">
+<div class="page-center max-w-md">
+	<div>
+		<div class="mb-6 text-center">
+			<h1 class="page-title">
 				{#if step === 'credentials'}
 					Sign In
 				{:else}
 					Verify Your Identity
 				{/if}
 			</h1>
-			<p class="mt-2 text-sm text-gray-400">
+			<p class="mt-2 text-sm text-muted">
 				{#if step === 'credentials'}
 					Welcome back to luiz.dk
 				{:else}
@@ -255,17 +255,18 @@
 			</p>
 		</div>
 
-		<div class="rounded-2xl bg-gray-800 p-8 shadow-2xl">
+		<div class="panel p-6 sm:p-8">
 			{#if !clerkLoaded}
 				<div class="flex flex-col items-center space-y-4">
-					<LoadingSpinner class="border-t-2 border-b-2 border-indigo-500" />
-					<p class="text-sm text-gray-400">Loading authentication...</p>
 					{#if clerkError}
-						<p class="text-sm text-red-400">{clerkError}</p>
+						<ErrorAlert message={clerkError} class="text-sm" />
+					{:else}
+						<LoadingSpinner class="border-2 border-accent border-t-transparent" />
+						<p class="text-sm text-muted">Loading authentication...</p>
 					{/if}
 				</div>
 			{:else if step === 'credentials'}
-				<form onsubmit={handleCredentialsSubmit} class="space-y-6">
+				<form onsubmit={handleCredentialsSubmit} class="space-y-5">
 					{#if error}
 						<ErrorAlert message={error} />
 					{/if}
@@ -295,14 +296,12 @@
 					<SocialLoginButtons {loading} redirectTo={redirectUrl} />
 
 					<div class="text-center">
-						<a href={resolve('/forgot-password')} class="text-sm text-indigo-400 hover:text-indigo-300">
-							Forgot password?
-						</a>
+						<a href={resolve('/forgot-password')} class="link text-sm"> Forgot password? </a>
 					</div>
 				</form>
 			{:else}
 				<!-- Second factor step -->
-				<form onsubmit={handleSecondFactorSubmit} class="space-y-6">
+				<form onsubmit={handleSecondFactorSubmit} class="space-y-5">
 					{#if error}
 						<ErrorAlert message={error} class="text-sm" />
 					{/if}
@@ -332,7 +331,7 @@
 								secondFactorCode = '';
 								error = '';
 							}}
-							class="text-sm text-indigo-400 hover:text-indigo-300"
+							class="link text-sm"
 						>
 							Back to login
 						</button>
@@ -341,9 +340,9 @@
 			{/if}
 		</div>
 
-		<p class="mt-4 text-center text-sm text-gray-400">
+		<p class="mt-4 text-center text-sm text-muted">
 			Don't have an account?
-			<a href={resolve('/register')} class="text-indigo-400 hover:text-indigo-300">Sign up</a>
+			<a href={resolve('/register')} class="link">Sign up</a>
 		</p>
 	</div>
 </div>

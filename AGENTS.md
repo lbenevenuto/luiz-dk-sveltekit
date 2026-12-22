@@ -163,6 +163,11 @@ Uses **Svelte 5 runes exclusively** — no legacy `$:`, `export let`, or stores 
 - **Derived:** `const computed = $derived(expression)`
 - **Bindable:** `value = $bindable('')` for two-way binding
 
+### Styling
+
+- **Colors:** The site is dark only. Use the tokens in `src/routes/layout.css` (`ground`, `panel`, `raised`, `line`, `ink`, `muted`, `accent`, `on-accent`, `danger`), never Tailwind palette colors or `dark:` variants
+- **Shared classes:** `.page`, `.page-center`, `.page-title`, `.section-title`, `.panel`, `.link`, `.btn`, `.btn-quiet`, `.btn-danger`, `.field`, `.data-table`
+
 ---
 
 ## Server-Side Patterns

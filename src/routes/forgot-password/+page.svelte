@@ -214,10 +214,10 @@
 
 <SEO title="Reset Password" description="Reset your password for luiz.dk" noindex />
 
-<div class="flex min-h-full items-center justify-center py-12">
-	<div class="w-full max-w-md">
-		<div class="mb-8 text-center">
-			<h1 class="text-3xl font-bold text-white">
+<div class="page-center max-w-md">
+	<div>
+		<div class="mb-6 text-center">
+			<h1 class="page-title">
 				{#if step === 'email'}
 					Reset Password
 				{:else if step === 'code'}
@@ -228,7 +228,7 @@
 					Password Reset Complete
 				{/if}
 			</h1>
-			<p class="mt-2 text-sm text-gray-400">
+			<p class="mt-2 text-sm text-muted">
 				{#if step === 'email'}
 					Enter your email to receive a reset code
 				{:else if step === 'code'}
@@ -241,19 +241,20 @@
 			</p>
 		</div>
 
-		<div class="rounded-2xl bg-gray-800 p-8 shadow-2xl">
+		<div class="panel p-6 sm:p-8">
 			{#if !clerkLoaded}
 				<!-- Loading state -->
 				<div class="flex flex-col items-center space-y-4">
-					<LoadingSpinner class="border-t-2 border-b-2 border-indigo-500" />
-					<p class="text-sm text-gray-400">Loading...</p>
 					{#if clerkError}
-						<p class="text-sm text-red-400">{clerkError}</p>
+						<ErrorAlert message={clerkError} class="text-sm" />
+					{:else}
+						<LoadingSpinner class="border-2 border-accent border-t-transparent" />
+						<p class="text-sm text-muted">Loading...</p>
 					{/if}
 				</div>
 			{:else if step === 'email'}
 				<!-- Step 1: Email input -->
-				<form onsubmit={handleEmailSubmit} class="space-y-6">
+				<form onsubmit={handleEmailSubmit} class="space-y-5">
 					<FormInput
 						type="email"
 						label="Email Address"
@@ -268,7 +269,7 @@
 				</form>
 			{:else if step === 'code'}
 				<!-- Step 2: Verification code -->
-				<form onsubmit={handleCodeSubmit} class="space-y-6">
+				<form onsubmit={handleCodeSubmit} class="space-y-5">
 					<FormInput
 						type="text"
 						label="Reset Code"
@@ -280,12 +281,7 @@
 					/>
 
 					<div class="text-center text-sm">
-						<button
-							type="button"
-							onclick={handleResendCode}
-							disabled={loading}
-							class="text-indigo-400 hover:text-indigo-300 disabled:opacity-50"
-						>
+						<button type="button" onclick={handleResendCode} disabled={loading} class="link disabled:opacity-50">
 							Didn't receive the code? Resend
 						</button>
 					</div>
@@ -299,7 +295,7 @@
 				</form>
 			{:else if step === 'password'}
 				<!-- Step 3: New password -->
-				<form onsubmit={handlePasswordSubmit} class="space-y-6">
+				<form onsubmit={handlePasswordSubmit} class="space-y-5">
 					<FormInput
 						type="password"
 						label="New Password"
@@ -329,10 +325,9 @@
 				</form>
 			{:else}
 				<!-- Step 4: Success -->
-				<div class="space-y-6 text-center">
-					<div class="text-6xl">✅</div>
-					<p class="text-lg text-gray-300">Your password has been reset successfully!</p>
-					<p class="text-sm text-gray-400">Redirecting you to the home page...</p>
+				<div class="space-y-5 text-center">
+					<p class="text-lg text-ink">Your password has been reset successfully!</p>
+					<p class="text-sm text-muted">Redirecting you to the home page...</p>
 				</div>
 			{/if}
 
@@ -342,9 +337,9 @@
 		</div>
 
 		{#if step === 'email'}
-			<p class="mt-4 text-center text-sm text-gray-400">
+			<p class="mt-4 text-center text-sm text-muted">
 				Remember your password?
-				<a href={resolve('/login')} class="text-indigo-400 hover:text-indigo-300"> Back to login </a>
+				<a href={resolve('/login')} class="link"> Back to login </a>
 			</p>
 		{/if}
 	</div>
