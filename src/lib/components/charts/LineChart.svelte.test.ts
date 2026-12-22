@@ -44,4 +44,31 @@ describe('LineChart', () => {
 	it('draws the highest day at the top', () => {
 		expect(draw(12).points).toEqual(Array(7).fill('0'));
 	});
+
+	it('redraws when the data changes', () => {
+		const props = $state({ data: week(12) });
+		chart = mount(LineChart, { target: document.body, props });
+		flushSync();
+
+		props.data = week(0).slice(0, 3);
+		flushSync();
+
+		const baseline = document.querySelector('.x-axis line')?.getAttribute('y1');
+		expect([...document.querySelectorAll('circle')].map((point) => point.getAttribute('cy'))).toEqual(
+			Array(3).fill(baseline)
+		);
+	});
+
+	it('shows the day under the pointer', () => {
+		draw(12);
+		const overlay = document.querySelector('.inset-0');
+
+		overlay?.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 1, clientY: 50 }));
+		flushSync();
+		expect(overlay?.textContent).toContain('Clicks: 12');
+
+		overlay?.dispatchEvent(new MouseEvent('mouseleave'));
+		flushSync();
+		expect(overlay?.textContent.trim()).toBe('');
+	});
 });

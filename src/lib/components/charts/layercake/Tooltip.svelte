@@ -11,7 +11,7 @@
 
 	let { formatDate = formatDateShort, formatValue = formatNumber, label = 'Clicks' }: Props = $props();
 
-	const { data, xGet, yGet, width } = layerCake<{ date: Date; value: number }>();
+	const k = layerCake<{ date: Date; value: number }>();
 
 	let hoveredIndex: number | null = $state(null);
 
@@ -22,8 +22,8 @@
 		let closestIndex = 0;
 		let closestDist = Infinity;
 
-		for (let i = 0; i < $data.length; i++) {
-			const dist = Math.abs($xGet($data[i]) - mouseX);
+		for (let i = 0; i < k.data.length; i++) {
+			const dist = Math.abs(k.xGet(k.data[i]) - mouseX);
 			if (dist < closestDist) {
 				closestDist = dist;
 				closestIndex = i;
@@ -37,11 +37,11 @@
 		hoveredIndex = null;
 	}
 
-	const tooltipX = $derived(hoveredIndex !== null ? $xGet($data[hoveredIndex]) : 0);
-	const tooltipY = $derived(hoveredIndex !== null ? $yGet($data[hoveredIndex]) : 0);
-	const tooltipPoint = $derived(hoveredIndex !== null ? $data[hoveredIndex] : null);
+	const tooltipX = $derived(hoveredIndex !== null ? k.xGet(k.data[hoveredIndex]) : 0);
+	const tooltipY = $derived(hoveredIndex !== null ? k.yGet(k.data[hoveredIndex]) : 0);
+	const tooltipPoint = $derived(hoveredIndex !== null ? k.data[hoveredIndex] : null);
 
-	const opensLeft = $derived(tooltipX > $width / 2);
+	const opensLeft = $derived(tooltipX > k.width / 2);
 	const tooltipLeft = $derived(tooltipX + (opensLeft ? -12 : 12));
 	const tooltipTop = $derived(Math.max(0, tooltipY - 50));
 </script>

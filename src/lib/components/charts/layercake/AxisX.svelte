@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { layerCake } from './context';
 
-	const { data, xScale, height, width } = layerCake<unknown>();
+	const k = layerCake<unknown>();
 
 	interface Props {
 		tickCount?: number;
@@ -13,20 +13,20 @@
 	const TICK_WIDTH = 70;
 
 	// More ticks than data points would repeat a label.
-	const fittingTicks = $derived(Math.min(tickCount, $data.length, Math.floor($width / TICK_WIDTH)));
+	const fittingTicks = $derived(Math.min(tickCount, k.data.length, Math.floor(k.width / TICK_WIDTH)));
 
 	const ticks = $derived(() => {
-		if ($xScale.ticks) {
-			return $xScale.ticks(fittingTicks);
+		if (k.xScale.ticks) {
+			return k.xScale.ticks(fittingTicks);
 		}
-		return $xScale.domain ? $xScale.domain() : [];
+		return k.xScale.domain ? k.xScale.domain() : [];
 	});
 </script>
 
 <g class="axis x-axis">
-	<line x1={0} x2={$width} y1={$height} y2={$height} stroke="var(--line)" stroke-width="1" />
+	<line x1={0} x2={k.width} y1={k.height} y2={k.height} stroke="var(--line)" stroke-width="1" />
 	{#each ticks() as tick (tick)}
-		<text x={$xScale(tick)} y={$height + 20} text-anchor="middle" fill="var(--muted)" font-size="12">
+		<text x={k.xScale(tick)} y={k.height + 20} text-anchor="middle" fill="var(--muted)" font-size="12">
 			{format(tick)}
 		</text>
 	{/each}
