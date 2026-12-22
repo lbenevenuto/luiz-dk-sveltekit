@@ -29,6 +29,8 @@
 	const rateLimiter = createClientRateLimiter();
 	const PASSWORD_RESET_REDIRECT_MS = 2000;
 	const CLERK_CODE_OVERRIDES = { form_code_incorrect: 'Incorrect reset code. Please try again.' };
+	let codeResent = $state(false);
+	let mustSignIn = $state(false);
 
 	// Clear error when user types
 	$effect(() => {
@@ -171,6 +173,13 @@
 				setTimeout(() => {
 					goto(resolve('/'));
 				}, PASSWORD_RESET_REDIRECT_MS);
+			} else if (result.status === 'needs_second_factor') {
+				// The new password is already set. The login page handles the extra check.
+				mustSignIn = true;
+				step = 'success';
+				setTimeout(() => {
+					goto(resolve('/login'));
+				}, PASSWORD_RESET_REDIRECT_MS);
 			} else {
 				error = 'Password reset incomplete. Please try again.';
 			}
@@ -184,6 +193,7 @@
 
 	async function handleResendCode() {
 		error = '';
+		codeResent = false;
 		loading = true;
 
 		try {
@@ -203,7 +213,7 @@
 				strategy: 'reset_password_email_code',
 				emailAddressId: resetFactor.emailAddressId
 			});
-			// Show success feedback (you could add a success message state)
+			codeResent = true;
 		} catch (err) {
 			error = getClerkErrorMessage(err, CLERK_CODE_OVERRIDES);
 		} finally {
@@ -284,6 +294,7 @@
 						<button type="button" onclick={handleResendCode} disabled={loading} class="link disabled:opacity-50">
 							Didn't receive the code? Resend
 						</button>
+						<p role="status" class="text-muted">{codeResent ? 'We sent a new code. Check your email.' : ''}</p>
 					</div>
 
 					<SubmitButton
@@ -327,7 +338,9 @@
 				<!-- Step 4: Success -->
 				<div class="space-y-5 text-center">
 					<p class="text-lg text-ink">Your password has been reset successfully!</p>
-					<p class="text-sm text-muted">Redirecting you to the home page...</p>
+					<p class="text-sm text-muted">
+						{mustSignIn ? 'Sign in with your new password to continue...' : 'Redirecting you to the home page...'}
+					</p>
 				</div>
 			{/if}
 
