@@ -1,3 +1,11 @@
+## [1.9.3](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.2...v1.9.3) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **admin:** confirm link deletion in a dialog ([#106](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/106)) ([15ed938](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/15ed93898bdb320d322c32fe3b53af4e1af5f9be))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.2...v1.9.3
+
 ## [1.9.2](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.1...v1.9.2) (2026-12-22)
 
 ### 🐛 Bug Fixes
