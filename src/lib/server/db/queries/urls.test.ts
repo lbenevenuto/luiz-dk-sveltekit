@@ -88,7 +88,7 @@ describe('URL Queries DAL', () => {
 
 	it('deleteUrlById deletes by ID', async () => {
 		mockChain.where.mockResolvedValueOnce(undefined);
-		await deleteUrlById(mockDb, 1);
+		await deleteUrlById(mockDb, 1, 'test');
 
 		expect(mockChain.delete).toHaveBeenCalled();
 		expect(mockChain.where).toHaveBeenCalled();
@@ -234,6 +234,18 @@ describe('url queries against SQLite', () => {
 		const page = await searchUrls(db, { page: 2, pageSize: 3 });
 		expect(page).toMatchObject({ total: 5, totalPages: 2 });
 		expect(page.urls).toHaveLength(2);
+	});
+
+	it('deleteUrlById deletes nothing when the ID and short code belong to different links', async () => {
+		const mine = await getUrlByShortCode(db, 'mine1');
+		if (!mine) throw new Error('mine1 was not seeded');
+
+		await deleteUrlById(db, mine.id, 'other');
+		expect((await searchUrls(db, {})).total).toBe(5);
+
+		await deleteUrlById(db, mine.id, 'mine1');
+		expect(await getUrlByShortCode(db, 'mine1')).toBeUndefined();
+		expect((await searchUrls(db, {})).total).toBe(4);
 	});
 
 	it('renewExpiredUrl replaces only an expired link of the same owner', async () => {
