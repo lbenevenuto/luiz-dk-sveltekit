@@ -42,6 +42,17 @@ export default defineConfig({
 					include: ['src/**/*.{test,spec}.{js,ts}', 'release.config.test.js'],
 					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
 				}
+			},
+			{
+				extends: './vite.config.ts',
+				// Without this Svelte resolves to its server build, which cannot mount components.
+				resolve: { conditions: ['browser'] },
+
+				test: {
+					name: 'client',
+					environment: 'jsdom',
+					include: ['src/**/*.svelte.{test,spec}.{js,ts}']
+				}
 			}
 		]
 	}

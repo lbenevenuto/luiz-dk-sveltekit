@@ -192,7 +192,8 @@ logger.error('error.name', { error: err instanceof Error ? err.message : String(
 
 ## Testing
 
-- **Framework:** Vitest with `node` environment (workspace project config in `vite.config.ts`)
+- **Framework:** Vitest with two projects in `vite.config.ts`: `server` (`node`, `*.test.ts`) and `client` (`jsdom`, `*.svelte.test.ts`)
+- **Component interaction tests:** Name them `*.svelte.test.ts` and use Svelte's `mount`; jsdom lacks `showModal` and `scrollIntoView`, so stub them
 - **Assertions required:** `expect.requireAssertions` is enabled — every test MUST have at least one `expect()`
 - **Mocking:** Use `vi.mock()` for module mocks, `vi.fn()` for function mocks, `vi.spyOn()` for spies
 - **Test colocation:** Tests live next to source files (`foo.ts` -> `foo.test.ts`)

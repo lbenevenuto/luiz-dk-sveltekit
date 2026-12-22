@@ -229,8 +229,9 @@
 								<button
 									type="button"
 									aria-label="Delete /s/{url.shortCode}"
+									disabled={deleting}
 									onclick={() => confirmDelete(url)}
-									class="text-gray-400 transition-colors hover:text-red-400"
+									class="text-gray-400 transition-colors hover:text-red-400 disabled:opacity-50"
 								>
 									Delete
 								</button>
