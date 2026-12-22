@@ -2,7 +2,7 @@
 	import { formatNumber } from '$lib/utils/format';
 	import { layerCake } from './context';
 
-	const { data, xGet, yGet, yScale, xScale } = layerCake<{ label: string; value: number }>();
+	const chart = layerCake<{ label: string; value: number }>();
 
 	interface Props {
 		radius?: number;
@@ -16,7 +16,7 @@
 
 	const MAX_BAR_HEIGHT = 24;
 
-	const bandwidth = $derived($yScale.bandwidth?.() ?? MAX_BAR_HEIGHT);
+	const bandwidth = $derived(chart.yScale.bandwidth?.() ?? MAX_BAR_HEIGHT);
 	const barHeight = $derived(Math.min(bandwidth * (1 - bandPadding), MAX_BAR_HEIGHT));
 
 	/** Rounded at the data end, square at the baseline. */
@@ -27,12 +27,12 @@
 </script>
 
 <g>
-	{#each $data as d, i (i)}
-		{@const y = $yGet(d) + (bandwidth - barHeight) / 2}
-		{@const x = $xScale(0)}
-		{@const width = $xGet(d) - $xScale(0)}
-		{@const isHovered = hoveredIndex === i}
-		{@const isDimmed = hoveredIndex !== null && hoveredIndex !== i}
+	{#each chart.data as d, i (i)}
+		{const y = $derived(chart.yGet(d) + (bandwidth - barHeight) / 2)}
+		{const x = $derived(chart.xScale(0))}
+		{const width = $derived(chart.xGet(d) - chart.xScale(0))}
+		{const isHovered = $derived(hoveredIndex === i)}
+		{const isDimmed = $derived(hoveredIndex !== null && hoveredIndex !== i)}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<g onmouseenter={() => onhover?.(i)} onmouseleave={() => onhover?.(null)} style="cursor: pointer;">
 			<path
