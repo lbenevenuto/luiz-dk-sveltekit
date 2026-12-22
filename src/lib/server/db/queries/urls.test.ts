@@ -236,6 +236,19 @@ describe('url queries against SQLite', () => {
 		expect(page.urls).toHaveLength(2);
 	});
 
+	it('searchUrls finds a pasted link of any length, ignoring case and treating wildcards as text', async () => {
+		const originalUrl = 'https://example.com/Articles/how-to-shorten-links?utm_source=newsletter&utm_medium=email';
+		await insertUrl(db, { shortCode: 'my_link', originalUrl, userId: null, expiresAt: null });
+		await insertUrl(db, { shortCode: 'my-link', originalUrl: 'https://example.org', userId: null, expiresAt: null });
+		const search = async (query: string) => (await searchUrls(db, { query })).urls.map((u) => u.shortCode);
+
+		expect(await search(originalUrl)).toEqual(['my_link']);
+		expect(await search('ARTICLES/HOW-TO')).toEqual(['my_link']);
+		// LIKE fails above 50 bytes on D1, but only above 50,000 on the SQLite used here.
+		expect(await search(originalUrl + 'x'.repeat(50_000))).toEqual([]);
+		expect(await search('my_link')).toEqual(['my_link']);
+	});
+
 	it('deleteUrlById deletes nothing when the ID and short code belong to different links', async () => {
 		const mine = await getUrlByShortCode(db, 'mine1');
 		if (!mine) throw new Error('mine1 was not seeded');
