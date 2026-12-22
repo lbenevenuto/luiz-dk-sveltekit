@@ -1,3 +1,11 @@
+## [1.10.1](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.0...v1.10.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **deps:** update routine dependencies ([#110](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/110)) ([91d9ebc](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/91d9ebcc022d433b6a8a993f46226f9efba994b2))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.0...v1.10.1
+
 ## [1.10.0](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.3...v1.10.0) (2026-12-22)
 
 ### ✨ Features
