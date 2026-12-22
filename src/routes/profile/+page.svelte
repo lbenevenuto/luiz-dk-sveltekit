@@ -33,13 +33,13 @@
 
 <SEO title="Your Profile" description="Manage your luiz.dk account settings and profile" noindex />
 
-<div class="py-10">
-	<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-		<h1 class="mb-8 text-center text-3xl font-bold text-white">Your Profile</h1>
+<div class="page">
+	<div>
+		<h1 class="page-title mb-6">Your Profile</h1>
 
 		{#if loading}
 			<div class="flex justify-center">
-				<LoadingSpinner class="border-t-2 border-b-2 border-indigo-500" />
+				<LoadingSpinner class="border-2 border-accent border-t-transparent" />
 			</div>
 		{:else}
 			<UserProfile />

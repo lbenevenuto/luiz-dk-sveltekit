@@ -28,13 +28,13 @@
 </script>
 
 <g class="axis y-axis">
-	<line x1={0} x2={0} y1={0} y2={$height} stroke="rgba(156, 163, 175, 0.5)" stroke-width="1" />
+	<line x1={0} x2={0} y1={0} y2={$height} stroke="var(--line)" stroke-width="1" />
 	{#each ticks() as tick (tick)}
 		{@const y = getYPosition(tick)}
 		{#if gridlines}
-			<line x1={0} x2={$width} y1={y} y2={y} stroke="rgba(156, 163, 175, 0.2)" stroke-dasharray="2,2" />
+			<line x1={0} x2={$width} y1={y} y2={y} stroke="var(--line)" stroke-width="1" />
 		{/if}
-		<text x={-8} {y} dy="0.32em" text-anchor="end" fill="rgb(156, 163, 175)" font-size="11">
+		<text x={-8} {y} dy="0.32em" text-anchor="end" fill="var(--muted)" font-size="12">
 			{format(tick)}
 		</text>
 	{/each}

@@ -1,10 +1,10 @@
 <script lang="ts">
+	import { formatNumber } from '$lib/utils/format';
 	import { layerCake } from './context';
 
 	const { data, xGet, yGet, yScale, xScale } = layerCake<{ label: string; value: number }>();
 
 	interface Props {
-		fill?: string | ((d: unknown) => string);
 		radius?: number;
 		bandPadding?: number;
 		showValues?: boolean;
@@ -12,64 +12,46 @@
 		onhover?: (index: number | null) => void;
 	}
 
-	let {
-		fill = '#3b82f6',
-		radius = 4,
-		bandPadding = 0.2,
-		showValues = true,
-		hoveredIndex = null,
-		onhover
-	}: Props = $props();
+	let { radius = 4, bandPadding = 0.2, showValues = true, hoveredIndex = null, onhover }: Props = $props();
 
-	const barHeight = $derived(() => {
-		if ($yScale.bandwidth) {
-			return $yScale.bandwidth() * (1 - bandPadding);
-		}
-		return 20;
-	});
+	const MAX_BAR_HEIGHT = 24;
 
-	function getFill(d: unknown): string {
-		if (typeof fill === 'function') {
-			return fill(d);
-		}
-		return fill;
+	const bandwidth = $derived($yScale.bandwidth?.() ?? MAX_BAR_HEIGHT);
+	const barHeight = $derived(Math.min(bandwidth * (1 - bandPadding), MAX_BAR_HEIGHT));
+
+	/** Rounded at the data end, square at the baseline. */
+	function barPath(x: number, y: number, width: number): string {
+		const r = Math.min(radius, width, barHeight / 2);
+		return `M${x},${y}h${width - r}a${r},${r} 0 0 1 ${r},${r}v${barHeight - 2 * r}a${r},${r} 0 0 1 ${-r},${r}h${r - width}z`;
 	}
 </script>
 
 <g>
 	{#each $data as d, i (i)}
-		{@const y = $yGet(d) + ($yScale.bandwidth ? $yScale.bandwidth() * (bandPadding / 2) : 0)}
+		{@const y = $yGet(d) + (bandwidth - barHeight) / 2}
 		{@const x = $xScale(0)}
 		{@const width = $xGet(d) - $xScale(0)}
-		{@const barFill = getFill(d)}
 		{@const isHovered = hoveredIndex === i}
 		{@const isDimmed = hoveredIndex !== null && hoveredIndex !== i}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<g onmouseenter={() => onhover?.(i)} onmouseleave={() => onhover?.(null)} style="cursor: pointer;">
-			<rect
-				{x}
-				{y}
-				{width}
-				height={barHeight()}
-				fill={barFill}
-				rx={radius}
+			<path
+				d={barPath(x, y, width)}
+				fill="var(--accent)"
 				opacity={isDimmed ? 0.4 : 1}
 				style="transition: opacity 150ms ease;"
 			/>
-			{#if isHovered}
-				<rect {x} {y} {width} height={barHeight()} fill="white" rx={radius} opacity="0.15" />
-			{/if}
 			{#if showValues}
 				<text
 					x={x + width + 6}
-					y={y + barHeight() / 2}
+					y={y + barHeight / 2}
 					dy="0.32em"
-					fill="rgb(156, 163, 175)"
-					font-size="11"
-					font-weight={isHovered ? '700' : '500'}
+					fill="var(--ink)"
+					font-size="13"
+					font-weight={isHovered ? '800' : '600'}
 					style="transition: font-weight 150ms ease;"
 				>
-					{d.value}
+					{formatNumber(d.value)}
 				</text>
 			{/if}
 		</g>

@@ -26,6 +26,13 @@
 			value: d.count
 		}))
 	);
+
+	// Clicks are whole numbers, and a period without clicks still needs a scale to sit on.
+	const maxClicks = $derived(Math.max(1, ...data.map((d) => d.count)));
+
+	function formatTick(date: Date): string {
+		return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+	}
 </script>
 
 <div class="h-full w-full">
@@ -34,15 +41,15 @@
 		y="value"
 		data={chartData}
 		xScale={scaleTime()}
-		padding={{ top: 16, right: 8, bottom: 80, left: 32 }}
-		yDomain={[0, null]}
+		padding={{ top: 8, right: 20, bottom: 28, left: 44 }}
+		yDomain={[0, maxClicks]}
 		yScale={scaleLinear()}
 	>
 		<Svg>
-			<AxisY tickCount={5} format={(d) => formatNumber(d as number)} />
-			<AxisX tickCount={10} rotated format={(d) => formatDateShort(d as Date)} />
-			<Area fill="rgba(59, 130, 246, 0.2)" />
-			<Line stroke="#3b82f6" strokeWidth={2} showPoints />
+			<AxisY tickCount={Math.min(5, maxClicks)} format={(d) => formatNumber(d as number)} />
+			<AxisX tickCount={10} format={(d) => formatTick(d as Date)} />
+			<Area />
+			<Line strokeWidth={2} showPoints />
 		</Svg>
 		<Html>
 			<Tooltip formatDate={formatDateShort} />

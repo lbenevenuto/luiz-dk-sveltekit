@@ -9,8 +9,6 @@
 	}: { message?: string; padding?: string; class?: string; children?: Snippet } = $props();
 </script>
 
-<div
-	class="rounded-lg border-2 border-red-200 bg-red-50 {padding} text-red-600 dark:border-red-900 dark:bg-red-900/20 dark:text-red-400 {className}"
->
+<div role="alert" class="rounded-md border border-danger/40 bg-danger/10 {padding} text-danger {className}">
 	{#if children}{@render children()}{:else}{message}{/if}
 </div>

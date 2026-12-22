@@ -28,11 +28,11 @@
 	const errorId = $derived(`${inputId}-error`);
 </script>
 
-<div class="flex flex-col space-y-2">
-	<label for={inputId} class="font-medium text-gray-300">
+<div class="flex flex-col gap-1.5">
+	<label for={inputId} class="text-sm font-medium">
 		{label}
 		{#if required}
-			<span class="text-red-500">*</span>
+			<span class="text-danger">*</span>
 		{/if}
 	</label>
 	<input
@@ -45,14 +45,10 @@
 		{autocomplete}
 		aria-invalid={error ? 'true' : 'false'}
 		aria-describedby={error ? errorId : undefined}
-		class="w-full rounded-lg border-2 bg-transparent px-4 py-3 text-white transition-all placeholder:text-gray-400 focus:outline-none {error
-			? 'border-red-500 focus:border-red-500 focus:ring-4 focus:ring-red-500/10'
-			: 'border-gray-700 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10'} {disabled
-			? 'cursor-not-allowed opacity-50'
-			: ''}"
+		class="field"
 	/>
 	{#if error}
-		<p id={errorId} class="text-sm text-red-400">
+		<p id={errorId} class="text-sm font-medium text-danger">
 			{error}
 		</p>
 	{/if}
