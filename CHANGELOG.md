@@ -1,3 +1,11 @@
+## [1.10.4](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.3...v1.10.4) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **deps:** update layercake to 11.0.0 ([#113](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/113)) ([7c33f13](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/7c33f13a9e64d5717758adaece3041e22f9ef1f5))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.3...v1.10.4
+
 ## [1.10.3](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.2...v1.10.3) (2026-12-22)
 
 ### 🐛 Bug Fixes
