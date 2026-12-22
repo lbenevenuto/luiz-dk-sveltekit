@@ -1,3 +1,11 @@
+## [1.9.1](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.0...v1.9.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **admin:** delete a link only when its ID and short code match ([#107](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/107)) ([41fce10](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/41fce1010a63c9557ed434109cb9b8840ffa83db))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.0...v1.9.1
+
 ## [1.9.0](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.8.7...v1.9.0) (2026-12-21)
 
 ### ✨ Features
