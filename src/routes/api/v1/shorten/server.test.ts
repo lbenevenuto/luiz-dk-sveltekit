@@ -1,22 +1,22 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { POST } from './+server';
 import type { RequestEvent } from '@sveltejs/kit';
-import type { DrizzleClient } from '$lib/server/db/client';
+import type { DrizzleClient } from '#lib/server/db/client.ts';
 
 // Mock dependencies
-vi.mock('$lib/utils', async () => {
-	const actual = await vi.importActual<typeof import('$lib/utils')>('$lib/utils');
+vi.mock('#lib/utils/index.ts', async () => {
+	const actual = await vi.importActual<typeof import('#lib/utils/index.ts')>('#lib/utils/index.ts');
 	return {
 		...actual,
 		createShortUrl: vi.fn()
 	};
 });
 
-vi.mock('$lib/server/rate-limit', () => ({
+vi.mock('#lib/server/rate-limit.ts', () => ({
 	checkAnonymousRateLimit: vi.fn()
 }));
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	logger: {
 		info: vi.fn(),
 		warn: vi.fn(),
@@ -24,9 +24,9 @@ vi.mock('$lib/server/logger', () => ({
 	}
 }));
 
-import { createShortUrl, ShortCodeConflictError } from '$lib/utils';
-import { checkAnonymousRateLimit } from '$lib/server/rate-limit';
-import { logger } from '$lib/server/logger';
+import { createShortUrl, ShortCodeConflictError } from '#lib/utils/index.ts';
+import { checkAnonymousRateLimit } from '#lib/server/rate-limit.ts';
+import { logger } from '#lib/server/logger.ts';
 
 describe('POST /api/v1/shorten', () => {
 	let mockEvent: Partial<RequestEvent>;

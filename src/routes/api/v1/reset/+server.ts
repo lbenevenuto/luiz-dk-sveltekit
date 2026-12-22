@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { requireAdmin } from '$lib/server/auth';
-import { parseJsonBody, validationError } from '$lib/server/responses';
+import { requireAdmin } from '#lib/server/auth.ts';
+import { parseJsonBody, validationError } from '#lib/server/responses.ts';
 import { z } from 'zod';
 
 const resetSchema = z

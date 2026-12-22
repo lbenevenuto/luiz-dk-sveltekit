@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import { waitForClerk } from '$lib/client/clerk';
-	import { normalizeRedirectPath } from '$lib/client/redirect';
+	import { browser } from '$app/env';
+	import { waitForClerk } from '#lib/client/clerk.ts';
+	import { normalizeRedirectPath } from '#lib/client/redirect.ts';
 
 	interface Props {
 		loading?: boolean;

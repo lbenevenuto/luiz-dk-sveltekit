@@ -1,10 +1,10 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
-import { fetchChartAnalytics } from '$lib/server/analytics';
-import { getUserUrls } from '$lib/server/db/queries/urls';
-import { logger } from '$lib/server/logger';
-import { getErrorMessage } from '$lib/utils/validation';
-import { lenientDaysSchema } from '$lib/server/validation-schemas';
+import { fetchChartAnalytics } from '#lib/server/analytics.ts';
+import { getUserUrls } from '#lib/server/db/queries/urls.ts';
+import { logger } from '#lib/server/logger.ts';
+import { getErrorMessage } from '#lib/utils/validation.ts';
+import { lenientDaysSchema } from '#lib/server/validation-schemas.ts';
 
 export const load: PageServerLoad = async ({ platform, url, locals }) => {
 	if (!locals.auth.userId) {

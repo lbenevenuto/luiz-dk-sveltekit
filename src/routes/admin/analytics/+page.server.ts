@@ -1,11 +1,11 @@
 import type { PageServerLoad } from './$types';
-import { requireAdmin } from '$lib/server/auth';
-import { getClerkClient } from '$lib/server/clerk';
-import { fetchChartAnalytics } from '$lib/server/analytics';
-import { getUserUrls } from '$lib/server/db/queries/urls';
-import { logger } from '$lib/server/logger';
-import { getErrorMessage } from '$lib/utils/validation';
-import { lenientDaysSchema } from '$lib/server/validation-schemas';
+import { requireAdmin } from '#lib/server/auth.ts';
+import { getClerkClient } from '#lib/server/clerk.ts';
+import { fetchChartAnalytics } from '#lib/server/analytics.ts';
+import { getUserUrls } from '#lib/server/db/queries/urls.ts';
+import { logger } from '#lib/server/logger.ts';
+import { getErrorMessage } from '#lib/utils/validation.ts';
+import { lenientDaysSchema } from '#lib/server/validation-schemas.ts';
 
 export const load: PageServerLoad = async ({ platform, url, locals }) => {
 	requireAdmin(locals);

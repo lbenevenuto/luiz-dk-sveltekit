@@ -1,9 +1,9 @@
 import { redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { getAnalyticsAdapter, getCacheAdapter } from '$lib/adapters/factory';
-import { getUrlByShortCode } from '$lib/server/db/queries/urls';
-import { logger } from '$lib/server/logger';
-import { getErrorMessage, sanitizeUrlForLog } from '$lib/utils/validation';
+import { getAnalyticsAdapter, getCacheAdapter } from '#lib/adapters/factory.ts';
+import { getUrlByShortCode } from '#lib/server/db/queries/urls.ts';
+import { logger } from '#lib/server/logger.ts';
+import { getErrorMessage, sanitizeUrlForLog } from '#lib/utils/validation.ts';
 
 function trackAnalytics(platform: App.Platform | undefined, request: Request, shortCode: string): void {
 	try {

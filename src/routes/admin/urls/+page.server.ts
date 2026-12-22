@@ -1,13 +1,13 @@
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { getCacheAdapter } from '$lib/adapters/factory';
-import { requireAdmin } from '$lib/server/auth';
-import { getOwners } from '$lib/server/clerk';
-import { deleteUrlById, searchUrls } from '$lib/server/db/queries/urls';
-import { logger } from '$lib/server/logger';
-import { pageSizeSchema } from '$lib/server/validation-schemas';
-import { DEFAULT_PAGE_SIZE, SHORT_CODE_REGEX } from '$lib/utils/constants';
-import { getErrorMessage } from '$lib/utils/validation';
+import { getCacheAdapter } from '#lib/adapters/factory.ts';
+import { requireAdmin } from '#lib/server/auth.ts';
+import { getOwners } from '#lib/server/clerk.ts';
+import { deleteUrlById, searchUrls } from '#lib/server/db/queries/urls.ts';
+import { logger } from '#lib/server/logger.ts';
+import { pageSizeSchema } from '#lib/server/validation-schemas.ts';
+import { DEFAULT_PAGE_SIZE, SHORT_CODE_REGEX } from '#lib/utils/constants.ts';
+import { getErrorMessage } from '#lib/utils/validation.ts';
 import { z } from 'zod';
 
 const searchParamsSchema = z.object({

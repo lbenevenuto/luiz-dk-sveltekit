@@ -1,7 +1,7 @@
-import { dev } from '$app/environment';
-import { logger } from '$lib/server/logger';
-import { ALLOWED_DAYS, DEFAULT_DAYS, SHORT_CODE_REGEX } from '$lib/utils/constants';
-import { getErrorMessage } from '$lib/utils/validation';
+import { dev } from '$app/env';
+import { logger } from '#lib/server/logger.ts';
+import { ALLOWED_DAYS, DEFAULT_DAYS, SHORT_CODE_REGEX } from '#lib/utils/constants.ts';
+import { getErrorMessage } from '#lib/utils/validation.ts';
 
 interface AnalyticsRow {
 	shortCode: string;

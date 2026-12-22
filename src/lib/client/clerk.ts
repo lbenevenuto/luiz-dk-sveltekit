@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import type { User } from '@clerk/backend';
 
 type ClerkInstance = NonNullable<Window['Clerk']>;

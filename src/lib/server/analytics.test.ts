@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { parseBrowser } from './analytics';
 
-vi.mock('$app/environment', () => ({
+vi.mock('$app/env', () => ({
 	dev: true
 }));
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	logger: {
 		info: vi.fn(),
 		warn: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock('$lib/server/logger', () => ({
 }));
 
 async function loadAnalyticsModule(isDev: boolean) {
-	vi.doMock('$app/environment', () => ({ dev: isDev }));
+	vi.doMock('$app/env', () => ({ dev: isDev }));
 	const mod = await import('./analytics');
 	return mod;
 }

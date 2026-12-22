@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { formatDate } from '$lib/utils/date';
+	import { formatDate } from '#lib/utils/date.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();

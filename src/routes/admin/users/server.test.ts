@@ -13,11 +13,11 @@ const { mockGetUserList, mockUpdateUserMetadata, mockRequireAdmin, mockLogger } 
 	}
 }));
 
-vi.mock('$lib/server/auth', () => ({
+vi.mock('#lib/server/auth.ts', () => ({
 	requireAdmin: mockRequireAdmin
 }));
 
-vi.mock('$lib/server/clerk', () => ({
+vi.mock('#lib/server/clerk.ts', () => ({
 	getClerkClient: vi.fn(() => ({
 		users: {
 			getUserList: mockGetUserList,
@@ -26,7 +26,7 @@ vi.mock('$lib/server/clerk', () => ({
 	}))
 }));
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	logger: mockLogger
 }));
 

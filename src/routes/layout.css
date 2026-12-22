@@ -3,7 +3,7 @@
 
 @font-face {
 	font-family: 'Schibsted Grotesk';
-	src: url('$lib/assets/schibsted-grotesk.woff2') format('woff2');
+	src: url('#lib/assets/schibsted-grotesk.woff2') format('woff2');
 	font-weight: 400 900;
 	font-display: swap;
 }

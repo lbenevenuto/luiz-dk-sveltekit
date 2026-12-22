@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('$app/environment', () => ({ dev: false }));
-vi.mock('$lib/server/db/client', () => ({
+vi.mock('$app/env', () => ({ dev: false }));
+vi.mock('#lib/server/db/client.ts', () => ({
 	createD1Client: vi.fn(async () => 'd1-client'),
 	createSQLiteClient: vi.fn()
 }));
@@ -10,7 +10,7 @@ import { getAnalyticsAdapter, getCacheAdapter, getDatabaseAdapter, getIdGenerato
 import { KVAdapter } from './cache';
 import { CloudflareAnalyticsAdapter, ConsoleAnalyticsAdapter } from './analytics';
 import { DurableObjectIdGenerator } from './id-generator';
-import type { DrizzleClient } from '$lib/server/db/client';
+import type { DrizzleClient } from '#lib/server/db/client.ts';
 
 const platform = {
 	env: {

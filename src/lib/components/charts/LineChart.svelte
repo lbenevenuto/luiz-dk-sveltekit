@@ -6,8 +6,8 @@
 	import AxisX from './layercake/AxisX.svelte';
 	import AxisY from './layercake/AxisY.svelte';
 	import Tooltip from './layercake/Tooltip.svelte';
-	import { formatDateShort } from '$lib/utils/date';
-	import { formatNumber } from '$lib/utils/format';
+	import { formatDateShort } from '#lib/utils/date.ts';
+	import { formatNumber } from '#lib/utils/format.ts';
 
 	interface DataPoint {
 		date: string;

@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import FormInput from '$lib/components/FormInput.svelte';
-	import SubmitButton from '$lib/components/SubmitButton.svelte';
-	import SocialLoginButtons from '$lib/components/SocialLoginButtons.svelte';
-	import LoadingSpinner from '$lib/components/LoadingSpinner.svelte';
-	import ErrorAlert from '$lib/components/ErrorAlert.svelte';
-	import { waitForClerk } from '$lib/client/clerk';
-	import { normalizeRedirectPath, withBase } from '$lib/client/redirect';
-	import { getClerkErrorMessage } from '$lib/client/clerk-errors';
-	import { createClientRateLimiter } from '$lib/client/rate-limit';
-	import SEO from '$lib/components/SEO.svelte';
+	import FormInput from '#lib/components/FormInput.svelte';
+	import SubmitButton from '#lib/components/SubmitButton.svelte';
+	import SocialLoginButtons from '#lib/components/SocialLoginButtons.svelte';
+	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
+	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
+	import { waitForClerk } from '#lib/client/clerk.ts';
+	import { normalizeRedirectPath, withBase } from '#lib/client/redirect.ts';
+	import { getClerkErrorMessage } from '#lib/client/clerk-errors.ts';
+	import { createClientRateLimiter } from '#lib/client/rate-limit.ts';
+	import SEO from '#lib/components/SEO.svelte';
 
 	type Step = 'credentials' | 'second-factor';
 	type EmailFactor = Extract<ClerkSupportedSecondFactor, { strategy: 'email_code' }>;

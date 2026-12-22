@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { formatDateShort } from '$lib/utils/date';
-	import { formatNumber } from '$lib/utils/format';
+	import { formatDateShort } from '#lib/utils/date.ts';
+	import { formatNumber } from '#lib/utils/format.ts';
 	import { layerCake } from './context';
 
 	interface Props {

@@ -7,9 +7,9 @@ const { mockFetchAnalyticsLog, mockGetUserUrls, mockGetShortCodeOwners, mockGetO
 	mockGetOwners: vi.fn()
 }));
 
-vi.mock('$lib/server/analytics', () => ({ fetchAnalyticsLog: mockFetchAnalyticsLog }));
-vi.mock('$lib/server/clerk', () => ({ getOwners: mockGetOwners }));
-vi.mock('$lib/server/db/queries/urls', () => ({
+vi.mock('#lib/server/analytics.ts', () => ({ fetchAnalyticsLog: mockFetchAnalyticsLog }));
+vi.mock('#lib/server/clerk.ts', () => ({ getOwners: mockGetOwners }));
+vi.mock('#lib/server/db/queries/urls.ts', () => ({
 	getUserUrls: mockGetUserUrls,
 	getShortCodeOwners: mockGetShortCodeOwners
 }));

@@ -1,10 +1,10 @@
 import type { Handle } from '@sveltejs/kit';
 import { redirect } from '@sveltejs/kit';
-import { getClerkClient } from '$lib/server/clerk';
-import { isPublicRoute } from '$lib/routes/public';
+import { getClerkClient } from '#lib/server/clerk.ts';
+import { isPublicRoute } from '#lib/routes/public.ts';
 import type { UserRole } from '../../app';
-import { logger } from '$lib/server/logger';
-import { getErrorMessage } from '$lib/utils/validation';
+import { logger } from '#lib/server/logger.ts';
+import { getErrorMessage } from '#lib/utils/validation.ts';
 
 /** Clerk authorized parties: dev, preview, and the deployed base URL. */
 function getAuthorizedParties(baseUrl?: string): string[] {

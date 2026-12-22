@@ -1,8 +1,8 @@
-import { getCacheAdapter, getIdGeneratorAdapter } from '$lib/adapters/factory';
+import { getCacheAdapter, getIdGeneratorAdapter } from '#lib/adapters/factory.ts';
 import { generateShortCode } from './hashids';
-import type { DrizzleClient } from '$lib/server/db/client';
+import type { DrizzleClient } from '#lib/server/db/client.ts';
 
-import { getUrlByShortCode, insertUrl, renewExpiredUrl, findExistingUrl } from '$lib/server/db/queries/urls';
+import { getUrlByShortCode, insertUrl, renewExpiredUrl, findExistingUrl } from '#lib/server/db/queries/urls.ts';
 
 export { normalizeUrl } from './validation';
 

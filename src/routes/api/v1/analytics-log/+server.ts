@@ -1,10 +1,10 @@
 import type { RequestHandler } from './$types';
 import { json } from '@sveltejs/kit';
-import { fetchAnalyticsLog } from '$lib/server/analytics';
-import { getOwners } from '$lib/server/clerk';
-import { getShortCodeOwners, getUserUrls } from '$lib/server/db/queries/urls';
-import { jsonError } from '$lib/server/responses';
-import { daysSchema, pageSizeSchema } from '$lib/server/validation-schemas';
+import { fetchAnalyticsLog } from '#lib/server/analytics.ts';
+import { getOwners } from '#lib/server/clerk.ts';
+import { getShortCodeOwners, getUserUrls } from '#lib/server/db/queries/urls.ts';
+import { jsonError } from '#lib/server/responses.ts';
+import { daysSchema, pageSizeSchema } from '#lib/server/validation-schemas.ts';
 import { z } from 'zod';
 
 const querySchema = z.object({

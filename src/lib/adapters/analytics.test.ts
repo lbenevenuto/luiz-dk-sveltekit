@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { CloudflareAnalyticsAdapter, ConsoleAnalyticsAdapter, type ClickData } from './analytics';
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	logger: {
 		info: vi.fn(),
 		warn: vi.fn(),
@@ -9,7 +9,7 @@ vi.mock('$lib/server/logger', () => ({
 	}
 }));
 
-import { logger } from '$lib/server/logger';
+import { logger } from '#lib/server/logger.ts';
 
 describe('CloudflareAnalyticsAdapter', () => {
 	it('should write data point to analytics engine', async () => {

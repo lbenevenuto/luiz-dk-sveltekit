@@ -3,7 +3,7 @@ import { flushSync, mount, unmount } from 'svelte';
 
 vi.mock('$app/state', () => ({ page: { url: new URL('https://luiz.dk/shortener') } }));
 
-import { getToasts, removeToast } from '$lib/stores/toast.svelte';
+import { getToasts, removeToast } from '#lib/stores/toast.svelte.ts';
 import Shortener from './+page.svelte';
 
 const LONG_URL = 'https://www.dr.dk/nyheder/indland/2026/a-very-long-link?utm_source=newsletter';

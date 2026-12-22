@@ -3,8 +3,8 @@
  * KV for production, in-memory for local development
  */
 
-import { logger } from '$lib/server/logger';
-import { getErrorMessage } from '$lib/utils/validation';
+import { logger } from '#lib/server/logger.ts';
+import { getErrorMessage } from '#lib/utils/validation.ts';
 
 export interface CacheAdapter {
 	get(key: string): Promise<string | null>;

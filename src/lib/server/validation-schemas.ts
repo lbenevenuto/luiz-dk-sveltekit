@@ -1,11 +1,11 @@
 /**
  * Zod validation schemas for server-side request parsing.
- * Kept separate from `$lib/utils/validation` so lightweight helper imports
+ * Kept separate from `#lib/utils/validation.ts` so lightweight helper imports
  * (e.g. `sanitizeIdentifier`) don't transitively pull in Zod.
  */
 
 import { z } from 'zod';
-import { ALLOWED_DAYS, ALLOWED_PAGE_SIZES, DEFAULT_DAYS, DEFAULT_PAGE_SIZE } from '$lib/utils/constants';
+import { ALLOWED_DAYS, ALLOWED_PAGE_SIZES, DEFAULT_DAYS, DEFAULT_PAGE_SIZE } from '#lib/utils/constants.ts';
 
 /** Zod schema coercing/validating an analytics day range, defaulting to {@link DEFAULT_DAYS}. */
 export const daysSchema = z.coerce

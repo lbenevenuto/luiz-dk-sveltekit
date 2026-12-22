@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PageData } from './$types';
-	import AnalyticsDashboard from '$lib/components/AnalyticsDashboard.svelte';
-	import { ALLOWED_DAYS } from '$lib/utils/constants';
+	import AnalyticsDashboard from '#lib/components/AnalyticsDashboard.svelte';
+	import { ALLOWED_DAYS } from '#lib/utils/constants.ts';
 
 	let { data }: { data: PageData } = $props();
 </script>

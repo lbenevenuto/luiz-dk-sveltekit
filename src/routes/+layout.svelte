@@ -1,14 +1,14 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '$lib/assets/favicon.svg';
-	import font from '$lib/assets/schibsted-grotesk.woff2';
-	import Toast from '$lib/components/Toast.svelte';
+	import favicon from '#lib/assets/favicon.svg';
+	import font from '#lib/assets/schibsted-grotesk.woff2';
+	import Toast from '#lib/components/Toast.svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import type { User } from '@clerk/backend';
-	import { getClerkUser, initializeClerk, subscribeToClerkState, waitForClerk } from '$lib/client/clerk';
+	import { getClerkUser, initializeClerk, subscribeToClerkState, waitForClerk } from '#lib/client/clerk.ts';
 
 	interface LayoutData {
 		clerkPublishableKey: string;

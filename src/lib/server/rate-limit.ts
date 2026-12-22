@@ -1,5 +1,5 @@
-import { getErrorMessage, sanitizeIdentifier } from '$lib/utils/validation';
-import { logger } from '$lib/server/logger';
+import { getErrorMessage, sanitizeIdentifier } from '#lib/utils/validation.ts';
+import { logger } from '#lib/server/logger.ts';
 
 interface RateLimitResult {
 	success: boolean;

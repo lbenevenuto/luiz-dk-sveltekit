@@ -1,8 +1,8 @@
-import { requireAdmin } from '$lib/server/auth';
-import { getClerkClient } from '$lib/server/clerk';
+import { requireAdmin } from '#lib/server/auth.ts';
+import { getClerkClient } from '#lib/server/clerk.ts';
 import { fail } from '@sveltejs/kit';
-import { logger } from '$lib/server/logger';
-import { getErrorMessage } from '$lib/utils/validation';
+import { logger } from '#lib/server/logger.ts';
+import { getErrorMessage } from '#lib/utils/validation.ts';
 import { z } from 'zod';
 
 const userRoleSchema = z.enum(['admin', 'user']);

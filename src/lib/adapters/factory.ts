@@ -4,12 +4,12 @@
  */
 
 import { max } from 'drizzle-orm';
-import { createD1Client, createSQLiteClient, type DrizzleClient } from '$lib/server/db/client';
-import { urls } from '$lib/server/db/schemas';
+import { createD1Client, createSQLiteClient, type DrizzleClient } from '#lib/server/db/client.ts';
+import { urls } from '#lib/server/db/schemas/index.ts';
 import { DurableObjectIdGenerator, SqliteIdGenerator, type IdGeneratorAdapter } from './id-generator';
 import { InMemoryCacheAdapter, type CacheAdapter, KVAdapter } from './cache';
 import { type AnalyticsAdapter, CloudflareAnalyticsAdapter, ConsoleAnalyticsAdapter } from './analytics';
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 
 let devCacheAdapter: CacheAdapter | null = null;
 let devDatabaseAdapterPromise: ReturnType<typeof createSQLiteClient> | null = null;

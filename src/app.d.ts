@@ -2,7 +2,7 @@
 // for information about these interfaces
 
 import type { User } from '@clerk/backend';
-import type { DrizzleClient } from '$lib/server/db/client';
+import type { DrizzleClient } from '#lib/server/db/client.ts';
 
 export interface GlobalCounterDurableObject extends Rpc.DurableObjectBranded {
 	nextValue(): Promise<number>;

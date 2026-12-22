@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { GET } from './+server';
-import type { DrizzleClient } from '$lib/server/db/client';
+import type { DrizzleClient } from '#lib/server/db/client.ts';
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	logger: {
 		info: vi.fn(),
 		warn: vi.fn(),
@@ -10,19 +10,19 @@ vi.mock('$lib/server/logger', () => ({
 	}
 }));
 
-vi.mock('$lib/server/db/queries/urls', () => ({
+vi.mock('#lib/server/db/queries/urls.ts', () => ({
 	getUrlByShortCode: vi.fn(),
 	deleteUrlById: vi.fn()
 }));
 
-vi.mock('$lib/adapters/factory', () => ({
+vi.mock('#lib/adapters/factory.ts', () => ({
 	getCacheAdapter: vi.fn(),
 	getAnalyticsAdapter: vi.fn()
 }));
 
-import { logger } from '$lib/server/logger';
-import { deleteUrlById, getUrlByShortCode } from '$lib/server/db/queries/urls';
-import { getCacheAdapter, getAnalyticsAdapter } from '$lib/adapters/factory';
+import { logger } from '#lib/server/logger.ts';
+import { deleteUrlById, getUrlByShortCode } from '#lib/server/db/queries/urls.ts';
+import { getCacheAdapter, getAnalyticsAdapter } from '#lib/adapters/factory.ts';
 
 describe('GET /s/[shortCode]', () => {
 	beforeEach(() => {
