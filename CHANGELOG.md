@@ -1,3 +1,11 @@
+## [1.10.0](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.3...v1.10.0) (2026-12-22)
+
+### ✨ Features
+
+* **ui:** redesign the site with a refined dark theme ([#109](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/109)) ([7d23f63](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/7d23f632c41ece3c1fc843aeaacaf3aa3a217b06))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.3...v1.10.0
+
 ## [1.9.3](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.2...v1.9.3) (2026-12-22)
 
 ### 🐛 Bug Fixes
