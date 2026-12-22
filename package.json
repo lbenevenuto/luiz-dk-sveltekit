@@ -34,7 +34,6 @@
 	},
 	"devDependencies": {
 		"@clerk/backend": "^3.41.0",
-		"@clerk/themes": "^2.4.65",
 		"@eslint/compat": "^2.1.1",
 		"@eslint/js": "^10.0.1",
 		"@semantic-release/changelog": "^8.0.0",
@@ -43,7 +42,6 @@
 		"@sveltejs/adapter-cloudflare": "^8.0.4",
 		"@sveltejs/kit": "^3.6.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
-		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/better-sqlite3": "^9.6.0",
 		"@types/d3-scale": "^4.0.9",
@@ -80,8 +78,5 @@
 		"d3-scale": "^4.0.3",
 		"d3-shape": "^3.2.1",
 		"layercake": "^11.0.0"
-	},
-	"overrides": {
-		"@tailwindcss/typography>postcss-selector-parser": "6.1.6"
 	}
 }
