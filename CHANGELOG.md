@@ -1,3 +1,11 @@
+## [1.9.2](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.1...v1.9.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **sentry:** use the Cloudflare build of Sentry in production ([#108](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/108)) ([05c7ee1](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/05c7ee157323b94d4b51ecca9166138f7599752f))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.1...v1.9.2
+
 ## [1.9.1](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.9.0...v1.9.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
