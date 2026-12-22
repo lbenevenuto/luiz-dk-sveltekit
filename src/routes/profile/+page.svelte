@@ -33,7 +33,8 @@
 
 <SEO title="Your Profile" description="Manage your luiz.dk account settings and profile" noindex />
 
-<div class="page">
+<!-- Clerk's card is at most 55rem wide, so a wider page would leave it off centre. The extra 3rem is the page padding. -->
+<div class="page max-w-[58rem]">
 	<div>
 		<h1 class="page-title mb-6">Your Profile</h1>
 
