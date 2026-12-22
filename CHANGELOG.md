@@ -1,3 +1,25 @@
+## [1.10.10](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.9...v1.10.10) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **auth:** confirm resent reset codes and handle an extra check ([#125](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/125)) ([a8e4c88](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/a8e4c88b2a13debcc732c2d8bb9380bba208530d))
+* **auth:** return to the dashboard after signing in ([#123](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/123)) ([8d91d12](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/8d91d1200555b22f21f2f75a69809f03612273fe))
+* **auth:** show why a Google or GitHub sign-in failed ([#124](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/124)) ([891c9bb](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/891c9bb70a93183cc8420602bc4ede689b9cdc47))
+* **auth:** stop the header flashing Sign In to signed-in visitors ([#120](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/120)) ([46fcb45](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/46fcb451cc0a934e6d7adb47a8cc1cd5c2dcdb3e))
+* **profile:** make the Primary badge readable ([#121](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/121)) ([a4043ea](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/a4043eac0e87fcab2a077c6fd8abd5c0498dc6c1))
+* **profile:** wait for Clerk before redirecting to login ([#119](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/119)) ([20b4e02](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/20b4e025b4a5a97a06ef215c92ee71e6740092f4))
+* **security:** allow the Clerk session worker in the CSP ([#122](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/122)) ([3f77bc6](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/3f77bc631f0ab4da3f0c77031c9585bd43eb4ff8))
+
+### ♻️ Refactoring
+
+* **auth:** use the Clerk types on the sign-in pages ([#126](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/126)) ([b9b8a1c](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/b9b8a1c458336011eb20da878d9ecefc0d4e9d6f))
+
+### 🔧 Chores
+
+* **deploy:** keep production data out of previews ([#127](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/127)) ([adf7a1a](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/adf7a1a12fd4a3db252417ac183cbdcbe8988ce8))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.9...v1.10.10
+
 ## [1.10.9](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.8...v1.10.9) (2026-12-22)
 
 ### 🐛 Bug Fixes
