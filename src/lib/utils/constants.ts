@@ -3,8 +3,8 @@
  * Single source of truth for values previously duplicated across routes and services.
  */
 
-/** Time ranges (in days) accepted by analytics endpoints. */
-export const ALLOWED_DAYS = [7, 30, 90, 180] as const;
+/** Time ranges (in days) accepted by analytics endpoints. Cloudflare keeps the data for three months. */
+export const ALLOWED_DAYS = [7, 30, 90] as const;
 export const DEFAULT_DAYS = 7;
 
 /** Page sizes accepted by paginated endpoints. */

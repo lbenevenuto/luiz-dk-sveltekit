@@ -3,7 +3,7 @@ import { ALLOWED_DAYS, ALLOWED_PAGE_SIZES, DEFAULT_DAYS, DEFAULT_PAGE_SIZE, SHOR
 
 describe('constants', () => {
 	it('exposes the allowed day ranges with a valid default', () => {
-		expect(ALLOWED_DAYS).toEqual([7, 30, 90, 180]);
+		expect(ALLOWED_DAYS).toEqual([7, 30, 90]);
 		expect(ALLOWED_DAYS).toContain(DEFAULT_DAYS);
 	});
 
