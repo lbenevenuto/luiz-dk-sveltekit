@@ -29,9 +29,8 @@
 	let clerkError = $state('');
 	let error = $state('');
 	let redirectUrl = $state('/');
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	let signInAttempt = $state<any>(null);
-	let secondFactorStrategy = $state<string>('');
+	let signInAttempt = $state<ClerkSignInAttempt | null>(null);
+	let secondFactorStrategy = $state<ClerkSignInSecondFactorStrategy>('email_code');
 	const rateLimiter = createClientRateLimiter();
 
 	function goToRedirect(path: string) {
@@ -158,8 +157,7 @@
 			} else {
 				error = 'Sign in failed. Please try again.';
 			}
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		} catch (err: any) {
+		} catch (err) {
 			console.error('Sign in error:', err);
 			error = getClerkErrorMessage(err);
 		} finally {
@@ -206,8 +204,7 @@
 			} else {
 				error = 'Verification failed. Please try again.';
 			}
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		} catch (err: any) {
+		} catch (err) {
 			console.error('Second factor error:', err);
 			error = getClerkErrorMessage(err);
 		} finally {

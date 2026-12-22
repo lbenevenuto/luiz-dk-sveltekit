@@ -25,8 +25,7 @@
 	let clerkError = $state('');
 	let error = $state('');
 	let successMessage = $state('');
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	let signUpAttempt = $state<any>(null);
+	let signUpAttempt = $state<ClerkSignUpAttempt | null>(null);
 
 	const RESEND_SUCCESS_TIMEOUT_MS = 3000;
 
@@ -84,8 +83,7 @@
 
 		try {
 			const clerk = await waitForClerk();
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const params: any = {
+			const params = {
 				emailAddress: email,
 				password
 			};
@@ -99,8 +97,7 @@
 
 			// Move to verification step
 			step = 'verify';
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		} catch (err: any) {
+		} catch (err) {
 			console.error('Sign up error:', err);
 			error = getClerkErrorMessage(err);
 		} finally {
@@ -145,8 +142,7 @@
 			} else {
 				error = 'Verification failed. Please try again.';
 			}
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		} catch (err: any) {
+		} catch (err) {
 			console.error('Verification error:', err);
 			error = getClerkErrorMessage(err);
 		} finally {
@@ -170,8 +166,7 @@
 					successMessage = '';
 				}
 			}, RESEND_SUCCESS_TIMEOUT_MS);
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		} catch (err: any) {
+		} catch (err) {
 			console.error('Resend code error:', err);
 			error = getClerkErrorMessage(err);
 		} finally {

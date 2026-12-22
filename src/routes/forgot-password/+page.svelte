@@ -24,8 +24,7 @@
 	let clerkLoaded = $state(false);
 	let clerkError = $state('');
 	let error = $state('');
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	let signInAttempt = $state<any>(null);
+	let signInAttempt = $state<ClerkSignInAttempt | null>(null);
 	const rateLimiter = createClientRateLimiter();
 	const PASSWORD_RESET_REDIRECT_MS = 2000;
 	const CLERK_CODE_OVERRIDES = { form_code_incorrect: 'Incorrect reset code. Please try again.' };
@@ -86,8 +85,7 @@
 
 			// Find the reset_password_email_code factor to get the email_address_id
 			const resetFactor = signIn.supportedFirstFactors?.find(
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				(factor: any) => factor.strategy === 'reset_password_email_code'
+				(factor) => factor.strategy === 'reset_password_email_code'
 			);
 
 			if (!resetFactor?.emailAddressId) {
@@ -141,6 +139,11 @@
 
 		if (newPassword.length < 8) {
 			error = 'Password must be at least 8 characters';
+			return;
+		}
+
+		if (!signInAttempt) {
+			error = 'No password reset found. Please start over.';
 			return;
 		}
 
@@ -199,12 +202,11 @@
 		try {
 			await waitForClerk();
 			// Find the reset_password_email_code factor to get the email_address_id
-			const resetFactor = signInAttempt.supportedFirstFactors?.find(
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any
-				(factor: any) => factor.strategy === 'reset_password_email_code'
+			const resetFactor = signInAttempt?.supportedFirstFactors?.find(
+				(factor) => factor.strategy === 'reset_password_email_code'
 			);
 
-			if (!resetFactor?.emailAddressId) {
+			if (!signInAttempt || !resetFactor?.emailAddressId) {
 				error = 'Password reset not available for this account';
 				return;
 			}
