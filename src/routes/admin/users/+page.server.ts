@@ -5,6 +5,8 @@ import { logger } from '#lib/server/logger.ts';
 import { getErrorMessage } from '#lib/utils/validation.ts';
 import { z } from 'zod';
 
+const USERS_PER_PAGE = 100;
+const pageSchema = z.coerce.number().int().positive().catch(1);
 const userRoleSchema = z.enum(['admin', 'user']);
 const SELF_REMOVAL_ERROR = 'You cannot remove your own admin access.';
 
@@ -17,13 +19,18 @@ const removeRoleSchema = z.object({
 	userId: z.string().min(1)
 });
 
-export const load = async ({ locals }: { locals: App.Locals }) => {
+export const load = async ({ locals, url }: { locals: App.Locals; url: URL }) => {
 	requireAdmin(locals);
+
+	const page = pageSchema.parse(url.searchParams.get('page'));
 
 	const clerkClient = getClerkClient();
 
 	try {
-		const users = (await clerkClient.users.getUserList({ limit: 100 })).data;
+		const { data: users, totalCount } = await clerkClient.users.getUserList({
+			limit: USERS_PER_PAGE,
+			offset: (page - 1) * USERS_PER_PAGE
+		});
 
 		return {
 			users: users.map((user) => ({
@@ -34,13 +41,16 @@ export const load = async ({ locals }: { locals: App.Locals }) => {
 				email: user.emailAddresses.find((e) => e.id === user.primaryEmailAddressId)?.emailAddress,
 				role: user.publicMetadata?.role === 'admin' ? 'admin' : 'user',
 				createdAt: user.createdAt
-			}))
+			})),
+			total: totalCount,
+			page,
+			totalPages: Math.ceil(totalCount / USERS_PER_PAGE)
 		};
 	} catch (error) {
 		logger.error('admin.users.fetch_failed', {
 			error: getErrorMessage(error)
 		});
-		return { users: [], error: 'Failed to fetch users' };
+		return { users: [], total: 0, page, totalPages: 0, error: 'Failed to fetch users' };
 	}
 };
 

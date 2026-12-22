@@ -48,6 +48,8 @@ function createLocals(): App.Locals {
 	};
 }
 
+const pageUrl = (search = '') => new URL(`https://luiz.dk/admin/users${search}`);
+
 describe('admin users page server', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -74,11 +76,13 @@ describe('admin users page server', () => {
 					publicMetadata: { role: 'unexpected' },
 					createdAt: 456
 				}
-			]
+			],
+			totalCount: 2
 		});
 
 		const result = await load({
-			locals: createLocals()
+			locals: createLocals(),
+			url: pageUrl()
 		});
 
 		expect(result.users).toEqual([
@@ -86,6 +90,45 @@ describe('admin users page server', () => {
 			expect.objectContaining({ id: 'user_2', role: 'user' })
 		]);
 		expect(mockRequireAdmin).toHaveBeenCalled();
+	});
+
+	it('loads the requested page and the total', async () => {
+		mockGetUserList.mockResolvedValueOnce({ data: [], totalCount: 230 });
+
+		const result = await load({ locals: createLocals(), url: pageUrl('?page=2') });
+
+		expect(mockGetUserList).toHaveBeenCalledWith({ limit: 100, offset: 100 });
+		expect(result).toMatchObject({ total: 230, page: 2, totalPages: 3 });
+	});
+
+	it.each(['', '?page=0', '?page=-1', '?page=1.5', '?page=abc'])('loads the first page for "%s"', async (search) => {
+		mockGetUserList.mockResolvedValueOnce({ data: [], totalCount: 0 });
+
+		const result = await load({ locals: createLocals(), url: pageUrl(search) });
+
+		expect(mockGetUserList).toHaveBeenCalledWith({ limit: 100, offset: 0 });
+		expect(result.page).toBe(1);
+	});
+
+	it.each([
+		{ page: 1, links: ['?page=2'] },
+		{ page: 2, links: ['?page=1', '?page=3'] },
+		{ page: 3, links: ['?page=2'] }
+	])('shows the total and links to the pages next to page $page', async ({ page, links }) => {
+		mockGetUserList.mockResolvedValueOnce({ data: [], totalCount: 230 });
+
+		const data = await load({ locals: createLocals(), url: pageUrl(`?page=${page}`) });
+		const { body } = render(AdminUsers, {
+			props: {
+				params: {},
+				data: { ...data, clerkPublishableKey: '', clerkFrontendApi: '', mayBeSignedIn: false },
+				form: null
+			}
+		});
+
+		expect(body).toContain('230 users');
+		expect(body).toContain(`Page ${page} of 3`);
+		expect([...body.matchAll(/href="(\?page=\d+)"/g)].map(([, href]) => href)).toEqual(links);
 	});
 
 	it('rejects invalid role updates before calling clerk', async () => {
@@ -164,10 +207,11 @@ describe('admin users page server', () => {
 				emailAddresses: [],
 				publicMetadata: { role: 'admin' },
 				createdAt: 123
-			}))
+			})),
+			totalCount: 2
 		});
 
-		const data = await load({ locals: createLocals() });
+		const data = await load({ locals: createLocals(), url: pageUrl() });
 		const { body } = render(AdminUsers, {
 			props: {
 				params: {},
@@ -185,7 +229,15 @@ describe('admin users page server', () => {
 		const { body } = render(AdminUsers, {
 			props: {
 				params: {},
-				data: { users: [], clerkPublishableKey: '', clerkFrontendApi: '', mayBeSignedIn: false },
+				data: {
+					users: [],
+					total: 0,
+					page: 1,
+					totalPages: 0,
+					clerkPublishableKey: '',
+					clerkFrontendApi: '',
+					mayBeSignedIn: false
+				},
 				form: { success: false, error: 'You cannot remove your own admin access.' }
 			}
 		});
