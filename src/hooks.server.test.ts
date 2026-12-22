@@ -3,6 +3,7 @@ import * as Sentry from '@sentry/sveltekit';
 import { buildCspDirectives, requestIdHook, resolveSentryDsn, securityHeadersHandle } from './hooks.server';
 import { sentryInitHandle } from './hooks.server';
 import { requestContext } from '$lib/server/logger';
+import viteConfig from '../vite.config';
 
 vi.mock('$app/environment', () => ({ dev: false }));
 vi.mock('@sentry/sveltekit', async (importOriginal) => ({
@@ -101,6 +102,10 @@ describe('hooks security helpers', () => {
 		expect(response.headers.get('Strict-Transport-Security')).toContain('max-age=31536000');
 		expect(response.headers.get('Content-Security-Policy')).toContain('frontend.clerk.accounts.dev');
 		expect(response.headers.get('Content-Security-Policy')).toContain('platform.ingest.sentry.io');
+	});
+
+	it('leaves Sentry out of the SSR bundle, where Vite would pick its Node build and crash cold Workers', () => {
+		expect(viteConfig.ssr?.noExternal).not.toContain('@sentry/sveltekit');
 	});
 
 	it('runs the Cloudflare Sentry handle on every request, building it once', async () => {

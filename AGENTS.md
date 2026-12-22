@@ -210,7 +210,7 @@ logger.error('error.name', { error: err instanceof Error ? err.message : String(
 - **Hooks chain:** `requestIdHook` -> `initialHook` -> `sentryInitHandle` -> `Sentry.sentryHandle()` -> `dbHandle` -> `authHandle` -> `securityHeadersHandle`
 - **Lockfile:** `bun.lock` (text-based). CI uses `bun install --frozen-lockfile`.
 - **Generated types:** `bun run types` generates `worker-configuration.d.ts` from `wrangler.jsonc`
-- **SSR externals:** `vite.config.ts` marks `@sentry/sveltekit` and `zod` as `noExternal` — required for Cloudflare adapter bundling
+- **SSR externals:** `vite.config.ts` marks `zod` as `noExternal`. Never add `@sentry/sveltekit`: Vite would bundle its Node build, which crashes the first request of every cold Worker. Left external, Wrangler picks the Cloudflare build
 - **Wrangler flags:** `compatibility_flags` includes `nodejs_als` and `nodejs_compat` for Node.js API support in Workers
 - **SvelteKit experimental:** `svelte.config.js` enables `instrumentation.server` and `tracing.server`
 - **Prettier tailwind:** `.prettierrc` references `tailwindStylesheet: "./src/routes/layout.css"` — update if moving the Tailwind entry point
