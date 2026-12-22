@@ -44,13 +44,13 @@ export const load = async ({ locals, url }: { locals: App.Locals; url: URL }) =>
 			})),
 			total: totalCount,
 			page,
-			totalPages: Math.ceil(totalCount / USERS_PER_PAGE)
+			totalPages: Math.max(1, Math.ceil(totalCount / USERS_PER_PAGE))
 		};
 	} catch (error) {
 		logger.error('admin.users.fetch_failed', {
 			error: getErrorMessage(error)
 		});
-		return { users: [], total: 0, page, totalPages: 0, error: 'Failed to fetch users' };
+		return { users: [], total: 0, page, totalPages: 1, error: 'Failed to fetch users' };
 	}
 };
 

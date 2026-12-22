@@ -111,11 +111,20 @@ describe('admin users page server', () => {
 	});
 
 	it.each([
-		{ page: 1, links: ['?page=2'] },
-		{ page: 2, links: ['?page=1', '?page=3'] },
-		{ page: 3, links: ['?page=2'] }
-	])('shows the total and links to the pages next to page $page', async ({ page, links }) => {
-		mockGetUserList.mockResolvedValueOnce({ data: [], totalCount: 230 });
+		{ page: 1, links: ['?page=2'], action: '?/setRole' },
+		{ page: 2, links: ['?page=1', '?page=3'], action: '?/setRole&amp;page=2' },
+		{ page: 3, links: ['?page=2'], action: '?/setRole&amp;page=3' },
+		{ page: 9, links: ['?page=3'], action: '?/setRole&amp;page=9' }
+	])('links page $page to its neighbours and keeps it after a role change', async ({ page, links, action }) => {
+		mockGetUserList.mockResolvedValueOnce({
+			data: ['admin', 'user'].map((role) => ({
+				id: `other_${role}`,
+				emailAddresses: [],
+				publicMetadata: { role },
+				createdAt: 123
+			})),
+			totalCount: 230
+		});
 
 		const data = await load({ locals: createLocals(), url: pageUrl(`?page=${page}`) });
 		const { body } = render(AdminUsers, {
@@ -129,6 +138,22 @@ describe('admin users page server', () => {
 		expect(body).toContain('230 users');
 		expect(body).toContain(`Page ${page} of 3`);
 		expect([...body.matchAll(/href="(\?page=\d+)"/g)].map(([, href]) => href)).toEqual(links);
+		expect([...body.matchAll(/action="([^"]+)"/g)].map(([, formAction]) => formAction)).toEqual([action, action]);
+	});
+
+	it('links back to the first page when a later page has no users', async () => {
+		mockGetUserList.mockResolvedValueOnce({ data: [], totalCount: 100 });
+
+		const data = await load({ locals: createLocals(), url: pageUrl('?page=2') });
+		const { body } = render(AdminUsers, {
+			props: {
+				params: {},
+				data: { ...data, clerkPublishableKey: '', clerkFrontendApi: '', mayBeSignedIn: false },
+				form: null
+			}
+		});
+
+		expect(body).toContain('href="?page=1"');
 	});
 
 	it('rejects invalid role updates before calling clerk', async () => {
@@ -233,7 +258,7 @@ describe('admin users page server', () => {
 					users: [],
 					total: 0,
 					page: 1,
-					totalPages: 0,
+					totalPages: 1,
 					clerkPublishableKey: '',
 					clerkFrontendApi: '',
 					mayBeSignedIn: false
