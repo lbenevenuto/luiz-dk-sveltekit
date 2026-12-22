@@ -1,0 +1,57 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mount, unmount } from 'svelte';
+
+vi.mock('$app/env', () => ({ browser: true }));
+
+import SocialLoginButtons from './SocialLoginButtons.svelte';
+
+const signUp = vi.fn();
+const signIn = vi.fn();
+const alertText = () => document.querySelector('[role="alert"]')?.textContent ?? '';
+
+function clickGoogle() {
+	const button = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Google'));
+	button?.click();
+}
+
+describe('SocialLoginButtons', () => {
+	let component: ReturnType<typeof mount>;
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		window.location.hash = '';
+		vi.stubGlobal('Clerk', { client: { signUp: { create: signUp }, signIn: { create: signIn } } });
+		component = mount(SocialLoginButtons, { target: document.body });
+	});
+
+	afterEach(async () => {
+		await unmount(component);
+		vi.unstubAllGlobals();
+	});
+
+	it('shows why the sign-in could not start', async () => {
+		signUp.mockRejectedValue({ errors: [{ code: 'too_many_requests', message: 'Too many requests.' }] });
+		clickGoogle();
+		await vi.waitFor(() => expect(alertText()).toContain('Too many requests.'));
+	});
+
+	it('shows why an existing user could not sign in', async () => {
+		signUp.mockRejectedValue({ errors: [{ code: 'external_account_exists' }] });
+		signIn.mockRejectedValue({ errors: [{ code: 'user_locked', message: 'Your account is locked.' }] });
+		clickGoogle();
+		await vi.waitFor(() => expect(alertText()).toContain('Your account is locked.'));
+	});
+
+	it('shows an error when Clerk gives no provider address', async () => {
+		signUp.mockResolvedValue({ verifications: { externalAccount: { externalVerificationRedirectURL: null } } });
+		clickGoogle();
+		await vi.waitFor(() => expect(alertText()).toContain('An error occurred'));
+	});
+
+	it('goes to the provider without an error', async () => {
+		signUp.mockResolvedValue({ verifications: { externalAccount: { externalVerificationRedirectURL: '#google' } } });
+		clickGoogle();
+		await vi.waitFor(() => expect(window.location.hash).toBe('#google'));
+		expect(alertText()).toBe('');
+	});
+});

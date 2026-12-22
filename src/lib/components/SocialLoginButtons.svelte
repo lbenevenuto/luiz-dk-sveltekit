@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { browser } from '$app/env';
+	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
 	import { waitForClerk } from '#lib/client/clerk.ts';
+	import { getClerkErrorMessage } from '#lib/client/clerk-errors.ts';
 	import { normalizeRedirectPath } from '#lib/client/redirect.ts';
 
 	interface Props {
@@ -11,10 +13,12 @@
 	let { loading = false, redirectTo = '/' }: Props = $props();
 	let isConnectLoading = $state(false);
 	let selectedStrategy = $state<string>('');
+	let error = $state('');
 
 	async function signInWith(strategy: 'oauth_google' | 'oauth_github') {
 		if (!browser) return;
 
+		error = '';
 		isConnectLoading = true;
 		selectedStrategy = strategy;
 		let isRedirecting = false;
@@ -60,10 +64,14 @@
 					}
 				} catch (signInErr) {
 					console.error('SignIn error:', signInErr);
+					error = getClerkErrorMessage(signInErr);
 				}
+			} else {
+				error = getClerkErrorMessage(err);
 			}
 		} finally {
 			if (!isRedirecting) {
+				error ||= getClerkErrorMessage(null);
 				isConnectLoading = false;
 				selectedStrategy = '';
 			}
@@ -73,6 +81,10 @@
 
 <div>
 	<p class="text-center text-sm text-muted">Or continue with</p>
+
+	{#if error}
+		<ErrorAlert message={error} class="mt-3 text-sm" />
+	{/if}
 
 	<div class="mt-3 grid grid-cols-2 gap-3">
 		<button

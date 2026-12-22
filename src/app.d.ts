@@ -78,14 +78,17 @@ declare global {
 		getToken(): Promise<string | null>;
 	}
 
+	interface ClerkExternalVerification {
+		externalVerificationRedirectURL?: URL | string | null;
+		error?: { code: string; message: string } | null;
+	}
+
 	interface ClerkSignInAttempt {
 		status: ClerkSignInStatus;
 		createdSessionId?: string;
 		supportedSecondFactors?: ClerkSupportedSecondFactor[];
 		supportedFirstFactors?: ClerkResetPasswordFactor[];
-		firstFactorVerification?: {
-			externalVerificationRedirectURL?: URL | string | null;
-		};
+		firstFactorVerification?: ClerkExternalVerification;
 		attemptFirstFactor(
 			params:
 				| {
@@ -120,9 +123,7 @@ declare global {
 		status?: string;
 		createdSessionId?: string;
 		verifications?: {
-			externalAccount?: {
-				externalVerificationRedirectURL?: URL | string | null;
-			};
+			externalAccount?: ClerkExternalVerification;
 		};
 		prepareEmailAddressVerification(params: { strategy: 'email_code' }): Promise<void>;
 		attemptEmailAddressVerification(params: { code: string }): Promise<ClerkSignUpAttempt & { status: string }>;
@@ -138,7 +139,7 @@ declare global {
 		user: User | null;
 		session: ClerkSession | null;
 		client: {
-			signIn: {
+			signIn: Pick<ClerkSignInAttempt, 'firstFactorVerification'> & {
 				create(
 					params:
 						| {
@@ -150,7 +151,7 @@ declare global {
 						  }
 				): Promise<ClerkSignInAttempt>;
 			};
-			signUp: {
+			signUp: Pick<ClerkSignUpAttempt, 'verifications'> & {
 				create(
 					params:
 						| {
