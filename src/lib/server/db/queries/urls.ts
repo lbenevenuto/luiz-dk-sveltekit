@@ -77,8 +77,9 @@ export async function getUrlByShortCode(db: DrizzleClient, shortCode: string): P
 	return res[0] ?? undefined;
 }
 
-export async function deleteUrlById(db: DrizzleClient, id: number) {
-	return db.delete(urls).where(eq(urls.id, id));
+// Both must match: the caller clears the cache by code, so a mismatched pair would leave the deleted link cached.
+export async function deleteUrlById(db: DrizzleClient, id: number, shortCode: string) {
+	return db.delete(urls).where(and(eq(urls.id, id), eq(urls.shortCode, shortCode)));
 }
 
 export async function insertUrl(

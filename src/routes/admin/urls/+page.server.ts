@@ -81,7 +81,7 @@ export const actions = {
 		const { id, shortCode } = parsed.data;
 
 		try {
-			await deleteUrlById(locals.db, id);
+			await deleteUrlById(locals.db, id, shortCode);
 		} catch (error) {
 			logger.error('admin.urls.delete_failed', { shortCode, error: getErrorMessage(error) });
 			return fail<DeleteFailure>(500, { error: `Failed to delete /s/${shortCode}.` });

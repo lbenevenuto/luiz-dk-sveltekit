@@ -87,7 +87,7 @@ describe('admin urls delete action', () => {
 	it('deletes the row first, then the cached redirect', async () => {
 		await expect(runDelete({ id: '5', shortCode: 'phish' })).resolves.toEqual({ success: true });
 
-		expect(mockDeleteUrlById).toHaveBeenCalledWith({}, 5);
+		expect(mockDeleteUrlById).toHaveBeenCalledWith({}, 5, 'phish');
 		expect(mockCacheDelete).toHaveBeenCalledWith('redirect:phish');
 		expect(mockDeleteUrlById.mock.invocationCallOrder[0]).toBeLessThan(mockCacheDelete.mock.invocationCallOrder[0]);
 	});
