@@ -33,7 +33,7 @@ vi.mock('$app/forms', () => ({
 	}
 }));
 
-import { getToasts, removeToast } from '$lib/stores/toast.svelte';
+import { getToasts, removeToast } from '#lib/stores/toast.svelte.ts';
 import AdminUrls from './+page.svelte';
 
 const link = (id: number, shortCode: string): PageData['urls'][number] => ({

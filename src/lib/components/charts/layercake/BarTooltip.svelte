@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatNumber } from '$lib/utils/format';
+	import { formatNumber } from '#lib/utils/format.ts';
 	import { layerCake } from './context';
 
 	interface Props {

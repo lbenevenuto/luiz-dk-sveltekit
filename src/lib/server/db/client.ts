@@ -3,7 +3,7 @@
  * Provides configured Drizzle instances for D1 (production) and SQLite (local)
  */
 
-import * as schema from '$lib/server/db/schemas';
+import * as schema from '#lib/server/db/schemas/index.ts';
 import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
 
 /**

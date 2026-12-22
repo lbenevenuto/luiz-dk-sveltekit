@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { mockGetUserList } = vi.hoisted(() => ({ mockGetUserList: vi.fn() }));
 
 vi.mock('@clerk/backend', () => ({ createClerkClient: () => ({ users: { getUserList: mockGetUserList } }) }));
-vi.mock('$lib/server/logger', () => ({ logger: { error: vi.fn() } }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { error: vi.fn() } }));
 
 import { getOwners } from './clerk';
 

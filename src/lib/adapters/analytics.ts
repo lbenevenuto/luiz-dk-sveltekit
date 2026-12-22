@@ -1,5 +1,5 @@
-import { logger } from '$lib/server/logger';
-import { getErrorMessage } from '$lib/utils/validation';
+import { logger } from '#lib/server/logger.ts';
+import { getErrorMessage } from '#lib/utils/validation.ts';
 
 /**
  * Analytics Adapters

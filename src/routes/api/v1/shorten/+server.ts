@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { createShortUrl, normalizeUrl, ShortCodeConflictError } from '$lib/utils';
-import { checkAnonymousRateLimit } from '$lib/server/rate-limit';
-import { logger } from '$lib/server/logger';
-import { jsonError, parseJsonBody, validationError } from '$lib/server/responses';
-import { getClientIdentifierForRateLimit, isValidHttpUrl, sanitizeUrlForLog } from '$lib/utils/validation';
+import { createShortUrl, normalizeUrl, ShortCodeConflictError } from '#lib/utils/index.ts';
+import { checkAnonymousRateLimit } from '#lib/server/rate-limit.ts';
+import { logger } from '#lib/server/logger.ts';
+import { jsonError, parseJsonBody, validationError } from '#lib/server/responses.ts';
+import { getClientIdentifierForRateLimit, isValidHttpUrl, sanitizeUrlForLog } from '#lib/utils/validation.ts';
 import { z } from 'zod';
 
 const CUSTOM_CODE_REGEX = /^[a-zA-Z0-9_-]+$/;

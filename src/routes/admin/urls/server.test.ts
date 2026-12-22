@@ -8,10 +8,10 @@ const { mockSearchUrls, mockGetOwners, mockDeleteUrlById, mockCacheDelete } = vi
 	mockCacheDelete: vi.fn()
 }));
 
-vi.mock('$lib/server/db/queries/urls', () => ({ searchUrls: mockSearchUrls, deleteUrlById: mockDeleteUrlById }));
-vi.mock('$lib/server/clerk', () => ({ getOwners: mockGetOwners }));
-vi.mock('$lib/adapters/factory', () => ({ getCacheAdapter: async () => ({ delete: mockCacheDelete }) }));
-vi.mock('$lib/server/logger', () => ({ logger: { info: vi.fn(), error: vi.fn() } }));
+vi.mock('#lib/server/db/queries/urls.ts', () => ({ searchUrls: mockSearchUrls, deleteUrlById: mockDeleteUrlById }));
+vi.mock('#lib/server/clerk.ts', () => ({ getOwners: mockGetOwners }));
+vi.mock('#lib/adapters/factory.ts', () => ({ getCacheAdapter: async () => ({ delete: mockCacheDelete }) }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { info: vi.fn(), error: vi.fn() } }));
 
 import { actions, load } from './+page.server';
 import AdminUrls from './+page.svelte';

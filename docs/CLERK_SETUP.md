@@ -203,7 +203,7 @@ requireAdmin(locals);
 ### Usage Example
 
 ```typescript
-import { requireAuth } from '$lib/server/auth';
+import { requireAuth } from '#lib/server/auth.ts';
 
 export const POST = async ({ locals, platform }) => {
 	requireAuth(locals); // Throws 401 if not logged in

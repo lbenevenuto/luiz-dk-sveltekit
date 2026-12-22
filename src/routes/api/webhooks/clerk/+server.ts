@@ -1,9 +1,9 @@
 import { json } from '@sveltejs/kit';
 import { Webhook } from 'svix';
-import { getClerkClient } from '$lib/server/clerk';
-import { logger } from '$lib/server/logger';
-import { jsonError } from '$lib/server/responses';
-import { getErrorMessage } from '$lib/utils/validation';
+import { getClerkClient } from '#lib/server/clerk.ts';
+import { logger } from '#lib/server/logger.ts';
+import { jsonError } from '#lib/server/responses.ts';
+import { getErrorMessage } from '#lib/utils/validation.ts';
 import { z } from 'zod';
 
 const webhookEventSchema = z.object({

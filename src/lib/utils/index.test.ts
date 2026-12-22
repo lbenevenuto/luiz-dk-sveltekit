@@ -58,10 +58,10 @@ describe('normalizeUrl', () => {
 });
 
 import { createShortUrl, ShortCodeConflictError } from './index';
-import type { DrizzleClient } from '$lib/server/db/client';
-import type { Url } from '$lib/server/db/schemas';
-import * as factory from '$lib/adapters/factory';
-import * as queries from '$lib/server/db/queries/urls';
+import type { DrizzleClient } from '#lib/server/db/client.ts';
+import type { Url } from '#lib/server/db/schemas/index.ts';
+import * as factory from '#lib/adapters/factory.ts';
+import * as queries from '#lib/server/db/queries/urls.ts';
 import { generateShortCode } from './hashids';
 
 const mockUrl = (overrides: Partial<Url> = {}): Url => ({
@@ -75,14 +75,14 @@ const mockUrl = (overrides: Partial<Url> = {}): Url => ({
 	...overrides
 });
 
-vi.mock('$lib/adapters/factory', () => ({
+vi.mock('#lib/adapters/factory.ts', () => ({
 	getDatabaseAdapter: vi.fn(),
 	getCacheAdapter: vi.fn(),
 	getIdGeneratorAdapter: vi.fn(),
 	getAnalyticsAdapter: vi.fn()
 }));
 
-vi.mock('$lib/server/db/queries/urls', () => ({
+vi.mock('#lib/server/db/queries/urls.ts', () => ({
 	getUrlByShortCode: vi.fn(),
 	insertUrl: vi.fn(),
 	renewExpiredUrl: vi.fn(),

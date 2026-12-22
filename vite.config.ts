@@ -1,6 +1,8 @@
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
+import adapter from '@sveltejs/adapter-cloudflare';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { sentrySvelteKit } from '@sentry/sveltekit/vite';
 
 export default defineConfig({
@@ -14,7 +16,19 @@ export default defineConfig({
 			authToken: process.env.SENTRY_AUTH_TOKEN
 		}),
 		tailwindcss(),
-		sveltekit()
+		sveltekit({
+			preprocess: vitePreprocess(),
+			experimental: {
+				instrumentation: { server: true },
+				tracing: { server: true }
+			},
+			adapter: adapter({
+				routes: {
+					include: ['/*'],
+					exclude: ['<all>']
+				}
+			})
+		})
 	],
 
 	ssr: {

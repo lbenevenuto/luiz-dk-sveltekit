@@ -116,9 +116,9 @@ Config lives in `.prettierrc`:
 
 ### Imports
 
-- Use `$lib/` for library imports, `$app/` for SvelteKit internals
+- Use `#lib/` with the file extension for library imports (`#lib/server/auth.ts`), `$app/` for SvelteKit internals. The alias is declared under `imports` in `package.json`
 - Use `import type` for type-only imports
-- Group order: framework → external libs → `$lib/server` → `$lib/` → relative
+- Group order: framework → external libs → `#lib/server` → `#lib/` → relative
 - Zod: `import { z } from 'zod'`
 
 ### TypeScript
@@ -146,7 +146,7 @@ Config lives in `.prettierrc`:
 ### Error Handling
 
 - **API endpoints:** Return `json({ error: string }, { status })` for client errors
-- **Auth guards:** Throw `error(401, { message })` or `error(403, { message })`
+- **Auth guards:** Throw `error(401, message)` or `error(403, message)`
 - **Redirects:** Throw `redirect(302, '/path')`
 - **Validation:** Zod `safeParse()` → return 400 with error details
 - **Infrastructure:** Try-catch, log with `logger.error()`, fail-open when appropriate
@@ -178,15 +178,15 @@ Export typed handlers: `export const GET: RequestHandler = async ({ platform, re
 
 ### Load Functions (`+page.server.ts`)
 
-Export typed load: `export const load: PageServerLoad = async ({ platform, locals }) => { ... }`. Do auth checks first: `if (!locals.auth.userId) throw redirect(302, '/login')`. Use `requireAuth(locals)` / `requireAdmin(locals)` from `$lib/server/auth`.
+Export typed load: `export const load: PageServerLoad = async ({ platform, locals }) => { ... }`. Do auth checks first: `if (!locals.auth.userId) throw redirect(302, '/login')`. Use `requireAuth(locals)` / `requireAdmin(locals)` from `#lib/server/auth.ts`.
 
 ### Database Access
 
-Get DB via `getDatabaseAdapter(platform)` from `$lib/adapters/factory` (already resolved onto `locals.db` by `dbHandle`). Drizzle query builder: `db.select().from(urls).where(eq(urls.shortCode, code))`. Schemas in `src/lib/server/db/schemas/` with barrel export from `index.ts`.
+Get DB via `getDatabaseAdapter(platform)` from `#lib/adapters/factory.ts` (already resolved onto `locals.db` by `dbHandle`). Drizzle query builder: `db.select().from(urls).where(eq(urls.shortCode, code))`. Schemas in `src/lib/server/db/schemas/` with barrel export from `index.ts`.
 
 ### Logging
 
-Use structured logger from `$lib/server/logger`:
+Use structured logger from `#lib/server/logger.ts`:
 
 ```typescript
 logger.info('event.name', { key: 'value' });
@@ -203,7 +203,7 @@ logger.error('error.name', { error: err instanceof Error ? err.message : String(
 - **Mocking:** Use `vi.mock()` for module mocks, `vi.fn()` for function mocks, `vi.spyOn()` for spies
 - **Test colocation:** Tests live next to source files (`foo.ts` -> `foo.test.ts`)
 - **Route tests:** Named `server.test.ts` in the route directory
-- **SvelteKit mocks:** Mock `$lib/*` and `$app/*` paths via `vi.mock()`
+- **SvelteKit mocks:** Mock `#lib/*` and `$app/*` paths via `vi.mock()`
 
 ---
 
@@ -218,6 +218,6 @@ logger.error('error.name', { error: err instanceof Error ? err.message : String(
 - **Generated types:** `bun run types` generates `worker-configuration.d.ts` from `wrangler.jsonc`
 - **SSR externals:** `vite.config.ts` marks `zod` as `noExternal`. Never add `@sentry/sveltekit`: Vite would bundle its Node build, which crashes the first request of every cold Worker. Left external, Wrangler picks the Cloudflare build
 - **Wrangler flags:** `compatibility_flags` includes `nodejs_als` and `nodejs_compat` for Node.js API support in Workers
-- **SvelteKit experimental:** `svelte.config.js` enables `instrumentation.server` and `tracing.server`
+- **SvelteKit config:** Lives in the `sveltekit()` plugin in `vite.config.ts` (there is no `svelte.config.js`), which enables `instrumentation.server` and `tracing.server`
 - **Prettier tailwind:** `.prettierrc` references `tailwindStylesheet: "./src/routes/layout.css"` — update if moving the Tailwind entry point
 - **Prepare script caveat:** The `prepare` script uses `|| echo ''` which swallows errors from `bun run types` and `svelte-kit sync`. A failure in either will still allow `husky` to run and the script to exit 0.

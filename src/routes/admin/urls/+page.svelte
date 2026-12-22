@@ -3,9 +3,9 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { toast } from '$lib/stores/toast.svelte';
-	import { formatDate } from '$lib/utils/date';
-	import { ALLOWED_PAGE_SIZES } from '$lib/utils/constants';
+	import { toast } from '#lib/stores/toast.svelte.ts';
+	import { formatDate } from '#lib/utils/date.ts';
+	import { ALLOWED_PAGE_SIZES } from '#lib/utils/constants.ts';
 	import type { PageProps, SubmitFunction } from './$types';
 
 	let { data, form }: PageProps = $props();

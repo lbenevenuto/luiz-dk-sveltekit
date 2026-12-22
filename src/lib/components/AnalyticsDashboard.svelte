@@ -1,11 +1,11 @@
 <script lang="ts">
-	import LineChart from '$lib/components/charts/LineChart.svelte';
-	import BarChart from '$lib/components/charts/BarChart.svelte';
-	import ErrorAlert from '$lib/components/ErrorAlert.svelte';
-	import LoadingSpinner from '$lib/components/LoadingSpinner.svelte';
-	import { formatDate } from '$lib/utils/date';
-	import { formatNumber } from '$lib/utils/format';
-	import { ALLOWED_PAGE_SIZES, DEFAULT_PAGE_SIZE } from '$lib/utils/constants';
+	import LineChart from '#lib/components/charts/LineChart.svelte';
+	import BarChart from '#lib/components/charts/BarChart.svelte';
+	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
+	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
+	import { formatDate } from '#lib/utils/date.ts';
+	import { formatNumber } from '#lib/utils/format.ts';
+	import { ALLOWED_PAGE_SIZES, DEFAULT_PAGE_SIZE } from '#lib/utils/constants.ts';
 
 	interface Props {
 		data: {

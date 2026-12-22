@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { POST } from './+server';
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	logger: {
 		info: vi.fn(),
 		warn: vi.fn(),
@@ -13,13 +13,13 @@ vi.mock('svix', () => ({
 	Webhook: vi.fn()
 }));
 
-vi.mock('$lib/server/clerk', () => ({
+vi.mock('#lib/server/clerk.ts', () => ({
 	getClerkClient: vi.fn()
 }));
 
-import { logger } from '$lib/server/logger';
+import { logger } from '#lib/server/logger.ts';
 import { Webhook } from 'svix';
-import { getClerkClient } from '$lib/server/clerk';
+import { getClerkClient } from '#lib/server/clerk.ts';
 
 function makeRequest(body: string, headers?: Record<string, string>): Request {
 	return new Request('http://localhost/api/webhooks/clerk', {

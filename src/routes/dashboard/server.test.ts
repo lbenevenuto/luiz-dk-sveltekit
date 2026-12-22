@@ -5,9 +5,9 @@ const { mockGetUserUrls, mockFetchChartAnalytics } = vi.hoisted(() => ({
 	mockFetchChartAnalytics: vi.fn()
 }));
 
-vi.mock('$lib/server/analytics', () => ({ fetchChartAnalytics: mockFetchChartAnalytics }));
-vi.mock('$lib/server/db/queries/urls', () => ({ getUserUrls: mockGetUserUrls }));
-vi.mock('$lib/server/logger', () => ({ logger: { error: vi.fn() } }));
+vi.mock('#lib/server/analytics.ts', () => ({ fetchChartAnalytics: mockFetchChartAnalytics }));
+vi.mock('#lib/server/db/queries/urls.ts', () => ({ getUserUrls: mockGetUserUrls }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { error: vi.fn() } }));
 
 import { load } from './+page.server';
 

@@ -1,10 +1,10 @@
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import { type Handle, type HandleServerError } from '@sveltejs/kit';
 import { sequence } from '@sveltejs/kit/hooks';
 import * as Sentry from '@sentry/sveltekit';
-import { authHandle } from '$lib/server/auth-handle';
-import { logger, requestContext } from '$lib/server/logger';
-import { getDatabaseAdapter } from '$lib/adapters/factory';
+import { authHandle } from '#lib/server/auth-handle.ts';
+import { logger, requestContext } from '#lib/server/logger.ts';
+import { getDatabaseAdapter } from '#lib/adapters/factory.ts';
 
 let envValidated = false;
 let sentryInitialized = false;

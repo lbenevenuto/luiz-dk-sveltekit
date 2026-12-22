@@ -14,7 +14,7 @@ const { mockAuthenticateRequest, mockGetUser, mockUpdateUserMetadata, mockIsPubl
 	})
 );
 
-vi.mock('$lib/server/clerk', () => ({
+vi.mock('#lib/server/clerk.ts', () => ({
 	getClerkClient: vi.fn(() => ({
 		authenticateRequest: mockAuthenticateRequest,
 		users: {
@@ -24,11 +24,11 @@ vi.mock('$lib/server/clerk', () => ({
 	}))
 }));
 
-vi.mock('$lib/routes/public', () => ({
+vi.mock('#lib/routes/public.ts', () => ({
 	isPublicRoute: mockIsPublicRoute
 }));
 
-vi.mock('$lib/server/logger', () => ({
+vi.mock('#lib/server/logger.ts', () => ({
 	logger: mockLogger
 }));
 

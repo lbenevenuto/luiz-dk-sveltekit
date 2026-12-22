@@ -5,11 +5,11 @@ const { mockGetUser, mockFetchChartAnalytics } = vi.hoisted(() => ({
 	mockFetchChartAnalytics: vi.fn()
 }));
 
-vi.mock('$lib/server/auth', () => ({ requireAdmin: vi.fn() }));
-vi.mock('$lib/server/clerk', () => ({ getClerkClient: vi.fn(() => ({ users: { getUser: mockGetUser } })) }));
-vi.mock('$lib/server/analytics', () => ({ fetchChartAnalytics: mockFetchChartAnalytics }));
-vi.mock('$lib/server/db/queries/urls', () => ({ getUserUrls: vi.fn().mockResolvedValue([]) }));
-vi.mock('$lib/server/logger', () => ({ logger: { error: vi.fn() } }));
+vi.mock('#lib/server/auth.ts', () => ({ requireAdmin: vi.fn() }));
+vi.mock('#lib/server/clerk.ts', () => ({ getClerkClient: vi.fn(() => ({ users: { getUser: mockGetUser } })) }));
+vi.mock('#lib/server/analytics.ts', () => ({ fetchChartAnalytics: mockFetchChartAnalytics }));
+vi.mock('#lib/server/db/queries/urls.ts', () => ({ getUserUrls: vi.fn().mockResolvedValue([]) }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { error: vi.fn() } }));
 
 import { load } from './+page.server';
 

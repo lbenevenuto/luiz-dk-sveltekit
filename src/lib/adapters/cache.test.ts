@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$lib/server/logger', () => ({ logger: { error: vi.fn() } }));
+vi.mock('#lib/server/logger.ts', () => ({ logger: { error: vi.fn() } }));
 
-import { logger } from '$lib/server/logger';
+import { logger } from '#lib/server/logger.ts';
 import { InMemoryCacheAdapter, KVAdapter } from './cache';
 
 describe('InMemoryCacheAdapter', () => {

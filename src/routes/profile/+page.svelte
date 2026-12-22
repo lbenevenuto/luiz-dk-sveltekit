@@ -1,11 +1,11 @@
 <script lang="ts">
-	import UserProfile from '$lib/components/UserProfile.svelte';
-	import LoadingSpinner from '$lib/components/LoadingSpinner.svelte';
-	import SEO from '$lib/components/SEO.svelte';
+	import UserProfile from '#lib/components/UserProfile.svelte';
+	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
+	import SEO from '#lib/components/SEO.svelte';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	let loading = $state(true);
 

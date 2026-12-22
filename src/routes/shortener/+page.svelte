@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { toast } from '$lib/stores/toast.svelte';
-	import SEO from '$lib/components/SEO.svelte';
-	import ErrorAlert from '$lib/components/ErrorAlert.svelte';
-	import { formatDate } from '$lib/utils/date';
-	import { truncateString } from '$lib/utils/format';
+	import { toast } from '#lib/stores/toast.svelte.ts';
+	import SEO from '#lib/components/SEO.svelte';
+	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
+	import { formatDate } from '#lib/utils/date.ts';
+	import { truncateString } from '#lib/utils/format.ts';
 
 	interface ShortenResult {
 		shortUrl: string;

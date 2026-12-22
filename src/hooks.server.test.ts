@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import * as Sentry from '@sentry/sveltekit';
 import { buildCspDirectives, requestIdHook, resolveSentryDsn, securityHeadersHandle } from './hooks.server';
 import { sentryInitHandle } from './hooks.server';
-import { requestContext } from '$lib/server/logger';
+import { requestContext } from '#lib/server/logger.ts';
 import viteConfig from '../vite.config';
 
-vi.mock('$app/environment', () => ({ dev: false }));
+vi.mock('$app/env', () => ({ dev: false }));
 vi.mock('@sentry/sveltekit', async (importOriginal) => ({
 	...(await importOriginal<typeof import('@sentry/sveltekit')>()),
 	initCloudflareSentryHandle: vi.fn(() => vi.fn(({ event, resolve }) => resolve(event)))
