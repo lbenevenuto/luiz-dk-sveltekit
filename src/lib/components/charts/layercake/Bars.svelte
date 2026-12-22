@@ -2,7 +2,7 @@
 	import { formatNumber } from '$lib/utils/format';
 	import { layerCake } from './context';
 
-	const k = layerCake<{ label: string; value: number }>();
+	const chart = layerCake<{ label: string; value: number }>();
 
 	interface Props {
 		radius?: number;
@@ -16,7 +16,7 @@
 
 	const MAX_BAR_HEIGHT = 24;
 
-	const bandwidth = $derived(k.yScale.bandwidth?.() ?? MAX_BAR_HEIGHT);
+	const bandwidth = $derived(chart.yScale.bandwidth?.() ?? MAX_BAR_HEIGHT);
 	const barHeight = $derived(Math.min(bandwidth * (1 - bandPadding), MAX_BAR_HEIGHT));
 
 	/** Rounded at the data end, square at the baseline. */
@@ -27,10 +27,10 @@
 </script>
 
 <g>
-	{#each k.data as d, i (i)}
-		{const y = $derived(k.yGet(d) + (bandwidth - barHeight) / 2)}
-		{const x = $derived(k.xScale(0))}
-		{const width = $derived(k.xGet(d) - k.xScale(0))}
+	{#each chart.data as d, i (i)}
+		{const y = $derived(chart.yGet(d) + (bandwidth - barHeight) / 2)}
+		{const x = $derived(chart.xScale(0))}
+		{const width = $derived(chart.xGet(d) - chart.xScale(0))}
 		{const isHovered = $derived(hoveredIndex === i)}
 		{const isDimmed = $derived(hoveredIndex !== null && hoveredIndex !== i)}
 		<!-- svelte-ignore a11y_no_static_element_interactions -->

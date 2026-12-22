@@ -9,7 +9,7 @@
 
 	let { hoveredIndex = $bindable(null), onhover }: Props = $props();
 
-	const k = layerCake<{ label: string; value: number }>();
+	const chart = layerCake<{ label: string; value: number }>();
 
 	let mousePos = $state({ x: 0, y: 0 });
 
@@ -18,11 +18,11 @@
 		const mouseY = e.clientY - rect.top;
 		mousePos = { x: e.clientX - rect.left, y: e.clientY - rect.top };
 
-		const bandwidth = k.yScale.bandwidth?.() ?? 20;
+		const bandwidth = chart.yScale.bandwidth?.() ?? 20;
 		let found: number | null = null;
 
-		for (let i = 0; i < k.data.length; i++) {
-			const barY = k.yGet(k.data[i]);
+		for (let i = 0; i < chart.data.length; i++) {
+			const barY = chart.yGet(chart.data[i]);
 			if (mouseY >= barY && mouseY <= barY + bandwidth) {
 				found = i;
 				break;
@@ -42,13 +42,13 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="absolute inset-0" onmousemove={handleMouseMove} onmouseleave={handleMouseLeave}>
 	{#if hoveredIndex !== null}
-		{const item = $derived(k.data[hoveredIndex])}
+		{const item = $derived(chart.data[hoveredIndex])}
 		<div
 			class="pointer-events-none absolute z-10 rounded-md bg-raised px-3 py-2 text-xs whitespace-nowrap text-ink {mousePos.x >
-			k.width / 2
+			chart.width / 2
 				? '-translate-x-full'
 				: ''}"
-			style="left: {mousePos.x + (mousePos.x > k.width / 2 ? -12 : 12)}px; top: {mousePos.y - 40}px;"
+			style="left: {mousePos.x + (mousePos.x > chart.width / 2 ? -12 : 12)}px; top: {mousePos.y - 40}px;"
 		>
 			<div>{item.label}</div>
 			<div class="font-bold">Clicks: {formatNumber(item.value)}</div>

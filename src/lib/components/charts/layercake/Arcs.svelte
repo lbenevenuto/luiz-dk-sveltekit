@@ -2,7 +2,7 @@
 	import { pie as d3Pie, arc as d3Arc } from 'd3-shape';
 	import { layerCake } from './context';
 
-	const k = layerCake<{ label: string; value: number }>();
+	const chart = layerCake<{ label: string; value: number }>();
 
 	interface Props {
 		innerRadius?: number;
@@ -20,7 +20,7 @@
 		onhover
 	}: Props = $props();
 
-	const radius = $derived(Math.min(k.width, k.height) / 2);
+	const radius = $derived(Math.min(chart.width, chart.height) / 2);
 	const innerR = $derived(radius * innerRadius);
 
 	const pieGenerator = $derived(
@@ -38,10 +38,10 @@
 			.innerRadius(innerR)
 	);
 
-	const arcs = $derived(pieGenerator(k.data));
+	const arcs = $derived(pieGenerator(chart.data));
 </script>
 
-<g transform="translate({k.width / 2}, {k.height / 2})">
+<g transform="translate({chart.width / 2}, {chart.height / 2})">
 	{#each arcs as arc, i (arc.data.label)}
 		{const arcWithRadius = $derived({ ...arc, innerRadius: innerR, outerRadius: radius })}
 		{const hoverArcWithRadius = $derived({ ...arc, innerRadius: innerR, outerRadius: radius + 6 })}

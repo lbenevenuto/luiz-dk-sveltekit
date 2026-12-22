@@ -57,15 +57,25 @@ describe('LineChart', () => {
 		expect([...document.querySelectorAll('circle')].map((point) => point.getAttribute('cy'))).toEqual(
 			Array(3).fill(baseline)
 		);
+		const paths = [...document.querySelectorAll('path')].map((path) => path.getAttribute('d'));
+		expect(paths).toEqual(Array(2).fill(expect.stringMatching(new RegExp(`^M0,${baseline}`))));
 	});
 
 	it('shows the day under the pointer', () => {
-		draw(12);
+		const data = week(12).map((day, i) => ({ ...day, count: i + 3 }));
+		chart = mount(LineChart, { target: document.body, props: { data } });
+		flushSync();
 		const overlay = document.querySelector('.inset-0');
 
-		overlay?.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 1, clientY: 50 }));
-		flushSync();
-		expect(overlay?.textContent).toContain('Clicks: 12');
+		// 600 wide less 64 of padding: the first day sits at 0 and the last at 536.
+		for (const [clientX, clicks] of [
+			[1, 3],
+			[535, 9]
+		]) {
+			overlay?.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX, clientY: 50 }));
+			flushSync();
+			expect(overlay?.textContent).toContain(`Clicks: ${clicks}`);
+		}
 
 		overlay?.dispatchEvent(new MouseEvent('mouseleave'));
 		flushSync();

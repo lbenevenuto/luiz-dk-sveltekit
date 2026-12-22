@@ -2,7 +2,7 @@
 	import { line as d3Line, curveMonotoneX } from 'd3-shape';
 	import { layerCake } from './context';
 
-	const k = layerCake<{ date: Date; value: number }>();
+	const chart = layerCake<{ date: Date; value: number }>();
 
 	interface Props {
 		strokeWidth?: number;
@@ -13,17 +13,17 @@
 
 	const pathGenerator = $derived(
 		d3Line<{ date: Date; value: number }>()
-			.x((d) => k.xGet(d))
-			.y((d) => k.yGet(d))
+			.x((d) => chart.xGet(d))
+			.y((d) => chart.yGet(d))
 			.curve(curveMonotoneX)
 	);
 
 	const MIN_POINT_SPACING = 16;
 
 	// Closer than this the points touch and hide the line.
-	const pointsFit = $derived(k.width / k.data.length >= MIN_POINT_SPACING);
+	const pointsFit = $derived(chart.width / chart.data.length >= MIN_POINT_SPACING);
 
-	const path = $derived(pathGenerator(k.data) || '');
+	const path = $derived(pathGenerator(chart.data) || '');
 </script>
 
 <path
@@ -35,7 +35,7 @@
 	stroke-linecap="round"
 />
 {#if showPoints && pointsFit}
-	{#each k.data as d, i (i)}
-		<circle cx={k.xGet(d)} cy={k.yGet(d)} r={5} fill="var(--accent)" stroke="var(--panel)" stroke-width={2} />
+	{#each chart.data as d, i (i)}
+		<circle cx={chart.xGet(d)} cy={chart.yGet(d)} r={5} fill="var(--accent)" stroke="var(--panel)" stroke-width={2} />
 	{/each}
 {/if}
