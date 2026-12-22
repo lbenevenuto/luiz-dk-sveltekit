@@ -45,6 +45,10 @@ describe('hooks security helpers', () => {
 		expect(frameSrc).toContain('https://*.clerk.accounts.dev');
 	});
 
+	it('allows the blob worker Clerk uses to refresh the session', () => {
+		expect(buildCspDirectives({})).toContain("worker-src 'self' blob:");
+	});
+
 	it('omits sentry host when DSN is invalid', () => {
 		const directives = buildCspDirectives({
 			clerkFrontendApi: 'just-spider-44.clerk.accounts.dev',

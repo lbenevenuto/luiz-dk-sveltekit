@@ -95,6 +95,7 @@ export function buildCspDirectives(input: { clerkFrontendApi?: string; sentryDsn
 		`connect-src ${connectSources.join(' ')}`,
 		"font-src 'self'",
 		`frame-src ${clerkSource} https://challenges.cloudflare.com`,
+		"worker-src 'self' blob:",
 		"object-src 'none'",
 		"base-uri 'self'",
 		"form-action 'self'",
