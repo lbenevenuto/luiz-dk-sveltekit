@@ -26,8 +26,9 @@ export async function searchUrls(db: DrizzleClient, params: SearchUrlsParams): P
 	const conditions = [];
 
 	if (params.query) {
-		const pattern = `%${params.query}%`;
-		conditions.push(sql`(${urls.shortCode} LIKE ${pattern} OR ${urls.originalUrl} LIKE ${pattern})`);
+		// Not LIKE: D1 rejects patterns over 50 bytes, so searching for a pasted link would fail.
+		const query = sql`lower(${params.query})`;
+		conditions.push(sql`(instr(lower(${urls.shortCode}), ${query}) OR instr(lower(${urls.originalUrl}), ${query}))`);
 	}
 
 	if (params.userId === null) {
