@@ -1,32 +1,27 @@
 <script lang="ts">
 	import UserProfile from '#lib/components/UserProfile.svelte';
+	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
 	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
 	import SEO from '#lib/components/SEO.svelte';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { browser } from '$app/env';
+	import { waitForClerk } from '#lib/client/clerk.ts';
 
-	let loading = $state(true);
+	let ready = $state(false);
+	let error = $state('');
 
-	onMount(() => {
-		if (browser) {
-			// Simple client-side check, server-side protection is handled by hooks
-			const checkAuth = setInterval(() => {
-				if (window.Clerk) {
-					clearInterval(checkAuth);
-					loading = false;
-					if (!window.Clerk.user) {
-						// eslint-disable-next-line @typescript-eslint/no-explicit-any
-						goto(resolve('/login?redirect_url=/profile' as any));
-					}
-				}
-			}, 100);
-
-			setTimeout(() => {
-				clearInterval(checkAuth);
-				loading = false;
-			}, 5000);
+	onMount(async () => {
+		try {
+			const clerk = await waitForClerk();
+			if (clerk.user) {
+				ready = true;
+			} else {
+				await goto(resolve('/login?redirect_url=/profile'));
+			}
+		} catch (err) {
+			console.error('Profile failed to load:', err);
+			error = 'Your profile could not be loaded. Reload the page to try again.';
 		}
 	});
 </script>
@@ -38,12 +33,14 @@
 	<div>
 		<h1 class="page-title mb-6">Your Profile</h1>
 
-		{#if loading}
+		{#if error}
+			<ErrorAlert message={error} />
+		{:else if ready}
+			<UserProfile />
+		{:else}
 			<div class="flex justify-center">
 				<LoadingSpinner class="border-2 border-accent border-t-transparent" />
 			</div>
-		{:else}
-			<UserProfile />
 		{/if}
 	</div>
 </div>
