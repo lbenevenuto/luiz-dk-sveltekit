@@ -53,7 +53,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		const trustForwardedFor = env.TRUST_X_FORWARDED_FOR === 'true';
 		const ip = getClientIdentifierForRateLimit(request.headers, { trustForwardedFor });
 
-		const rateLimitResult = await checkAnonymousRateLimit(ip);
+		const rateLimitResult = await checkAnonymousRateLimit(ip, locals.db);
 
 		if (!rateLimitResult.success) {
 			logger.warn('rate_limit.shortener', { ip });

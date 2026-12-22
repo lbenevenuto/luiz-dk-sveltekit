@@ -8,6 +8,13 @@
       "when": 1769505187003,
       "tag": "0000_awesome_wasp",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797980253631,
+      "tag": "0001_rate_limits_unique_ip",
+      "breakpoints": true
     }
   ]
 }

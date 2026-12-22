@@ -1,68 +1,34 @@
+import { createHash } from 'node:crypto';
+import { dev } from '$app/env';
 import { env } from 'cloudflare:workers';
-import { getErrorMessage, sanitizeIdentifier } from '#lib/utils/validation.ts';
+import { lte, sql } from 'drizzle-orm';
+import type { DrizzleClient } from '#lib/server/db/client.ts';
+import { rateLimits } from '#lib/server/db/schemas/index.ts';
 import { logger } from '#lib/server/logger.ts';
-
-interface RateLimitResult {
-	success: boolean;
-	remaining?: number;
-	resetAt?: number;
-}
+import { getErrorMessage } from '#lib/utils/validation.ts';
 
 /**
- * Check rate limit for anonymous users using Cloudflare KV
- * Uses a sliding window algorithm with KV storage
- * @param identifier - Unique identifier (IP address, fingerprint, etc.)
- * @returns Promise<RateLimitResult> - Success status and remaining requests
+ * Limit anonymous users to a number of requests per window, which starts at their first request.
+ * Counted in the database because it can add and read in one step. With KV, simultaneous requests all read the old count.
+ * @param identifier - What identifies the visitor, such as the IP address. Only a hash of it is stored.
  */
-export async function checkAnonymousRateLimit(identifier: string): Promise<RateLimitResult> {
-	// Local dev: Allow all requests
-	if (!env.CACHE) {
-		logger.warn('rate_limit.cache_unavailable');
-		return { success: true };
-	}
+export async function checkAnonymousRateLimit(identifier: string, db: DrizzleClient): Promise<{ success: boolean }> {
+	if (dev) return { success: true };
 
 	const maxRequests = parseInt(env.RATE_LIMIT_MAX_REQUESTS || '10');
 	const windowSeconds = parseInt(env.RATE_LIMIT_WINDOW_SECONDS || '3600');
+	const now = Math.floor(Date.now() / 1000);
+	const ipHash = createHash('sha256').update(`${env.SALT}:${identifier}`).digest('hex');
 
 	try {
-		// Normalize identifier to prevent cache key injection
-		const normalizedId = sanitizeIdentifier(identifier);
-		const key = `ratelimit:anon:${normalizedId}`;
-		const now = Date.now();
-		const windowStart = now - windowSeconds * 1000;
+		await db.delete(rateLimits).where(lte(rateLimits.windowStart, now - windowSeconds));
+		const [visitor] = await db
+			.insert(rateLimits)
+			.values({ ipHash, requests: 1, windowStart: now })
+			.onConflictDoUpdate({ target: rateLimits.ipHash, set: { requests: sql`${rateLimits.requests} + 1` } })
+			.returning({ requests: rateLimits.requests });
 
-		// Get existing requests from KV
-		const stored = await env.CACHE.get(key, 'json');
-		let requests: number[] = Array.isArray(stored) ? stored : [];
-
-		// Remove requests outside the current window
-		requests = requests.filter((timestamp) => timestamp > windowStart);
-
-		// Check if limit exceeded
-		if (requests.length >= maxRequests) {
-			const oldestRequest = Math.min(...requests);
-			const resetAt = oldestRequest + windowSeconds * 1000;
-
-			return {
-				success: false,
-				remaining: 0,
-				resetAt
-			};
-		}
-
-		// Add current request
-		requests.push(now);
-
-		// Store updated requests with TTL
-		await env.CACHE.put(key, JSON.stringify(requests), {
-			expirationTtl: windowSeconds
-		});
-
-		return {
-			success: true,
-			remaining: maxRequests - requests.length,
-			resetAt: now + windowSeconds * 1000
-		};
+		return { success: !visitor || visitor.requests <= maxRequests };
 	} catch (error) {
 		logger.error('rate_limit.check_failed', {
 			error: getErrorMessage(error)

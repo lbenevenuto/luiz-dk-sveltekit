@@ -22,7 +22,7 @@ This project now has **Clerk authentication** integrated with role-based access 
 
 - Anonymous users: `RATE_LIMIT_MAX_REQUESTS` per `RATE_LIMIT_WINDOW_SECONDS`
 - Authenticated users: Unlimited
-- KV-backed sliding window (`src/lib/server/rate-limit.ts`)
+- Counted in D1, per window that starts at the first request (`src/lib/server/rate-limit.ts`)
 
 ✅ **User Tracking**
 
@@ -178,7 +178,7 @@ Then use Clerk API or dashboard to set metadata.
 
 **Anonymous Users:**
 
-- Key: `ratelimit:anon:${IP_ADDRESS}` in KV
+- Counter: one row per visitor in the `rate_limits` table, with a hash of the IP address
 - Limit: `RATE_LIMIT_MAX_REQUESTS` per `RATE_LIMIT_WINDOW_SECONDS`
 
 **Authenticated Users:**
@@ -334,7 +334,7 @@ wrangler secret put CLERK_WEBHOOK_SECRET
 
 ### Rate limiting not working
 
-Rate limiting needs the `CACHE` KV binding (production or `bun run preview`).
+Rate limiting needs the `rate_limits` table with its unique index (production or `bun run preview`). Without it, every request is allowed and `rate_limit.check_failed` is logged. Run the migrations.
 
 Local dev allows all requests.
 
