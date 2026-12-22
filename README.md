@@ -49,7 +49,6 @@ bun run preview
 - Lint: `bun run lint`
 - Typecheck: `bun run check`
 - Test: `bun run test`
-- Deploy: `bun run deploy`
 
 ## Docs
 

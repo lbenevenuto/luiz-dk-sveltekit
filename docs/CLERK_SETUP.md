@@ -300,8 +300,7 @@ wrangler d1 migrations apply luiz_dk --remote
 wrangler secret put CLERK_SECRET_KEY
 wrangler secret put CLERK_WEBHOOK_SECRET
 
-# 3. Deploy
-bun run deploy
+# 3. Deploy: merge a `fix` or `feat` commit to main. The release deploys it.
 
 # 4. Configure webhook URL in Clerk Dashboard
 # URL: https://luiz.dk/api/webhooks/clerk
