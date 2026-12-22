@@ -75,7 +75,7 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) â
 | Lint               | `bun run lint`                                                               |
 | Format             | `bun run format`                                                             |
 | Typecheck          | `bun run check`                                                              |
-| Generate types     | `bun run types` (runs `wrangler types` â†’ `worker-configuration.d.ts`)        |
+| Generate types     | `bun run types` (writes `worker-configuration.d.ts`)                         |
 | Tail logs          | `bun run tail:pages` (stream logs from deployed Pages function)              |
 | Test (all)         | `bun run test`                                                               |
 | Test (watch)       | `bun run test:unit`                                                          |
@@ -85,7 +85,6 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) â
 | DB generate        | `bun run db:generate`                                                        |
 | DB migrate (local) | `bun run db:migrate`                                                         |
 | DB migrate (prod)  | `bun run db:migrate:prod`                                                    |
-| Deploy             | `bun run deploy`                                                             |
 | Clear artifacts    | `bun run clear` (cleanup script; see `package.json` for exact paths removed) |
 
 **CI:** Runs `lint -> check -> test (with coverage thresholds) -> build` on push to `main` and all PRs. Uses `.github/actions/setup` which installs Node 26 and Bun 1.5.0 and runs `bun install --frozen-lockfile`.
@@ -216,7 +215,7 @@ logger.error('error.name', { error: err instanceof Error ? err.message : String(
 - **Error hooks:** SvelteKit also passes expected errors (404s, `error(4xx)`) to `handleError`, so the handlers skip them
 - **Hooks chain:** `requestIdHook` -> `initialHook` -> `sentryInitHandle` -> `Sentry.sentryHandle()` -> `dbHandle` -> `authHandle` -> `securityHeadersHandle`
 - **Lockfile:** `bun.lock` (text-based). CI uses `bun install --frozen-lockfile`.
-- **Generated types:** `bun run types` generates `worker-configuration.d.ts` from `wrangler.jsonc`
+- **Generated types:** `bun run types` generates `worker-configuration.d.ts` from `wrangler.jsonc`. It reads the production environment, because `preview` has no database, cache or counter
 - **SSR bundle:** The adapter makes Vite bundle every server package with the `workerd` condition. Sentry must resolve to its Workers build, because its Node build crashes the first request of every cold Worker. The `environments.ssr` settings in `vite.config.ts` keep the dev server working with this
 - **Wrangler flags:** `compatibility_flags` includes `nodejs_als` and `nodejs_compat` for Node.js API support in Workers
 - **SvelteKit config:** Lives in the `sveltekit()` plugin in `vite.config.ts` (there is no `svelte.config.js`), which enables `tracing.server`
