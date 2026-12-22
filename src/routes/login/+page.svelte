@@ -10,7 +10,7 @@
 	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
 	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
 	import { waitForClerk } from '#lib/client/clerk.ts';
-	import { normalizeRedirectPath, withBase } from '#lib/client/redirect.ts';
+	import { normalizeRedirectPath } from '#lib/client/redirect.ts';
 	import { getClerkErrorMessage } from '#lib/client/clerk-errors.ts';
 	import { createClientRateLimiter } from '#lib/client/rate-limit.ts';
 	import SEO from '#lib/components/SEO.svelte';
@@ -35,7 +35,8 @@
 	const rateLimiter = createClientRateLimiter();
 
 	function goToRedirect(path: string) {
-		return goto(withBase(path));
+		// goto rejects paths that are not pages of this app, such as short links or unknown URLs.
+		return goto(path).catch(() => window.location.assign(path));
 	}
 
 	function isEmailFactor(factor: ClerkSupportedSecondFactor): factor is EmailFactor {

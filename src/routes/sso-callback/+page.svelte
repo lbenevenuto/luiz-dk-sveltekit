@@ -3,7 +3,7 @@
 	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { waitForClerk } from '#lib/client/clerk.ts';
-	import { normalizeRedirectPath, withBase } from '#lib/client/redirect.ts';
+	import { normalizeRedirectPath } from '#lib/client/redirect.ts';
 	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
 	import { getErrorMessage } from '#lib/utils/validation.ts';
 
@@ -13,7 +13,7 @@
 	const SESSION_POLL_INTERVAL_MS = 200;
 
 	function redirectNow(path: string) {
-		window.location.replace(withBase(path));
+		window.location.replace(path);
 	}
 
 	async function waitForSession(

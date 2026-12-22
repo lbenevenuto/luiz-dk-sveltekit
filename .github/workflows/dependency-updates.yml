@@ -65,6 +65,9 @@ jobs:
 
       - name: Run Claude dependency update
         uses: anthropics/claude-code-action@v1
+        env:
+          # Build, typecheck and tests fail without it.
+          PUBLIC_SENTRY_DSN: ${{ vars.PUBLIC_SENTRY_DSN }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # PAT drives all git / gh / PR operations (used automatically by the action).

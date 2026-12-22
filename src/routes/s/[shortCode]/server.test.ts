@@ -2,6 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { GET } from './+server';
 import type { DrizzleClient } from '#lib/server/db/client.ts';
 
+const { waitUntil } = vi.hoisted(() => ({ waitUntil: vi.fn() }));
+vi.mock('cloudflare:workers', () => ({ waitUntil }));
+
 vi.mock('#lib/server/logger.ts', () => ({
 	logger: {
 		info: vi.fn(),
@@ -79,11 +82,9 @@ describe('GET /s/[shortCode]', () => {
 			expiresAt: null,
 			userId: null
 		});
-		const waitUntil = vi.fn();
 		const event = {
 			params: { shortCode: 'perm' },
 			request: new Request('http://localhost/s/perm'),
-			platform: { ctx: { waitUntil } },
 			locals: { db: {} as DrizzleClient }
 		} as unknown as Parameters<typeof GET>[0];
 
@@ -153,17 +154,12 @@ describe('GET /s/[shortCode]', () => {
 			userId: null
 		});
 
-		const mockWaitUntil = vi.fn();
 		const mockTrackRedirect = vi.fn().mockResolvedValue(undefined);
 		vi.mocked(getAnalyticsAdapter).mockReturnValue({ trackRedirect: mockTrackRedirect });
 
 		const event = {
 			params: { shortCode: 'trackme' },
-			request: new Request('http://localhost/s/trackme'),
-			platform: {
-				ctx: { waitUntil: mockWaitUntil },
-				cf: { country: 'JP', colo: 'NRT' }
-			},
+			request: Object.assign(new Request('http://localhost/s/trackme'), { cf: { country: 'JP', colo: 'NRT' } }),
 			locals: { db: {} as DrizzleClient }
 		} as unknown as Parameters<typeof GET>[0];
 
@@ -172,7 +168,11 @@ describe('GET /s/[shortCode]', () => {
 			location: 'https://example.com/track'
 		});
 
-		expect(mockWaitUntil).toHaveBeenCalled();
+		expect(mockTrackRedirect).toHaveBeenCalledWith(
+			'trackme',
+			expect.objectContaining({ country: 'JP', ipHash: 'NRT' })
+		);
+		expect(waitUntil).toHaveBeenCalled();
 	});
 
 	it('serves from cache without querying DB for permanent URLs', async () => {

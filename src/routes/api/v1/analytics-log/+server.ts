@@ -14,7 +14,7 @@ const querySchema = z.object({
 	userId: z.string().optional()
 });
 
-export const GET: RequestHandler = async ({ platform, url, locals }) => {
+export const GET: RequestHandler = async ({ url, locals }) => {
 	if (!locals.auth.userId) {
 		return jsonError('Unauthorized', 401);
 	}
@@ -46,7 +46,7 @@ export const GET: RequestHandler = async ({ platform, url, locals }) => {
 	}
 	// Admin with no userId filter: shortCodes stays undefined (all URLs)
 
-	const result = await fetchAnalyticsLog(platform, { days, page, pageSize, shortCodes });
+	const result = await fetchAnalyticsLog({ days, page, pageSize, shortCodes });
 
 	// Owners only add information when the log spans everyone's links (admin, no user filter).
 	// Pinned to one user (a dashboard, or a filtered admin view), every row has the same owner.
@@ -55,7 +55,7 @@ export const GET: RequestHandler = async ({ platform, url, locals }) => {
 	}
 
 	const ownerIds = await getShortCodeOwners(locals.db, [...new Set(result.rows.map((row) => row.shortCode))]);
-	const owners = await getOwners(platform, [...new Set([...ownerIds.values()].filter((id) => id !== null))]);
+	const owners = await getOwners([...new Set([...ownerIds.values()].filter((id) => id !== null))]);
 	const rows = result.rows.map((row) => {
 		const ownerId = ownerIds.get(row.shortCode) ?? null;
 		return { ...row, owner: ownerId ? (owners[ownerId] ?? { name: ownerId }) : null };

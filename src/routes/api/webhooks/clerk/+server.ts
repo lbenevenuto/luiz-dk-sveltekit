@@ -1,4 +1,5 @@
 import { json } from '@sveltejs/kit';
+import { env } from 'cloudflare:workers';
 import { Webhook } from 'svix';
 import { getClerkClient } from '#lib/server/clerk.ts';
 import { logger } from '#lib/server/logger.ts';
@@ -14,8 +15,8 @@ const webhookEventSchema = z.object({
 	})
 });
 
-export const POST = async ({ request, platform }: { request: Request; platform?: App.Platform }) => {
-	const webhookSecret = platform?.env.CLERK_WEBHOOK_SECRET;
+export const POST = async ({ request }: { request: Request }) => {
+	const webhookSecret = env.CLERK_WEBHOOK_SECRET;
 
 	if (!webhookSecret) {
 		logger.error('webhook.clerk.missing_secret', {});
@@ -63,8 +64,8 @@ export const POST = async ({ request, platform }: { request: Request; platform?:
 		switch (type) {
 			case 'user.created':
 				// Set default role to 'user' if not already set
-				if (!data.public_metadata?.role && platform) {
-					const clerkClient = getClerkClient(platform.env);
+				if (!data.public_metadata?.role) {
+					const clerkClient = getClerkClient();
 					await clerkClient.users.updateUserMetadata(data.id, {
 						publicMetadata: { role: 'user' }
 					});

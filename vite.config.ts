@@ -18,10 +18,7 @@ export default defineConfig({
 		tailwindcss(),
 		sveltekit({
 			preprocess: vitePreprocess(),
-			experimental: {
-				instrumentation: { server: true },
-				tracing: { server: true }
-			},
+			tracing: { server: true },
 			adapter: adapter({
 				routes: {
 					include: ['/*'],
@@ -31,8 +28,17 @@ export default defineConfig({
 		})
 	],
 
-	ssr: {
-		noExternal: ['zod']
+	environments: {
+		ssr: {
+			// A native Node module, used only by the local database, cannot be bundled.
+			resolve: { external: ['better-sqlite3'] },
+			optimizeDeps: {
+				// The dev server pre-bundles server packages, which would load a second SvelteKit and fail every request.
+				exclude: ['@sveltejs/kit'],
+				// Found up front, because a package discovered during the first request makes that request fail.
+				entries: ['src/**/*.{ts,svelte}', '!src/**/*.test.ts']
+			}
+		}
 	},
 
 	test: {
@@ -49,6 +55,14 @@ export default defineConfig({
 		projects: [
 			{
 				extends: './vite.config.ts',
+				plugins: [
+					{
+						// The adapter resolves this import to an external stub that `vi.mock` cannot replace.
+						name: 'mockable-cloudflare-workers',
+						enforce: 'pre',
+						resolveId: (id) => (id === 'cloudflare:workers' ? id : undefined)
+					}
+				],
 
 				test: {
 					name: 'server',

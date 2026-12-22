@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { mockGetUserList } = vi.hoisted(() => ({ mockGetUserList: vi.fn() }));
 
 vi.mock('@clerk/backend', () => ({ createClerkClient: () => ({ users: { getUserList: mockGetUserList } }) }));
+vi.mock('cloudflare:workers', () => ({ env: {} }));
 vi.mock('#lib/server/logger.ts', () => ({ logger: { error: vi.fn() } }));
 
 import { getOwners } from './clerk';
 
-const platform = { env: {} } as App.Platform;
 const email = (address: string) => ({
 	primaryEmailAddressId: 'e',
 	emailAddresses: [{ id: 'e', emailAddress: address }]
@@ -24,7 +24,7 @@ describe('getOwners', () => {
 			]
 		});
 
-		expect(await getOwners(platform, ['u_a', 'u_b'])).toEqual({
+		expect(await getOwners(['u_a', 'u_b'])).toEqual({
 			u_a: { name: 'Luiz B', email: 'a@x.dk' },
 			u_b: { name: 'b@x.dk' }
 		});
@@ -32,10 +32,10 @@ describe('getOwners', () => {
 	});
 
 	it('skips Clerk when there is nothing to resolve, and fails open on errors', async () => {
-		expect(await getOwners(platform, [])).toEqual({});
+		expect(await getOwners([])).toEqual({});
 		expect(mockGetUserList).not.toHaveBeenCalled();
 
 		mockGetUserList.mockRejectedValue(new Error('clerk down'));
-		expect(await getOwners(platform, ['u_a'])).toEqual({});
+		expect(await getOwners(['u_a'])).toEqual({});
 	});
 });

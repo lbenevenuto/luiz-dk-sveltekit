@@ -2,9 +2,16 @@ import { describe, it, expect, vi } from 'vitest';
 import { POST } from './+server';
 import type { RequestEvent } from '@sveltejs/kit';
 
+const { env } = vi.hoisted(() => ({ env: {} as Record<string, unknown> }));
+vi.mock('cloudflare:workers', () => ({ env }));
+
 function buildEvent(options?: { body?: unknown; role?: 'admin' | 'user' | null }) {
 	const reset = vi.fn().mockResolvedValue(undefined);
 	const resetToValue = vi.fn().mockResolvedValue(undefined);
+	env.GLOBAL_COUNTER_DO = {
+		idFromName: vi.fn().mockReturnValue('id'),
+		get: vi.fn().mockReturnValue({ reset, resetToValue })
+	};
 
 	const body = options?.body ?? {};
 	const role = options?.role ?? 'admin';
@@ -20,14 +27,6 @@ function buildEvent(options?: { body?: unknown; role?: 'admin' | 'user' | null }
 				sessionId: role ? 'sess_123' : null,
 				user: null,
 				role
-			}
-		},
-		platform: {
-			env: {
-				GLOBAL_COUNTER_DO: {
-					idFromName: vi.fn().mockReturnValue('id'),
-					get: vi.fn().mockReturnValue({ reset, resetToValue })
-				}
 			}
 		}
 	} as unknown as RequestEvent;

@@ -24,36 +24,17 @@ declare global {
 				role: UserRole | null;
 			};
 		}
+	}
 
-		interface Platform {
-			env: {
-				// Cloudflare bindings
-				GLOBAL_COUNTER_DO: DurableObjectNamespace<GlobalCounterDurableObject>;
-				DB: D1Database;
-				CACHE: KVNamespace;
-				ANALYTICS: AnalyticsEngineDataset;
-
-				// Environment variables
-				BASE_URL?: string;
-				SALT?: string;
-				CLOUDFLARE_ACCOUNT_ID: string;
-				CLOUDFLARE_API_TOKEN_ANALYTICS: string;
-
-				// Rate limiting
-				RATE_LIMIT_MAX_REQUESTS?: string;
-				RATE_LIMIT_WINDOW_SECONDS?: string;
-				TRUST_X_FORWARDED_FOR?: string;
-
-				// Clerk
-				CLERK_PUBLISHABLE_KEY: string;
-				CLERK_SECRET_KEY: string;
-				CLERK_WEBHOOK_SECRET?: string;
-				CLERK_FRONTEND_API: string;
-				SENTRY_DSN?: string;
-			};
-			ctx: ExecutionContext;
-			caches: CacheStorage;
-			cf?: IncomingRequestCfProperties;
+	namespace Cloudflare {
+		// Extends the generated types with what `wrangler.jsonc` does not describe.
+		interface Env {
+			GLOBAL_COUNTER_DO: DurableObjectNamespace<GlobalCounterDurableObject>;
+			SALT: string;
+			CLOUDFLARE_API_TOKEN_ANALYTICS: string;
+			CLERK_SECRET_KEY: string;
+			CLERK_WEBHOOK_SECRET: string;
+			TRUST_X_FORWARDED_FOR?: string;
 		}
 	}
 

@@ -1,16 +1,15 @@
 import { dev } from '$app/env';
-import { type Handle, type HandleServerError } from '@sveltejs/kit';
-import { sequence } from '@sveltejs/kit/hooks';
+import { sequence, type Handle, type HandleServerError } from '@sveltejs/kit/hooks';
+import { env } from 'cloudflare:workers';
 import * as Sentry from '@sentry/sveltekit';
 import { authHandle } from '#lib/server/auth-handle.ts';
 import { logger, requestContext } from '#lib/server/logger.ts';
 import { getDatabaseAdapter } from '#lib/adapters/factory.ts';
 
 let envValidated = false;
-let sentryInitialized = false;
 
-function validateEnv(env?: App.Platform['env']) {
-	if (envValidated || !env) return;
+function validateEnv() {
+	if (envValidated) return;
 
 	const missing = [];
 	if (!env.SALT) missing.push('SALT');
@@ -27,7 +26,10 @@ function validateEnv(env?: App.Platform['env']) {
 	envValidated = true;
 }
 
-const myErrorHandler: HandleServerError = ({ error, event }) => {
+const myErrorHandler: HandleServerError = ({ kind, error, event }) => {
+	// SvelteKit also passes expected errors here: missing pages, and everything thrown with error().
+	if (kind !== 'unknown' && error.status < 500) return;
+
 	logger.error('server.error', {
 		error:
 			error instanceof Error
@@ -35,7 +37,9 @@ const myErrorHandler: HandleServerError = ({ error, event }) => {
 						message: error.message,
 						name: error.name
 					}
-				: String(error),
+				: kind === 'unknown'
+					? String(error)
+					: error.message,
 		event: {
 			path: event.url.pathname,
 			route: event.route.id,
@@ -59,7 +63,7 @@ function normalizeHost(input?: string): string | undefined {
 	}
 }
 
-export function resolveSentryDsn(env?: App.Platform['env']): string | undefined {
+export function resolveSentryDsn(env?: { SENTRY_DSN?: string }): string | undefined {
 	return env?.SENTRY_DSN || process.env.SENTRY_DSN || undefined;
 }
 
@@ -110,34 +114,24 @@ export const requestIdHook: Handle = async ({ event, resolve }) => {
 
 export const initialHook: Handle = async ({ event, resolve }) => {
 	if (!envValidated) {
-		validateEnv(event.platform?.env);
+		validateEnv();
 	}
 	return resolve(event);
 };
 
 export const dbHandle: Handle = async ({ event, resolve }) => {
-	event.locals.db = await getDatabaseAdapter(event.platform);
+	event.locals.db = await getDatabaseAdapter();
 	return resolve(event);
 };
 
 let sentryCloudflareHandle: Handle | undefined;
 
 export const sentryInitHandle: Handle = async ({ event, resolve }) => {
-	const dsn = resolveSentryDsn(event.platform?.env);
-	if (dsn && !dev) {
-		// initCloudflareSentryHandle only returns a Handle; it must run on every request to set up the SDK.
-		sentryCloudflareHandle ??= Sentry.initCloudflareSentryHandle({ dsn, tracesSampleRate: 0.1 });
-		return sentryCloudflareHandle({ event, resolve });
-	}
-	if (!sentryInitialized) {
-		if (dsn) {
-			Sentry.init({
-				dsn
-			});
-		}
-		sentryInitialized = true;
-	}
-	return resolve(event);
+	const dsn = resolveSentryDsn(env);
+	if (!dsn) return resolve(event);
+	// initCloudflareSentryHandle only returns a Handle; it must run on every request to set up the SDK.
+	sentryCloudflareHandle ??= Sentry.initCloudflareSentryHandle({ dsn, tracesSampleRate: 0.1 });
+	return sentryCloudflareHandle({ event, resolve });
 };
 
 export const securityHeadersHandle: Handle = async ({ event, resolve }) => {
@@ -151,8 +145,8 @@ export const securityHeadersHandle: Handle = async ({ event, resolve }) => {
 	response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
 
 	const cspDirectives = buildCspDirectives({
-		clerkFrontendApi: event.platform?.env?.CLERK_FRONTEND_API,
-		sentryDsn: resolveSentryDsn(event.platform?.env)
+		clerkFrontendApi: env.CLERK_FRONTEND_API,
+		sentryDsn: resolveSentryDsn(env)
 	});
 
 	response.headers.set('Content-Security-Policy', cspDirectives.join('; '));

@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import { getErrorMessage, sanitizeIdentifier } from '#lib/utils/validation.ts';
 import { logger } from '#lib/server/logger.ts';
 
@@ -11,21 +12,17 @@ interface RateLimitResult {
  * Check rate limit for anonymous users using Cloudflare KV
  * Uses a sliding window algorithm with KV storage
  * @param identifier - Unique identifier (IP address, fingerprint, etc.)
- * @param platform - SvelteKit platform object
  * @returns Promise<RateLimitResult> - Success status and remaining requests
  */
-export async function checkAnonymousRateLimit(
-	identifier: string,
-	platform: App.Platform | undefined
-): Promise<RateLimitResult> {
+export async function checkAnonymousRateLimit(identifier: string): Promise<RateLimitResult> {
 	// Local dev: Allow all requests
-	if (!platform?.env.CACHE) {
+	if (!env.CACHE) {
 		logger.warn('rate_limit.cache_unavailable');
 		return { success: true };
 	}
 
-	const maxRequests = parseInt(platform.env.RATE_LIMIT_MAX_REQUESTS || '10');
-	const windowSeconds = parseInt(platform.env.RATE_LIMIT_WINDOW_SECONDS || '3600');
+	const maxRequests = parseInt(env.RATE_LIMIT_MAX_REQUESTS || '10');
+	const windowSeconds = parseInt(env.RATE_LIMIT_WINDOW_SECONDS || '3600');
 
 	try {
 		// Normalize identifier to prevent cache key injection
@@ -35,7 +32,7 @@ export async function checkAnonymousRateLimit(
 		const windowStart = now - windowSeconds * 1000;
 
 		// Get existing requests from KV
-		const stored = await platform.env.CACHE.get(key, 'json');
+		const stored = await env.CACHE.get(key, 'json');
 		let requests: number[] = Array.isArray(stored) ? stored : [];
 
 		// Remove requests outside the current window
@@ -57,7 +54,7 @@ export async function checkAnonymousRateLimit(
 		requests.push(now);
 
 		// Store updated requests with TTL
-		await platform.env.CACHE.put(key, JSON.stringify(requests), {
+		await env.CACHE.put(key, JSON.stringify(requests), {
 			expirationTtl: windowSeconds
 		});
 

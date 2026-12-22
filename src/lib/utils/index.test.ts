@@ -75,6 +75,7 @@ const mockUrl = (overrides: Partial<Url> = {}): Url => ({
 	...overrides
 });
 
+vi.mock('cloudflare:workers', () => ({ env: { SALT: 'test-salt' } }));
 vi.mock('#lib/adapters/factory.ts', () => ({
 	getDatabaseAdapter: vi.fn(),
 	getCacheAdapter: vi.fn(),
@@ -96,7 +97,6 @@ vi.mock('./hashids', () => ({
 describe('createShortUrl', () => {
 	const uniqueError = new Error('UNIQUE constraint failed: urls.short_code');
 	const mockDb = {} as DrizzleClient;
-	const mockPlatform = { env: { SALT: 'test-salt' } } as unknown as App.Platform;
 
 	beforeEach(() => {
 		vi.resetAllMocks();
@@ -105,14 +105,14 @@ describe('createShortUrl', () => {
 	describe('custom codes', () => {
 		it('throws ShortCodeConflictError if custom code exists', async () => {
 			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(mockUrl({ shortCode: 'mycode' }));
-			await expect(createShortUrl('https://example.com', null, mockPlatform, mockDb, null, 'mycode')).rejects.toThrow(
+			await expect(createShortUrl('https://example.com', null, mockDb, null, 'mycode')).rejects.toThrow(
 				ShortCodeConflictError
 			);
 		});
 
 		it('inserts directly if custom code does not exist', async () => {
 			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(undefined);
-			const result = await createShortUrl('https://example.com', null, mockPlatform, mockDb, null, 'newcode');
+			const result = await createShortUrl('https://example.com', null, mockDb, null, 'newcode');
 
 			expect(queries.insertUrl).toHaveBeenCalledWith(mockDb, {
 				shortCode: 'newcode',
@@ -127,7 +127,7 @@ describe('createShortUrl', () => {
 			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(mockUrl({ shortCode: 'sale', userId: 'user123' }));
 			vi.mocked(queries.renewExpiredUrl).mockResolvedValue(true);
 
-			const result = await createShortUrl('https://example.com/new', null, mockPlatform, mockDb, 'user123', 'sale');
+			const result = await createShortUrl('https://example.com/new', null, mockDb, 'user123', 'sale');
 
 			expect(queries.renewExpiredUrl).toHaveBeenCalledWith(mockDb, {
 				shortCode: 'sale',
@@ -143,15 +143,15 @@ describe('createShortUrl', () => {
 			vi.mocked(queries.getUrlByShortCode).mockResolvedValue(mockUrl({ shortCode: 'sale', userId: 'other' }));
 			vi.mocked(queries.renewExpiredUrl).mockResolvedValue(false);
 
-			await expect(
-				createShortUrl('https://example.com/new', null, mockPlatform, mockDb, 'user123', 'sale')
-			).rejects.toThrow(ShortCodeConflictError);
+			await expect(createShortUrl('https://example.com/new', null, mockDb, 'user123', 'sale')).rejects.toThrow(
+				ShortCodeConflictError
+			);
 			expect(queries.insertUrl).not.toHaveBeenCalled();
 		});
 
 		it('maps a unique violation on insert to ShortCodeConflictError', async () => {
 			vi.mocked(queries.insertUrl).mockRejectedValue(new Error('x', { cause: uniqueError }));
-			await expect(createShortUrl('https://example.com', null, mockPlatform, mockDb, null, 'race')).rejects.toThrow(
+			await expect(createShortUrl('https://example.com', null, mockDb, null, 'race')).rejects.toThrow(
 				ShortCodeConflictError
 			);
 		});
@@ -163,7 +163,7 @@ describe('createShortUrl', () => {
 			vi.mocked(generateShortCode).mockReturnValueOnce('taken').mockReturnValueOnce('free');
 			vi.mocked(queries.insertUrl).mockRejectedValueOnce(uniqueError);
 
-			const result = await createShortUrl('https://example.com', 1900000000, mockPlatform, mockDb);
+			const result = await createShortUrl('https://example.com', 1900000000, mockDb);
 
 			expect(queries.insertUrl).toHaveBeenCalledTimes(2);
 			expect(result.shortCode).toBe('free');
@@ -174,7 +174,7 @@ describe('createShortUrl', () => {
 			vi.mocked(factory.getCacheAdapter).mockResolvedValue(mockCache);
 			vi.mocked(queries.findExistingUrl).mockResolvedValue(mockUrl({ shortCode: 'dbhit' }));
 
-			const result = await createShortUrl('https://example.com', null, mockPlatform, mockDb);
+			const result = await createShortUrl('https://example.com', null, mockDb);
 
 			expect(result).toEqual({ shortCode: 'dbhit', isExisting: true, expiresAt: null });
 			expect(mockCache.get).not.toHaveBeenCalled();
@@ -186,7 +186,7 @@ describe('createShortUrl', () => {
 
 			vi.mocked(queries.findExistingUrl).mockResolvedValue(mockUrl({ shortCode: 'dbhit' }));
 
-			const result = await createShortUrl('https://example.com', null, mockPlatform, mockDb, 'user123');
+			const result = await createShortUrl('https://example.com', null, mockDb, 'user123');
 
 			expect(queries.findExistingUrl).toHaveBeenCalledWith(mockDb, 'https://example.com', {
 				userId: 'user123',
@@ -202,7 +202,7 @@ describe('createShortUrl', () => {
 			vi.mocked(queries.findExistingUrl).mockResolvedValue(undefined);
 			vi.mocked(generateShortCode).mockReturnValue('owncode');
 
-			const result = await createShortUrl('https://example.com', null, mockPlatform, mockDb, 'user123');
+			const result = await createShortUrl('https://example.com', null, mockDb, 'user123');
 
 			expect(queries.findExistingUrl).toHaveBeenCalledTimes(1);
 			expect(queries.insertUrl).toHaveBeenCalledWith(mockDb, expect.objectContaining({ userId: 'user123' }));
@@ -218,7 +218,7 @@ describe('createShortUrl', () => {
 			vi.mocked(queries.findExistingUrl).mockResolvedValue(undefined);
 			vi.mocked(generateShortCode).mockReturnValue('newgen');
 
-			const result = await createShortUrl('https://example.com', null, mockPlatform, mockDb);
+			const result = await createShortUrl('https://example.com', null, mockDb);
 
 			expect(queries.insertUrl).toHaveBeenCalledWith(mockDb, {
 				shortCode: 'newgen',
@@ -238,7 +238,7 @@ describe('createShortUrl', () => {
 			vi.mocked(generateShortCode).mockReturnValue('expirecode');
 
 			// Using a fixed timestamp for reproducibility testing could be done, but simply testing logic flows
-			const result = await createShortUrl('https://example.com', 1700000000, mockPlatform, mockDb);
+			const result = await createShortUrl('https://example.com', 1700000000, mockDb);
 
 			expect(queries.insertUrl).toHaveBeenCalledWith(
 				mockDb,
@@ -255,7 +255,7 @@ describe('createShortUrl', () => {
 			vi.mocked(factory.getIdGeneratorAdapter).mockResolvedValue({ getNextId: vi.fn().mockResolvedValue(44) });
 			vi.mocked(generateShortCode).mockReturnValue('fresh');
 
-			const result = await createShortUrl('https://example.com', 1900000000, mockPlatform, mockDb, 'user123');
+			const result = await createShortUrl('https://example.com', 1900000000, mockDb, 'user123');
 
 			expect(queries.findExistingUrl).not.toHaveBeenCalled();
 			expect(result).toEqual({ shortCode: 'fresh', isExisting: false, expiresAt: 1900000000 });

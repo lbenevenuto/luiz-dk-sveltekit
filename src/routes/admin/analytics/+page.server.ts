@@ -7,7 +7,7 @@ import { logger } from '#lib/server/logger.ts';
 import { getErrorMessage } from '#lib/utils/validation.ts';
 import { lenientDaysSchema } from '#lib/server/validation-schemas.ts';
 
-export const load: PageServerLoad = async ({ platform, url, locals }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
 	requireAdmin(locals);
 	const days = lenientDaysSchema.parse(url.searchParams.get('days'));
 
@@ -16,9 +16,9 @@ export const load: PageServerLoad = async ({ platform, url, locals }) => {
 	let userShortCodes: string[] | undefined = undefined;
 	let filterError: string | undefined;
 
-	if (userId && platform) {
+	if (userId) {
 		try {
-			const clerkClient = getClerkClient(platform.env);
+			const clerkClient = getClerkClient();
 			filterUser = await clerkClient.users.getUser(userId);
 
 			const userUrls = await getUserUrls(locals.db, userId);
@@ -37,7 +37,7 @@ export const load: PageServerLoad = async ({ platform, url, locals }) => {
 		streamed: {
 			charts: filterError
 				? Promise.resolve({ charts: undefined, error: filterError })
-				: fetchChartAnalytics(platform, { days, shortCodes: userShortCodes })
+				: fetchChartAnalytics({ days, shortCodes: userShortCodes })
 		},
 		days,
 		filterUser: filterUser

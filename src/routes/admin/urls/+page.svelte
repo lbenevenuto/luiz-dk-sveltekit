@@ -26,7 +26,8 @@
 	const submitDelete: SubmitFunction = ({ formData }) => {
 		deleting = true;
 		return async ({ result, update }) => {
-			await update();
+			// The action URL has no filters or page number, so following it would lose the current search.
+			await update({ navigate: false });
 			deleting = false;
 			dialog?.close();
 			if (result.type === 'success') toast.success(`Deleted /s/${formData.get('shortCode')}`);

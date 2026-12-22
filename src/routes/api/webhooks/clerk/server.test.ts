@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { POST } from './+server';
 
+const { env } = vi.hoisted(() => ({ env: {} as Record<string, unknown> }));
+vi.mock('cloudflare:workers', () => ({ env }));
+
 vi.mock('#lib/server/logger.ts', () => ({
 	logger: {
 		info: vi.fn(),
@@ -35,15 +38,6 @@ function makeRequest(body: string, headers?: Record<string, string>): Request {
 	});
 }
 
-function makePlatform(overrides?: Partial<App.Platform['env']>) {
-	return {
-		env: {
-			CLERK_WEBHOOK_SECRET: 'whsec_test',
-			...overrides
-		}
-	} as unknown as App.Platform;
-}
-
 function mockClerkClient(updateUserMetadata: ReturnType<typeof vi.fn>) {
 	vi.mocked(getClerkClient).mockReturnValue({
 		users: { updateUserMetadata }
@@ -62,12 +56,13 @@ function mockWebhookVerify(returnValue: unknown) {
 describe('POST /api/webhooks/clerk', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+		env.CLERK_WEBHOOK_SECRET = 'whsec_test';
 	});
 
 	it('returns 500 if webhook secret is not configured', async () => {
+		delete env.CLERK_WEBHOOK_SECRET;
 		const response = await POST({
-			request: makeRequest('{}'),
-			platform: { env: {} } as unknown as App.Platform
+			request: makeRequest('{}')
 		});
 
 		expect(response.status).toBe(500);
@@ -82,7 +77,7 @@ describe('POST /api/webhooks/clerk', () => {
 			body: '{}'
 		});
 
-		const response = await POST({ request, platform: makePlatform() });
+		const response = await POST({ request });
 
 		expect(response.status).toBe(400);
 		const json = (await response.json()) as { error: string };
@@ -99,8 +94,7 @@ describe('POST /api/webhooks/clerk', () => {
 		} as unknown as typeof Webhook);
 
 		const response = await POST({
-			request: makeRequest('{}'),
-			platform: makePlatform()
+			request: makeRequest('{}')
 		});
 
 		expect(response.status).toBe(400);
@@ -116,8 +110,7 @@ describe('POST /api/webhooks/clerk', () => {
 		mockWebhookVerify({ invalid: 'structure' });
 
 		const response = await POST({
-			request: makeRequest('{}'),
-			platform: makePlatform()
+			request: makeRequest('{}')
 		});
 
 		expect(response.status).toBe(400);
@@ -134,8 +127,7 @@ describe('POST /api/webhooks/clerk', () => {
 		});
 
 		const response = await POST({
-			request: makeRequest('{}'),
-			platform: makePlatform()
+			request: makeRequest('{}')
 		});
 
 		expect(response.status).toBe(200);
@@ -158,8 +150,7 @@ describe('POST /api/webhooks/clerk', () => {
 		});
 
 		const response = await POST({
-			request: makeRequest('{}'),
-			platform: makePlatform()
+			request: makeRequest('{}')
 		});
 
 		expect(response.status).toBe(200);
@@ -173,8 +164,7 @@ describe('POST /api/webhooks/clerk', () => {
 		});
 
 		const response = await POST({
-			request: makeRequest('{}'),
-			platform: makePlatform()
+			request: makeRequest('{}')
 		});
 
 		expect(response.status).toBe(200);
@@ -191,8 +181,7 @@ describe('POST /api/webhooks/clerk', () => {
 		});
 
 		const response = await POST({
-			request: makeRequest('{}'),
-			platform: makePlatform()
+			request: makeRequest('{}')
 		});
 
 		expect(response.status).toBe(500);

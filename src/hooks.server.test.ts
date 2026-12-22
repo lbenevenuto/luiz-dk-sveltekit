@@ -3,8 +3,9 @@ import * as Sentry from '@sentry/sveltekit';
 import { buildCspDirectives, requestIdHook, resolveSentryDsn, securityHeadersHandle } from './hooks.server';
 import { sentryInitHandle } from './hooks.server';
 import { requestContext } from '#lib/server/logger.ts';
-import viteConfig from '../vite.config';
 
+const { env } = vi.hoisted(() => ({ env: {} as Record<string, unknown> }));
+vi.mock('cloudflare:workers', () => ({ env }));
 vi.mock('$app/env', () => ({ dev: false }));
 vi.mock('@sentry/sveltekit', async (importOriginal) => ({
 	...(await importOriginal<typeof import('@sentry/sveltekit')>()),
@@ -60,7 +61,7 @@ describe('hooks security helpers', () => {
 
 		const resolved = resolveSentryDsn({
 			SENTRY_DSN: 'https://platform@platform.ingest.sentry.io/2'
-		} as unknown as App.Platform['env']);
+		});
 
 		expect(resolved).toBe('https://platform@platform.ingest.sentry.io/2');
 	});
@@ -86,15 +87,12 @@ describe('hooks security helpers', () => {
 	});
 
 	it('applies expected security headers', async () => {
+		Object.assign(env, {
+			CLERK_FRONTEND_API: 'frontend.clerk.accounts.dev',
+			SENTRY_DSN: 'https://platform@platform.ingest.sentry.io/2'
+		});
 		const response = await securityHeadersHandle({
-			event: {
-				platform: {
-					env: {
-						CLERK_FRONTEND_API: 'frontend.clerk.accounts.dev',
-						SENTRY_DSN: 'https://platform@platform.ingest.sentry.io/2'
-					}
-				} as App.Platform
-			} as Parameters<typeof securityHeadersHandle>[0]['event'],
+			event: {} as Parameters<typeof securityHeadersHandle>[0]['event'],
 			resolve: async () => new Response('ok')
 		});
 
@@ -104,13 +102,15 @@ describe('hooks security helpers', () => {
 		expect(response.headers.get('Content-Security-Policy')).toContain('platform.ingest.sentry.io');
 	});
 
-	it('leaves Sentry out of the SSR bundle, where Vite would pick its Node build and crash cold Workers', () => {
-		expect(viteConfig.ssr?.noExternal).not.toContain('@sentry/sveltekit');
+	it('bundles the Workers build of Sentry, since its Node build crashes cold Workers', () => {
+		// Only the Node build exports this.
+		expect(Object.keys(Sentry)).not.toContain('httpIntegration');
 	});
 
 	it('runs the Cloudflare Sentry handle on every request, building it once', async () => {
+		env.SENTRY_DSN = 'https://k@o1.ingest.sentry.io/1';
 		const input = {
-			event: { platform: { env: { SENTRY_DSN: 'https://k@o1.ingest.sentry.io/1' } } as App.Platform },
+			event: {},
 			resolve: async () => new Response('ok')
 		} as unknown as Parameters<typeof sentryInitHandle>[0];
 
@@ -124,5 +124,19 @@ describe('hooks security helpers', () => {
 		);
 		const cfHandle = vi.mocked(Sentry.initCloudflareSentryHandle).mock.results[0].value;
 		expect(cfHandle).toHaveBeenCalledTimes(2);
+	});
+
+	it('runs the same handle in dev, since the Workers build of Sentry has no init()', async () => {
+		vi.resetModules();
+		vi.doMock('$app/env', () => ({ dev: true }));
+		env.SENTRY_DSN = 'https://k@o1.ingest.sentry.io/1';
+		const { sentryInitHandle: devHandle } = await import('./hooks.server');
+
+		const response = await devHandle({
+			event: {},
+			resolve: async () => new Response('ok')
+		} as unknown as Parameters<typeof devHandle>[0]);
+
+		expect(await response.text()).toBe('ok');
 	});
 });

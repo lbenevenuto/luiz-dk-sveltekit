@@ -26,7 +26,7 @@ interface LogBody {
 	rows: Array<{ owner?: unknown }>;
 }
 
-const shortCodesArg = () => mockFetchAnalyticsLog.mock.calls[0][1].shortCodes;
+const shortCodesArg = () => mockFetchAnalyticsLog.mock.calls[0][0].shortCodes;
 
 describe('GET /api/v1/analytics-log', () => {
 	beforeEach(() => {
@@ -70,7 +70,7 @@ describe('GET /api/v1/analytics-log', () => {
 
 		const body = (await (await get('', { userId: 'admin', role: 'admin' })).json()) as LogBody;
 
-		expect(mockGetOwners).toHaveBeenCalledWith(undefined, ['u_a', 'u_gone']);
+		expect(mockGetOwners).toHaveBeenCalledWith(['u_a', 'u_gone']);
 		expect(body.rows.map((row) => row.owner)).toEqual([{ name: 'Luiz B', email: 'a@x.dk' }, null, { name: 'u_gone' }]);
 	});
 

@@ -98,7 +98,7 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) �
 
 - Local dev: copy `.env.example` → `.env`, then `bun run db:migrate`
 - Cloudflare preview: copy `.dev.vars.example` → `.dev.vars` after building
-- Required for `build` / `check`: `PUBLIC_SENTRY_DSN` (read via `$env/static/public`); `SALT` and `BASE_URL` are runtime vars
+- Required for `build` / `check` / `test`: `PUBLIC_SENTRY_DSN` (may be empty; declared in `src/env.ts`, read via `$app/env/public`); `SALT` and `BASE_URL` are runtime vars
 - Prod migrations need: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_D1_DATABASE_ID`, `CLOUDFLARE_API_TOKEN`
 
 ---
@@ -124,7 +124,7 @@ Config lives in `.prettierrc`:
 ### TypeScript
 
 - **Strict mode** enabled (`"strict": true`)
-- `tsconfig.json` extends `./.svelte-kit/tsconfig.json` and uses `"moduleResolution": "bundler"`
+- `tsconfig.json` extends `$app/tsconfig` and uses `"moduleResolution": "bundler"`
 - Prefer inference where obvious; explicit types for function signatures
 - Use `interface` for object shapes, `type` for unions/aliases
 - Drizzle types: `typeof table.$inferSelect` / `$inferInsert`
@@ -147,7 +147,7 @@ Config lives in `.prettierrc`:
 
 - **API endpoints:** Return `json({ error: string }, { status })` for client errors
 - **Auth guards:** Throw `error(401, message)` or `error(403, message)`
-- **Redirects:** Throw `redirect(302, '/path')`
+- **Redirects:** Throw `redirect(302, '/path')`; for another site add `{ external: true }`, or SvelteKit throws
 - **Validation:** Zod `safeParse()` → return 400 with error details
 - **Infrastructure:** Try-catch, log with `logger.error()`, fail-open when appropriate
 - **Never** use empty catch blocks
@@ -174,15 +174,15 @@ Uses **Svelte 5 runes exclusively** — no legacy `$:`, `export let`, or stores 
 
 ### Route Handlers (`+server.ts`)
 
-Export typed handlers: `export const GET: RequestHandler = async ({ platform, request, locals }) => { ... }`. Access Cloudflare bindings via `platform.env`, auth via `locals.auth`, and always validate input with Zod.
+Export typed handlers: `export const GET: RequestHandler = async ({ request, locals }) => { ... }`. Access Cloudflare bindings via `env` from `cloudflare:workers`, auth via `locals.auth`, and always validate input with Zod.
 
 ### Load Functions (`+page.server.ts`)
 
-Export typed load: `export const load: PageServerLoad = async ({ platform, locals }) => { ... }`. Do auth checks first: `if (!locals.auth.userId) throw redirect(302, '/login')`. Use `requireAuth(locals)` / `requireAdmin(locals)` from `#lib/server/auth.ts`.
+Export typed load: `export const load: PageServerLoad = async ({ locals }) => { ... }`. Do auth checks first: `if (!locals.auth.userId) throw redirect(302, '/login')`. Use `requireAuth(locals)` / `requireAdmin(locals)` from `#lib/server/auth.ts`.
 
 ### Database Access
 
-Get DB via `getDatabaseAdapter(platform)` from `#lib/adapters/factory.ts` (already resolved onto `locals.db` by `dbHandle`). Drizzle query builder: `db.select().from(urls).where(eq(urls.shortCode, code))`. Schemas in `src/lib/server/db/schemas/` with barrel export from `index.ts`.
+Get DB via `getDatabaseAdapter()` from `#lib/adapters/factory.ts` (already resolved onto `locals.db` by `dbHandle`). Drizzle query builder: `db.select().from(urls).where(eq(urls.shortCode, code))`. Schemas in `src/lib/server/db/schemas/` with barrel export from `index.ts`.
 
 ### Logging
 
@@ -204,6 +204,7 @@ logger.error('error.name', { error: err instanceof Error ? err.message : String(
 - **Test colocation:** Tests live next to source files (`foo.ts` -> `foo.test.ts`)
 - **Route tests:** Named `server.test.ts` in the route directory
 - **SvelteKit mocks:** Mock `#lib/*` and `$app/*` paths via `vi.mock()`
+- **Cloudflare mocks:** Server code that imports `cloudflare:workers` needs `vi.mock('cloudflare:workers', () => ({ env: { ... } }))` in its test
 
 ---
 
@@ -211,13 +212,13 @@ logger.error('error.name', { error: err instanceof Error ? err.message : String(
 
 - **Adapter pattern:** `src/lib/adapters/` provides swappable implementations (Cloudflare vs local dev)
 - **Factory functions:** `src/lib/adapters/factory.ts` resolves correct adapter based on `dev` flag
-- **Platform check:** Always guard `platform` access — it's `undefined` during SSR/prerender
-- **Env vars:** Accessed via `platform.env` (Cloudflare bindings), NOT `process.env` (except Sentry DSN fallback)
+- **Env vars and bindings:** Import `env` and `waitUntil` from `cloudflare:workers`, NOT `process.env` (except Sentry DSN fallback). The adapter no longer fills `event.platform`. Secrets missing from `wrangler.jsonc` are typed in `src/app.d.ts`
+- **Error hooks:** SvelteKit also passes expected errors (404s, `error(4xx)`) to `handleError`, so the handlers skip them
 - **Hooks chain:** `requestIdHook` -> `initialHook` -> `sentryInitHandle` -> `Sentry.sentryHandle()` -> `dbHandle` -> `authHandle` -> `securityHeadersHandle`
 - **Lockfile:** `bun.lock` (text-based). CI uses `bun install --frozen-lockfile`.
 - **Generated types:** `bun run types` generates `worker-configuration.d.ts` from `wrangler.jsonc`
-- **SSR externals:** `vite.config.ts` marks `zod` as `noExternal`. Never add `@sentry/sveltekit`: Vite would bundle its Node build, which crashes the first request of every cold Worker. Left external, Wrangler picks the Cloudflare build
+- **SSR bundle:** The adapter makes Vite bundle every server package with the `workerd` condition. Sentry must resolve to its Workers build, because its Node build crashes the first request of every cold Worker. The `environments.ssr` settings in `vite.config.ts` keep the dev server working with this
 - **Wrangler flags:** `compatibility_flags` includes `nodejs_als` and `nodejs_compat` for Node.js API support in Workers
-- **SvelteKit config:** Lives in the `sveltekit()` plugin in `vite.config.ts` (there is no `svelte.config.js`), which enables `instrumentation.server` and `tracing.server`
+- **SvelteKit config:** Lives in the `sveltekit()` plugin in `vite.config.ts` (there is no `svelte.config.js`), which enables `tracing.server`
 - **Prettier tailwind:** `.prettierrc` references `tailwindStylesheet: "./src/routes/layout.css"` — update if moving the Tailwind entry point
 - **Prepare script caveat:** The `prepare` script uses `|| echo ''` which swallows errors from `bun run types` and `svelte-kit sync`. A failure in either will still allow `husky` to run and the script to exit 0.

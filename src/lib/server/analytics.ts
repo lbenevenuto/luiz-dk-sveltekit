@@ -1,4 +1,5 @@
 import { dev } from '$app/env';
+import { env } from 'cloudflare:workers';
 import { logger } from '#lib/server/logger.ts';
 import { ALLOWED_DAYS, DEFAULT_DAYS, SHORT_CODE_REGEX } from '#lib/utils/constants.ts';
 import { getErrorMessage } from '#lib/utils/validation.ts';
@@ -104,14 +105,14 @@ function aggregateAnalytics(analytics: Array<AnalyticsRow & { id: string }>, day
 	};
 }
 
-async function queryAnalyticsEngine(platform: App.Platform, sql: string): Promise<SqlApiResponse> {
+async function queryAnalyticsEngine(sql: string): Promise<SqlApiResponse> {
 	const response = await fetch(
-		`https://api.cloudflare.com/client/v4/accounts/${platform.env.CLOUDFLARE_ACCOUNT_ID}/analytics_engine/sql`,
+		`https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/analytics_engine/sql`,
 		{
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
-				Authorization: `Bearer ${platform.env.CLOUDFLARE_API_TOKEN_ANALYTICS}`
+				Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN_ANALYTICS}`
 			},
 			body: `${sql} FORMAT JSON`
 		}
@@ -139,11 +140,11 @@ function toRows(data: AnalyticsRow[]): Array<AnalyticsRow & { id: string }> {
  * Returns the query context, or `{ error? }` when the caller should return an empty result
  * without querying (missing credentials in dev, or no valid short code to match).
  */
-function prepareQuery(
-	platform: App.Platform | undefined,
-	options: { days: number; shortCodes?: string[] }
-): { context: { platform: App.Platform; whereClause: string; days: number } } | { error?: string } {
-	if (!platform?.env.CLOUDFLARE_ACCOUNT_ID || !platform.env.CLOUDFLARE_API_TOKEN_ANALYTICS) {
+function prepareQuery(options: {
+	days: number;
+	shortCodes?: string[];
+}): { context: { whereClause: string; days: number } } | { error?: string } {
+	if (!env.CLOUDFLARE_ACCOUNT_ID || !env.CLOUDFLARE_API_TOKEN_ANALYTICS) {
 		if (dev) {
 			logger.info('analytics.unconfigured_dev');
 			return {};
@@ -167,18 +168,15 @@ function prepareQuery(
 		filters.push(`blob1 IN (${sanitized.map((code) => `'${code}'`).join(',')})`);
 	}
 
-	return { context: { platform, whereClause: filters.join(' AND '), days } };
+	return { context: { whereClause: filters.join(' AND '), days } };
 }
 
-export async function fetchChartAnalytics(
-	platform: App.Platform | undefined,
-	options: { days: number; shortCodes?: string[] }
-): Promise<ChartResult> {
-	const prepared = prepareQuery(platform, options);
+export async function fetchChartAnalytics(options: { days: number; shortCodes?: string[] }): Promise<ChartResult> {
+	const prepared = prepareQuery(options);
 	if (!('context' in prepared)) {
 		return { charts: undefined, error: prepared.error };
 	}
-	const { platform: configured, whereClause, days } = prepared.context;
+	const { whereClause, days } = prepared.context;
 
 	// Aggregate in SQL and weight by _sample_interval, so counts stay right past the row limit and under sampling.
 	const chartSql = `
@@ -195,7 +193,7 @@ export async function fetchChartAnalytics(
 	`;
 
 	try {
-		const chartResult = await queryAnalyticsEngine(configured, chartSql);
+		const chartResult = await queryAnalyticsEngine(chartSql);
 		return { charts: aggregateAnalytics(toRows(chartResult.data), days) };
 	} catch (error) {
 		logger.error('analytics.chart_fetch_error', {
@@ -205,17 +203,19 @@ export async function fetchChartAnalytics(
 	}
 }
 
-export async function fetchAnalyticsLog(
-	platform: App.Platform | undefined,
-	options: { days: number; shortCodes?: string[]; page?: number; pageSize?: number }
-): Promise<LogResult> {
+export async function fetchAnalyticsLog(options: {
+	days: number;
+	shortCodes?: string[];
+	page?: number;
+	pageSize?: number;
+}): Promise<LogResult> {
 	const emptyLog: LogResult = { rows: [], totalRows: 0, page: 1, pageSize: 10, totalPages: 0 };
 
-	const prepared = prepareQuery(platform, options);
+	const prepared = prepareQuery(options);
 	if (!('context' in prepared)) {
 		return { ...emptyLog, error: prepared.error };
 	}
-	const { platform: configured, whereClause } = prepared.context;
+	const { whereClause } = prepared.context;
 
 	const MAX_OFFSET = 10000;
 	const page = options.page ?? 1;
@@ -248,10 +248,7 @@ export async function fetchAnalyticsLog(
 	`;
 
 	try {
-		const [logResult, countResult] = await Promise.all([
-			queryAnalyticsEngine(configured, logSql),
-			queryAnalyticsEngine(configured, countSql)
-		]);
+		const [logResult, countResult] = await Promise.all([queryAnalyticsEngine(logSql), queryAnalyticsEngine(countSql)]);
 
 		const totalRows = Number((countResult.data as unknown as Array<{ total: number }>)[0]?.total ?? 0);
 
