@@ -11,17 +11,20 @@ vi.mock('#lib/server/logger.ts', () => ({ logger: { error: vi.fn() } }));
 
 import { load } from './+page.server';
 
-const runLoad = (userId: string | null) =>
+const runLoad = (userId: string | null, path = '/dashboard') =>
 	load({
-		url: new URL('https://luiz.dk/dashboard'),
+		url: new URL(path, 'https://luiz.dk'),
 		locals: { db: {}, auth: { userId } }
 	} as unknown as Parameters<typeof load>[0]) as Promise<{ streamed: { charts: Promise<unknown> } }>;
 
 describe('dashboard load', () => {
 	beforeEach(() => vi.clearAllMocks());
 
-	it('redirects anonymous visitors to login', async () => {
-		await expect(runLoad(null)).rejects.toMatchObject({ status: 302, location: '/login' });
+	it('redirects anonymous visitors to login and back', async () => {
+		await expect(runLoad(null, '/dashboard?days=30')).rejects.toMatchObject({
+			status: 302,
+			location: '/login?redirect_url=%2Fdashboard%3Fdays%3D30'
+		});
 	});
 
 	it('scopes analytics to the signed-in user', async () => {
