@@ -1,3 +1,11 @@
+## [1.10.3](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.2...v1.10.3) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **cloudflare:** update compatibility date to 2026-12-17 ([#112](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/112)) ([8cebd49](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/8cebd49467aaf0cada1ed3e339a0db702cfc2fad))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.2...v1.10.3
+
 ## [1.10.2](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.1...v1.10.2) (2026-12-22)
 
 ### 🐛 Bug Fixes
