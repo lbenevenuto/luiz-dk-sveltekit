@@ -1,13 +1,38 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { toast } from '$lib/stores/toast.svelte';
 	import { formatDate } from '$lib/utils/date';
 	import { ALLOWED_PAGE_SIZES } from '$lib/utils/constants';
-	import type { PageProps } from './$types';
+	import type { PageProps, SubmitFunction } from './$types';
 
 	let { data, form }: PageProps = $props();
 	let searchInput = $derived(data.q);
+
+	let dialog = $state<HTMLDialogElement>();
+	let errorBox = $state<HTMLDivElement>();
+	let linkToDelete = $state<(typeof data.urls)[number]>();
+	let deleting = $state(false);
+
+	async function confirmDelete(link: (typeof data.urls)[number]) {
+		linkToDelete = link;
+		// The buttons must exist before the dialog opens, or focus lands on the dialog instead of Cancel.
+		await tick();
+		dialog?.showModal();
+	}
+
+	const submitDelete: SubmitFunction = ({ formData }) => {
+		deleting = true;
+		return async ({ result, update }) => {
+			await update();
+			deleting = false;
+			dialog?.close();
+			if (result.type === 'success') toast.success(`Deleted /s/${formData.get('shortCode')}`);
+			else errorBox?.scrollIntoView({ block: 'center' });
+		};
+	};
 
 	function buildUrl(overrides: Record<string, string | undefined>) {
 		const entries: [string, string][] = [];
@@ -53,10 +78,10 @@
 	</div>
 
 	{#if form?.error}
-		<div role="alert" class="rounded-lg border border-red-800 bg-red-900/20 p-4">
+		<div bind:this={errorBox} role="alert" class="rounded-lg border border-red-800 bg-red-900/20 p-4">
 			<p class="text-red-400">{form.error}</p>
 			{#if form.retry}
-				<form method="POST" action="?/delete" use:enhance class="mt-2">
+				<form method="POST" action="?/delete" use:enhance={submitDelete} class="mt-2">
 					<input type="hidden" name="id" value={form.retry.id} />
 					<input type="hidden" name="shortCode" value={form.retry.shortCode} />
 					<button type="submit" class="rounded-md bg-red-600 px-3 py-1 text-sm font-medium text-white hover:bg-red-500">
@@ -129,7 +154,9 @@
 				<thead class="bg-gray-700">
 					<tr>
 						{#each ['Short Code', 'Original URL', 'User', 'Created', 'Expires', 'Actions'] as heading (heading)}
-							<th class="px-6 py-3 text-left text-xs font-medium tracking-wider text-gray-300 uppercase">
+							<th
+								class="px-6 py-3 text-left text-xs font-medium tracking-wider whitespace-nowrap text-gray-300 uppercase"
+							>
 								{heading}
 							</th>
 						{/each}
@@ -199,25 +226,14 @@
 								{/if}
 							</td>
 							<td class="px-6 py-4 text-sm whitespace-nowrap">
-								<!-- Two steps in plain HTML: a confirm() dialog would be skipped until the page's scripts have loaded. -->
-								<details>
-									<summary
-										aria-label="Delete /s/{url.shortCode}"
-										class="cursor-pointer text-red-400 transition-colors hover:text-red-300"
-									>
-										Delete
-									</summary>
-									<form method="POST" action="?/delete" use:enhance class="mt-2">
-										<input type="hidden" name="id" value={url.id} />
-										<input type="hidden" name="shortCode" value={url.shortCode} />
-										<button
-											type="submit"
-											class="rounded-md bg-red-600 px-3 py-1 font-medium text-white hover:bg-red-500"
-										>
-											Delete permanently
-										</button>
-									</form>
-								</details>
+								<button
+									type="button"
+									aria-label="Delete /s/{url.shortCode}"
+									onclick={() => confirmDelete(url)}
+									class="text-gray-400 transition-colors hover:text-red-400"
+								>
+									Delete
+								</button>
 							</td>
 						</tr>
 					{/each}
@@ -268,3 +284,35 @@
 		</div>
 	</div>
 </div>
+
+<dialog
+	bind:this={dialog}
+	aria-labelledby="delete-title"
+	class="m-auto w-[calc(100%-2rem)] max-w-lg rounded-lg border border-gray-700 bg-gray-800 p-6 text-gray-300 backdrop:bg-gray-950/70"
+>
+	{#if linkToDelete}
+		<h2 id="delete-title" class="text-lg font-semibold text-white">Delete /s/{linkToDelete.shortCode}?</h2>
+		<p class="mt-2 text-sm">Visitors will no longer be sent to this address. You can't undo this.</p>
+		<p class="mt-4 max-h-40 overflow-y-auto rounded-md bg-gray-900 px-3 py-2 text-sm break-all">
+			{linkToDelete.originalUrl}
+		</p>
+		<form method="POST" action="?/delete" use:enhance={submitDelete} class="mt-6 flex justify-end gap-3">
+			<input type="hidden" name="id" value={linkToDelete.id} />
+			<input type="hidden" name="shortCode" value={linkToDelete.shortCode} />
+			<button
+				type="button"
+				onclick={() => dialog?.close()}
+				class="rounded-md bg-gray-700 px-4 py-2 text-sm font-medium text-gray-200 hover:bg-gray-600"
+			>
+				Cancel
+			</button>
+			<button
+				type="submit"
+				disabled={deleting}
+				class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-50"
+			>
+				{deleting ? 'Deleting…' : 'Delete link'}
+			</button>
+		</form>
+	{/if}
+</dialog>

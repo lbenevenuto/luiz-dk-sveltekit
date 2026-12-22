@@ -149,7 +149,7 @@ describe('admin urls delete action', () => {
 		expect(body).toContain('name="shortCode" value="phish"');
 	});
 
-	it('renders a two-step delete per link and shows action errors', () => {
+	it('renders a delete button per link that only opens the confirmation, and shows action errors', () => {
 		const { body } = render(AdminUrls, {
 			props: {
 				params: {},
@@ -180,9 +180,9 @@ describe('admin urls delete action', () => {
 			}
 		});
 
-		expect(body).toMatch(/<details>[\s\S]*<summary[\s\S]*<\/summary>[\s\S]*action="\?\/delete"[\s\S]*<\/details>/);
-		expect(body).toContain('name="id" value="5"');
-		expect(body).toContain('aria-label="Delete /s/phish"');
+		expect(body).toMatch(/<button type="button" aria-label="Delete \/s\/phish"/);
+		expect(body).toContain('<dialog');
+		expect(body).not.toContain('action="?/delete"');
 		expect(body).toMatch(/role="alert"[\s\S]*Failed to delete \/s\/phish\./);
 	});
 });
