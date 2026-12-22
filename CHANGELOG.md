@@ -1,3 +1,11 @@
+## [1.10.2](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.1...v1.10.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **deps:** update wrangler to 4.177.0 ([#111](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/111)) ([4971d55](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/4971d5598df3a6e74395f3ea14d4a0470b517838))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.1...v1.10.2
+
 ## [1.10.1](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.0...v1.10.1) (2026-12-22)
 
 ### 🐛 Bug Fixes
