@@ -1,3 +1,11 @@
+## [1.10.11](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.10...v1.10.11) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **security:** count anonymous requests atomically ([#128](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/128)) ([7fe5696](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/7fe5696195810ee624e704de406b5d27da5199cc))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.10...v1.10.11
+
 ## [1.10.10](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.9...v1.10.10) (2026-12-22)
 
 ### 🐛 Bug Fixes
