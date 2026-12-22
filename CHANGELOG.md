@@ -1,3 +1,16 @@
+## [1.10.13](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.12...v1.10.13) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **admin:** keep at least one admin ([#130](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/130)) ([10a1c8f](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/10a1c8fdc7ecbc29b277656f0593aa49acc9534f))
+* **analytics:** remove the 180 day range ([#132](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/132)) ([5f33c56](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/5f33c5626c7a2744f043bc65c4b396565abc6fb2))
+
+### 🔧 Chores
+
+* remove unused packages and chart parts ([#133](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/133)) ([c569ae1](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/c569ae1d15e20228a158c5c60058e42cbbc56d20))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.12...v1.10.13
+
 ## [1.10.12](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.11...v1.10.12) (2026-12-22)
 
 ### 👷 CI/CD
