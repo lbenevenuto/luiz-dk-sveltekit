@@ -8,7 +8,7 @@ import { lenientDaysSchema } from '#lib/server/validation-schemas.ts';
 
 export const load: PageServerLoad = async ({ url, locals }) => {
 	if (!locals.auth.userId) {
-		throw redirect(302, '/login');
+		throw redirect(302, `/login?redirect_url=${encodeURIComponent(url.pathname + url.search)}`);
 	}
 
 	const days = lenientDaysSchema.parse(url.searchParams.get('days'));
