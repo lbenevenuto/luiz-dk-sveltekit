@@ -9,13 +9,12 @@ on:
 permissions:
   contents: read
 
-# PR runs share a group so superseded ones cancel; each main push gets its own group so none is dropped.
-concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('ci-{0}', github.ref) || format('ci-run-{0}', github.run_id) }}
-  cancel-in-progress: true
-
 jobs:
   build:
+    # Only the build is cancelled when a newer commit arrives. A release that has started must finish.
+    concurrency:
+      group: ci-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
