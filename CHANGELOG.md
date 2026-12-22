@@ -1,3 +1,11 @@
+## [1.10.5](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.4...v1.10.5) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **build:** prepare for SvelteKit 3 ([#114](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/114)) ([dd6ecdb](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/dd6ecdb728590005007567b577dae42e7d249050))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.4...v1.10.5
+
 ## [1.10.4](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.3...v1.10.4) (2026-12-22)
 
 ### 🐛 Bug Fixes
