@@ -13,6 +13,7 @@
 	interface LayoutData {
 		clerkPublishableKey: string;
 		clerkFrontendApi: string;
+		mayBeSignedIn: boolean;
 	}
 
 	let {
@@ -25,6 +26,8 @@
 
 	let isMobileMenuOpen = $state(false);
 	let user = $state<User | null>(null);
+	let clerkSettled = $state(false);
+	const isSignedOut = $derived(!user && (clerkSettled || !data.mayBeSignedIn));
 	const navLinks = $derived([
 		{ href: resolve('/'), label: 'Home' },
 		{ href: resolve('/shortener'), label: 'Shortener' },
@@ -43,6 +46,7 @@
 
 	onMount(() => {
 		if (!browser || !data.clerkPublishableKey || !data.clerkFrontendApi) {
+			clerkSettled = true;
 			return;
 		}
 
@@ -77,6 +81,8 @@
 				});
 			} catch {
 				user = null;
+			} finally {
+				clerkSettled = true;
 			}
 		})();
 
@@ -149,7 +155,7 @@
 						{user.firstName || user.emailAddresses?.[0]?.emailAddress}
 					</a>
 					<button onclick={handleSignOut} class="btn btn-quiet py-1.5">Sign Out</button>
-				{:else}
+				{:else if isSignedOut}
 					<a href={resolve('/login')} class="font-medium text-muted hover:text-ink">Sign In</a>
 					<a href={resolve('/register')} class="btn py-1.5">Sign Up</a>
 				{/if}
@@ -186,7 +192,7 @@
 						<a href={resolve('/profile')} class="min-w-0 wrap-anywhere text-muted" onclick={closeMobileMenu}>
 							{user.firstName || user.emailAddresses?.[0]?.emailAddress}
 						</a>
-					{:else}
+					{:else if isSignedOut}
 						<a href={resolve('/register')} class="btn" onclick={closeMobileMenu}>Sign Up</a>
 						<a href={resolve('/login')} class="font-medium text-muted" onclick={closeMobileMenu}>Sign In</a>
 					{/if}

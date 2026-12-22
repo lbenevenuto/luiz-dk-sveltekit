@@ -137,7 +137,8 @@ describe('admin urls delete action', () => {
 					userIdFilter: '',
 					anonymous: false,
 					clerkPublishableKey: '',
-					clerkFrontendApi: ''
+					clerkFrontendApi: '',
+					mayBeSignedIn: false
 				},
 				form: { error: '/s/phish may still redirect.', retry: { id: 5, shortCode: 'phish' } }
 			}
@@ -173,7 +174,8 @@ describe('admin urls delete action', () => {
 					userIdFilter: '',
 					anonymous: false,
 					clerkPublishableKey: '',
-					clerkFrontendApi: ''
+					clerkFrontendApi: '',
+					mayBeSignedIn: false
 				},
 				form: { error: 'Failed to delete /s/phish.' }
 			}

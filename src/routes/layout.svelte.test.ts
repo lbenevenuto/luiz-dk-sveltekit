@@ -1,0 +1,55 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+
+vi.mock('$app/env', () => ({ browser: true }));
+vi.mock('$app/paths', () => ({ resolve: (path: string) => path }));
+vi.mock('$app/state', () => ({ page: { url: new URL('https://luiz.dk/') } }));
+
+import Layout from './+layout.svelte';
+
+const children = createRawSnippet(() => ({ render: () => '<p>page</p>' }));
+const header = () => document.querySelector('header')?.textContent ?? '';
+
+describe('root layout header', () => {
+	let component: ReturnType<typeof mount>;
+
+	function mountLayout(mayBeSignedIn: boolean) {
+		const data = { clerkPublishableKey: 'pk_test', clerkFrontendApi: 'clerk.luiz.dk', mayBeSignedIn };
+		component = mount(Layout, { target: document.body, props: { data, children } });
+		flushSync();
+	}
+
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+
+	afterEach(async () => {
+		await unmount(component);
+		vi.useRealTimers();
+		vi.unstubAllGlobals();
+	});
+
+	it('shows Sign In at once to a visitor without a session', async () => {
+		mountLayout(false);
+		expect(header()).toContain('Sign In');
+		await vi.advanceTimersByTimeAsync(11_000);
+	});
+
+	it('shows Sign In when Clerk fails to load', async () => {
+		mountLayout(true);
+		await vi.advanceTimersByTimeAsync(11_000);
+		expect(header()).toContain('Sign In');
+	});
+
+	// Last, because the Clerk module keeps a successful load for the tests that follow.
+	it('holds Sign In back until Clerk has loaded the user', async () => {
+		mountLayout(true);
+		expect(header()).not.toContain('Sign In');
+
+		const user = { firstName: 'Ada' };
+		vi.stubGlobal('Clerk', { client: {}, user, addListener: () => () => undefined });
+		await vi.advanceTimersByTimeAsync(200);
+		expect(header()).toContain('Ada');
+		expect(header()).not.toContain('Sign In');
+	});
+});

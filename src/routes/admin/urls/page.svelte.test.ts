@@ -63,7 +63,8 @@ const props = $state<{ params: Record<string, never>; data: PageData; form: Acti
 		userIdFilter: '',
 		anonymous: false,
 		clerkPublishableKey: '',
-		clerkFrontendApi: ''
+		clerkFrontendApi: '',
+		mayBeSignedIn: false
 	},
 	form: null
 });
