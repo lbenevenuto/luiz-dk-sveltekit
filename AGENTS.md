@@ -146,7 +146,7 @@ Config lives in `.prettierrc`:
 ### Error Handling
 
 - **API endpoints:** Return `json({ error: string }, { status })` for client errors
-- **Auth guards:** Throw `error(401, { message })` or `error(403, { message })`
+- **Auth guards:** Throw `error(401, message)` or `error(403, message)`
 - **Redirects:** Throw `redirect(302, '/path')`
 - **Validation:** Zod `safeParse()` → return 400 with error details
 - **Infrastructure:** Try-catch, log with `logger.error()`, fail-open when appropriate
