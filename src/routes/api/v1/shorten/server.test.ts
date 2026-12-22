@@ -383,7 +383,7 @@ describe('POST /api/v1/shorten', () => {
 		await POST(trustedEvent as Parameters<typeof POST>[0]);
 		delete env.TRUST_X_FORWARDED_FOR;
 
-		expect(checkAnonymousRateLimit).toHaveBeenCalledWith('203.0.113.7');
+		expect(checkAnonymousRateLimit).toHaveBeenCalledWith('203.0.113.7', mockLocals.db);
 
 		const untrustedEvent: Partial<RequestEvent> = {
 			locals: mockLocals,
@@ -398,6 +398,6 @@ describe('POST /api/v1/shorten', () => {
 
 		await POST(untrustedEvent as Parameters<typeof POST>[0]);
 
-		expect(checkAnonymousRateLimit).toHaveBeenCalledWith('unknown');
+		expect(checkAnonymousRateLimit).toHaveBeenCalledWith('unknown', mockLocals.db);
 	});
 });

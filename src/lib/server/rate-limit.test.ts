@@ -1,102 +1,78 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 
-const { env } = vi.hoisted(() => ({ env: {} as Record<string, unknown> }));
+const { env, app } = vi.hoisted(() => ({ env: {} as Record<string, unknown>, app: { dev: false } }));
 vi.mock('cloudflare:workers', () => ({ env }));
+vi.mock('$app/env', () => app);
 
+import { createSQLiteClient, type DrizzleClient } from '#lib/server/db/client.ts';
+import { rateLimits } from '#lib/server/db/schemas/index.ts';
 import { checkAnonymousRateLimit } from './rate-limit';
 
 describe('checkAnonymousRateLimit', () => {
-	let mockKV: {
-		get: ReturnType<typeof vi.fn>;
-		put: ReturnType<typeof vi.fn>;
-	};
+	let db: DrizzleClient;
 
-	beforeEach(() => {
-		vi.clearAllMocks();
-
-		mockKV = {
-			get: vi.fn(),
-			put: vi.fn()
-		};
-
-		Object.assign(env, { CACHE: mockKV, RATE_LIMIT_MAX_REQUESTS: '3', RATE_LIMIT_WINDOW_SECONDS: '60' });
+	beforeEach(async () => {
+		vi.useFakeTimers({ now: new Date('2026-12-22T12:00:00Z') });
+		app.dev = false;
+		Object.assign(env, { SALT: 'salt', RATE_LIMIT_MAX_REQUESTS: '3', RATE_LIMIT_WINDOW_SECONDS: '60' });
+		db = await createSQLiteClient(':memory:');
+		migrate(db as Parameters<typeof migrate>[0], { migrationsFolder: 'migrations' });
 	});
 
-	it('should allow requests when KV cache is not available', async () => {
-		delete env.CACHE;
-		const result = await checkAnonymousRateLimit('127.0.0.1');
-		expect(result.success).toBe(true);
+	afterEach(() => {
+		vi.useRealTimers();
 	});
 
-	it('should allow first request and store it in KV', async () => {
-		mockKV.get.mockResolvedValue(null);
-		mockKV.put.mockResolvedValue(undefined);
+	async function countAllowed(ip: string, requests: number) {
+		const results = await Promise.all(Array.from({ length: requests }, () => checkAnonymousRateLimit(ip, db)));
+		return results.filter((result) => result.success).length;
+	}
 
-		const result = await checkAnonymousRateLimit('127.0.0.1');
-
-		expect(result.success).toBe(true);
-		expect(result.remaining).toBe(2); // 3 max - 1 used
-		expect(mockKV.put).toHaveBeenCalledOnce();
-		expect(mockKV.get).toHaveBeenCalledWith('ratelimit:anon:127.0.0.1', 'json');
+	it('never lets a burst of simultaneous requests pass the limit', async () => {
+		expect(await countAllowed('203.0.113.7', 20)).toBe(3);
 	});
 
-	it('should reject when rate limit is exceeded', async () => {
-		const now = Date.now();
-		// Simulate 3 recent requests within the window
-		const timestamps = [now - 10000, now - 5000, now - 1000];
-		mockKV.get.mockResolvedValue(timestamps);
-
-		const result = await checkAnonymousRateLimit('127.0.0.1');
-
-		expect(result.success).toBe(false);
-		expect(result.remaining).toBe(0);
-		expect(result.resetAt).toBeDefined();
-		// Should NOT store a new request when rate limited
-		expect(mockKV.put).not.toHaveBeenCalled();
+	it('counts every visitor separately', async () => {
+		await countAllowed('203.0.113.7', 3);
+		expect(await countAllowed('203.0.113.8', 3)).toBe(3);
 	});
 
-	it('should filter out expired timestamps from the window', async () => {
-		const now = Date.now();
-		// 2 old requests outside window (>60s ago), 1 recent
-		const timestamps = [now - 120000, now - 90000, now - 5000];
-		mockKV.get.mockResolvedValue(timestamps);
-		mockKV.put.mockResolvedValue(undefined);
-
-		const result = await checkAnonymousRateLimit('127.0.0.1');
-
-		expect(result.success).toBe(true);
-		// Only 1 old request + 1 new = 2 total, so remaining = 1
-		expect(result.remaining).toBe(1);
+	it('allows requests again when the window has passed', async () => {
+		await countAllowed('203.0.113.7', 4);
+		vi.advanceTimersByTime(59_000);
+		expect(await countAllowed('203.0.113.7', 1)).toBe(0);
+		vi.advanceTimersByTime(1_000);
+		expect(await countAllowed('203.0.113.7', 4)).toBe(3);
 	});
 
-	it('should fail open if KV throws an error', async () => {
-		mockKV.get.mockRejectedValue(new Error('KV unavailable'));
+	it('stores no IP address and removes expired visitors', async () => {
+		await countAllowed('203.0.113.7', 1);
+		const [first] = await db.select().from(rateLimits);
+		expect(JSON.stringify(first)).not.toContain('203.0.113.7');
 
-		const result = await checkAnonymousRateLimit('127.0.0.1');
-
-		expect(result.success).toBe(true);
+		vi.advanceTimersByTime(60_000);
+		await countAllowed('203.0.113.8', 1);
+		const rows = await db.select().from(rateLimits);
+		expect(rows).toHaveLength(1);
+		expect(rows[0]?.ipHash).not.toBe(first?.ipHash);
 	});
 
-	it('should use correct KV key format', async () => {
-		mockKV.get.mockResolvedValue(null);
-		mockKV.put.mockResolvedValue(undefined);
-
-		await checkAnonymousRateLimit('192.168.1.1');
-
-		expect(mockKV.get).toHaveBeenCalledWith('ratelimit:anon:192.168.1.1', 'json');
-	});
-
-	it('should use default values when env vars are not set', async () => {
+	it('uses 10 requests per hour when nothing is configured', async () => {
 		delete env.RATE_LIMIT_MAX_REQUESTS;
 		delete env.RATE_LIMIT_WINDOW_SECONDS;
+		expect(await countAllowed('203.0.113.7', 12)).toBe(10);
+		vi.advanceTimersByTime(3_599_000);
+		expect(await countAllowed('203.0.113.7', 1)).toBe(0);
+	});
 
-		mockKV.get.mockResolvedValue(null);
-		mockKV.put.mockResolvedValue(undefined);
+	it('allows the request when the database fails', async () => {
+		const broken = await createSQLiteClient(':memory:');
+		expect(await checkAnonymousRateLimit('203.0.113.7', broken)).toEqual({ success: true });
+	});
 
-		const result = await checkAnonymousRateLimit('127.0.0.1');
-
-		expect(result.success).toBe(true);
-		// Default is 10 max requests, so remaining = 9
-		expect(result.remaining).toBe(9);
+	it('does not limit the dev server', async () => {
+		app.dev = true;
+		expect(await countAllowed('127.0.0.1', 20)).toBe(20);
 	});
 });
