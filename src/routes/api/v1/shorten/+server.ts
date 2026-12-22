@@ -1,4 +1,5 @@
 import { json } from '@sveltejs/kit';
+import { env } from 'cloudflare:workers';
 import type { RequestHandler } from './$types';
 import { createShortUrl, normalizeUrl, ShortCodeConflictError } from '#lib/utils/index.ts';
 import { checkAnonymousRateLimit } from '#lib/server/rate-limit.ts';
@@ -15,7 +16,7 @@ const shortenRequestSchema = z.object({
 	customCode: z.string().min(3).max(50).regex(CUSTOM_CODE_REGEX).optional()
 });
 
-export const POST: RequestHandler = async ({ platform, request, locals }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
 	// Parse JSON body safely
 	const parsedBody = await parseJsonBody(request);
 	if ('response' in parsedBody) {
@@ -31,7 +32,7 @@ export const POST: RequestHandler = async ({ platform, request, locals }) => {
 	const { url: originalUrl, expiresIn, customCode } = parsed.data;
 	const { auth } = locals;
 	const expiresAt = expiresIn ? Math.floor(Date.now() / 1000) + expiresIn : null;
-	const baseUrl = platform?.env?.BASE_URL || new URL(request.url).origin;
+	const baseUrl = env.BASE_URL || new URL(request.url).origin;
 
 	// Custom codes require authentication
 	if (customCode && !auth.userId) {
@@ -49,10 +50,10 @@ export const POST: RequestHandler = async ({ platform, request, locals }) => {
 
 	// Check rate limit for anonymous users
 	if (!auth.userId) {
-		const trustForwardedFor = platform?.env?.TRUST_X_FORWARDED_FOR === 'true';
+		const trustForwardedFor = env.TRUST_X_FORWARDED_FOR === 'true';
 		const ip = getClientIdentifierForRateLimit(request.headers, { trustForwardedFor });
 
-		const rateLimitResult = await checkAnonymousRateLimit(ip, platform);
+		const rateLimitResult = await checkAnonymousRateLimit(ip);
 
 		if (!rateLimitResult.success) {
 			logger.warn('rate_limit.shortener', { ip });
@@ -71,7 +72,7 @@ export const POST: RequestHandler = async ({ platform, request, locals }) => {
 	// Create short URL with user ID
 	let shortCode;
 	try {
-		shortCode = await createShortUrl(normalizedUrl, expiresAt, platform, locals.db, auth.userId, customCode ?? null);
+		shortCode = await createShortUrl(normalizedUrl, expiresAt, locals.db, auth.userId, customCode ?? null);
 	} catch (err) {
 		if (err instanceof ShortCodeConflictError) {
 			return jsonError(`Custom code "${customCode}" is already taken`, 409);

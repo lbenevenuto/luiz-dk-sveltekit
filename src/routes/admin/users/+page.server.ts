@@ -17,14 +17,10 @@ const removeRoleSchema = z.object({
 	userId: z.string().min(1)
 });
 
-export const load = async ({ platform, locals }: { platform?: App.Platform; locals: App.Locals }) => {
+export const load = async ({ locals }: { locals: App.Locals }) => {
 	requireAdmin(locals);
 
-	if (!platform) {
-		return { users: [] };
-	}
-
-	const clerkClient = getClerkClient(platform.env);
+	const clerkClient = getClerkClient();
 
 	try {
 		const users = (await clerkClient.users.getUserList({ limit: 100 })).data;
@@ -49,12 +45,8 @@ export const load = async ({ platform, locals }: { platform?: App.Platform; loca
 };
 
 export const actions = {
-	setRole: async ({ request, platform, locals }: { request: Request; platform?: App.Platform; locals: App.Locals }) => {
+	setRole: async ({ request, locals }: { request: Request; locals: App.Locals }) => {
 		requireAdmin(locals);
-
-		if (!platform) {
-			return fail(503, { success: false, error: 'Platform not available' });
-		}
 
 		const formData = await request.formData();
 		const parsed = setRoleSchema.safeParse({
@@ -74,7 +66,7 @@ export const actions = {
 		}
 
 		try {
-			const clerkClient = getClerkClient(platform.env);
+			const clerkClient = getClerkClient();
 			await clerkClient.users.updateUserMetadata(userId, {
 				publicMetadata: { role }
 			});
@@ -90,20 +82,8 @@ export const actions = {
 		}
 	},
 
-	removeRole: async ({
-		request,
-		platform,
-		locals
-	}: {
-		request: Request;
-		platform?: App.Platform;
-		locals: App.Locals;
-	}) => {
+	removeRole: async ({ request, locals }: { request: Request; locals: App.Locals }) => {
 		requireAdmin(locals);
-
-		if (!platform) {
-			return fail(503, { success: false, error: 'Platform not available' });
-		}
 
 		const formData = await request.formData();
 		const parsed = removeRoleSchema.safeParse({
@@ -122,7 +102,7 @@ export const actions = {
 		}
 
 		try {
-			const clerkClient = getClerkClient(platform.env);
+			const clerkClient = getClerkClient();
 			await clerkClient.users.updateUserMetadata(userId, {
 				publicMetadata: { role: 'user' } // Default to 'user'
 			});

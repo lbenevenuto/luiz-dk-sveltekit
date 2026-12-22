@@ -1,4 +1,5 @@
 import { fail } from '@sveltejs/kit';
+import { waitUntil } from 'cloudflare:workers';
 import type { Actions, PageServerLoad } from './$types';
 import { getCacheAdapter } from '#lib/adapters/factory.ts';
 import { requireAdmin } from '#lib/server/auth.ts';
@@ -31,7 +32,7 @@ interface DeleteFailure {
 	retry?: z.infer<typeof deleteSchema>;
 }
 
-export const load: PageServerLoad = async ({ url, locals, platform }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
 	requireAdmin(locals);
 
 	const parsed = searchParamsSchema.safeParse({
@@ -65,7 +66,7 @@ export const load: PageServerLoad = async ({ url, locals, platform }) => {
 
 	return {
 		...result,
-		owners: await getOwners(platform, [...ownerIds]),
+		owners: await getOwners([...ownerIds]),
 		q: params.q ?? '',
 		userIdFilter: params.userId ?? '',
 		anonymous: params.anonymous === 'true'
@@ -73,7 +74,7 @@ export const load: PageServerLoad = async ({ url, locals, platform }) => {
 };
 
 export const actions = {
-	delete: async ({ request, platform, locals }) => {
+	delete: async ({ request, locals }) => {
 		requireAdmin(locals);
 
 		const parsed = deleteSchema.safeParse(Object.fromEntries(await request.formData()));
@@ -88,7 +89,7 @@ export const actions = {
 		}
 
 		const clearCache = async () => {
-			const cacheAdapter = await getCacheAdapter(platform);
+			const cacheAdapter = await getCacheAdapter();
 			await cacheAdapter?.delete(`redirect:${shortCode}`);
 		};
 		const logCacheError = (error: unknown) =>
@@ -106,7 +107,7 @@ export const actions = {
 		}
 
 		// A visit that read the row just before it was deleted can still write the redirect back, so clear it twice.
-		platform?.ctx.waitUntil(
+		waitUntil(
 			new Promise((resolve) => setTimeout(resolve, SECOND_CACHE_CLEAR_MS)).then(clearCache).catch(logCacheError)
 		);
 

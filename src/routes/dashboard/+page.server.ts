@@ -6,7 +6,7 @@ import { logger } from '#lib/server/logger.ts';
 import { getErrorMessage } from '#lib/utils/validation.ts';
 import { lenientDaysSchema } from '#lib/server/validation-schemas.ts';
 
-export const load: PageServerLoad = async ({ platform, url, locals }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
 	if (!locals.auth.userId) {
 		throw redirect(302, '/login');
 	}
@@ -30,7 +30,7 @@ export const load: PageServerLoad = async ({ platform, url, locals }) => {
 		streamed: {
 			charts: urlsError
 				? Promise.resolve({ charts: undefined, error: urlsError })
-				: fetchChartAnalytics(platform, { days, shortCodes: userShortCodes })
+				: fetchChartAnalytics({ days, shortCodes: userShortCodes })
 		},
 		days,
 		// The activity log is fetched client-side; pin it to this user so admins don't get every link's clicks.

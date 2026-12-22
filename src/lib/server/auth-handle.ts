@@ -1,5 +1,6 @@
-import type { Handle } from '@sveltejs/kit';
 import { redirect } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
+import { env } from 'cloudflare:workers';
 import { getClerkClient } from '#lib/server/clerk.ts';
 import { isPublicRoute } from '#lib/routes/public.ts';
 import type { UserRole } from '../../app';
@@ -14,9 +15,7 @@ function getAuthorizedParties(baseUrl?: string): string[] {
 }
 
 export const authHandle: Handle = async ({ event, resolve }) => {
-	const { platform, url } = event;
-
-	if (!platform) throw new Error('Platform not available');
+	const { url } = event;
 
 	// Initialize default auth state
 	event.locals.auth = {
@@ -31,10 +30,10 @@ export const authHandle: Handle = async ({ event, resolve }) => {
 
 	const publicRoute = isPublicRoute(url.pathname);
 
-	const clerkClient = getClerkClient(platform.env);
+	const clerkClient = getClerkClient();
 
 	const requestState = await clerkClient.authenticateRequest(event.request, {
-		authorizedParties: getAuthorizedParties(platform.env.BASE_URL)
+		authorizedParties: getAuthorizedParties(env.BASE_URL)
 	});
 
 	if (requestState.isSignedIn) {

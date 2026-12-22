@@ -15,7 +15,6 @@ import { load } from './+page.server';
 
 const runLoad = (search: string) =>
 	load({
-		platform: { env: {} },
 		url: new URL(`https://luiz.dk/admin/analytics${search}`),
 		locals: { db: {} }
 	} as unknown as Parameters<typeof load>[0]) as Promise<{ streamed: { charts: Promise<unknown> } }>;

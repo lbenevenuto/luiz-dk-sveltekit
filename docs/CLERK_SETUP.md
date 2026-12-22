@@ -205,7 +205,7 @@ requireAdmin(locals);
 ```typescript
 import { requireAuth } from '#lib/server/auth.ts';
 
-export const POST = async ({ locals, platform }) => {
+export const POST = async ({ locals }) => {
 	requireAuth(locals); // Throws 401 if not logged in
 
 	const userId = locals.auth.userId;
@@ -245,7 +245,7 @@ When a user signs up:
 **Via Clerk API:**
 
 ```typescript
-const clerkClient = getClerkClient(platform.env);
+const clerkClient = getClerkClient();
 await clerkClient.users.updateUserMetadata(userId, {
 	publicMetadata: { role: 'admin' }
 });

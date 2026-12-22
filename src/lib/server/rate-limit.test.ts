@@ -1,8 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+
+const { env } = vi.hoisted(() => ({ env: {} as Record<string, unknown> }));
+vi.mock('cloudflare:workers', () => ({ env }));
+
 import { checkAnonymousRateLimit } from './rate-limit';
 
 describe('checkAnonymousRateLimit', () => {
-	let mockPlatform: App.Platform;
 	let mockKV: {
 		get: ReturnType<typeof vi.fn>;
 		put: ReturnType<typeof vi.fn>;
@@ -16,23 +19,12 @@ describe('checkAnonymousRateLimit', () => {
 			put: vi.fn()
 		};
 
-		mockPlatform = {
-			env: {
-				CACHE: mockKV as unknown as KVNamespace,
-				RATE_LIMIT_MAX_REQUESTS: '3',
-				RATE_LIMIT_WINDOW_SECONDS: '60'
-			}
-		} as unknown as App.Platform;
-	});
-
-	it('should allow requests when no platform is provided (local dev)', async () => {
-		const result = await checkAnonymousRateLimit('127.0.0.1', undefined);
-		expect(result.success).toBe(true);
+		Object.assign(env, { CACHE: mockKV, RATE_LIMIT_MAX_REQUESTS: '3', RATE_LIMIT_WINDOW_SECONDS: '60' });
 	});
 
 	it('should allow requests when KV cache is not available', async () => {
-		const platform = { env: {} } as unknown as App.Platform;
-		const result = await checkAnonymousRateLimit('127.0.0.1', platform);
+		delete env.CACHE;
+		const result = await checkAnonymousRateLimit('127.0.0.1');
 		expect(result.success).toBe(true);
 	});
 
@@ -40,7 +32,7 @@ describe('checkAnonymousRateLimit', () => {
 		mockKV.get.mockResolvedValue(null);
 		mockKV.put.mockResolvedValue(undefined);
 
-		const result = await checkAnonymousRateLimit('127.0.0.1', mockPlatform);
+		const result = await checkAnonymousRateLimit('127.0.0.1');
 
 		expect(result.success).toBe(true);
 		expect(result.remaining).toBe(2); // 3 max - 1 used
@@ -54,7 +46,7 @@ describe('checkAnonymousRateLimit', () => {
 		const timestamps = [now - 10000, now - 5000, now - 1000];
 		mockKV.get.mockResolvedValue(timestamps);
 
-		const result = await checkAnonymousRateLimit('127.0.0.1', mockPlatform);
+		const result = await checkAnonymousRateLimit('127.0.0.1');
 
 		expect(result.success).toBe(false);
 		expect(result.remaining).toBe(0);
@@ -70,7 +62,7 @@ describe('checkAnonymousRateLimit', () => {
 		mockKV.get.mockResolvedValue(timestamps);
 		mockKV.put.mockResolvedValue(undefined);
 
-		const result = await checkAnonymousRateLimit('127.0.0.1', mockPlatform);
+		const result = await checkAnonymousRateLimit('127.0.0.1');
 
 		expect(result.success).toBe(true);
 		// Only 1 old request + 1 new = 2 total, so remaining = 1
@@ -80,7 +72,7 @@ describe('checkAnonymousRateLimit', () => {
 	it('should fail open if KV throws an error', async () => {
 		mockKV.get.mockRejectedValue(new Error('KV unavailable'));
 
-		const result = await checkAnonymousRateLimit('127.0.0.1', mockPlatform);
+		const result = await checkAnonymousRateLimit('127.0.0.1');
 
 		expect(result.success).toBe(true);
 	});
@@ -89,23 +81,19 @@ describe('checkAnonymousRateLimit', () => {
 		mockKV.get.mockResolvedValue(null);
 		mockKV.put.mockResolvedValue(undefined);
 
-		await checkAnonymousRateLimit('192.168.1.1', mockPlatform);
+		await checkAnonymousRateLimit('192.168.1.1');
 
 		expect(mockKV.get).toHaveBeenCalledWith('ratelimit:anon:192.168.1.1', 'json');
 	});
 
 	it('should use default values when env vars are not set', async () => {
-		const platform = {
-			env: {
-				CACHE: mockKV as unknown as KVNamespace
-				// No RATE_LIMIT_MAX_REQUESTS or RATE_LIMIT_WINDOW_SECONDS
-			}
-		} as unknown as App.Platform;
+		delete env.RATE_LIMIT_MAX_REQUESTS;
+		delete env.RATE_LIMIT_WINDOW_SECONDS;
 
 		mockKV.get.mockResolvedValue(null);
 		mockKV.put.mockResolvedValue(undefined);
 
-		const result = await checkAnonymousRateLimit('127.0.0.1', platform);
+		const result = await checkAnonymousRateLimit('127.0.0.1');
 
 		expect(result.success).toBe(true);
 		// Default is 10 max requests, so remaining = 9

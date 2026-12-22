@@ -1,8 +1,9 @@
 import { createClerkClient } from '@clerk/backend';
+import { env } from 'cloudflare:workers';
 import { logger } from '#lib/server/logger.ts';
 import { getErrorMessage } from '#lib/utils/validation.ts';
 
-export function getClerkClient(env: App.Platform['env']) {
+export function getClerkClient() {
 	return createClerkClient({
 		secretKey: env.CLERK_SECRET_KEY,
 		publishableKey: env.CLERK_PUBLISHABLE_KEY
@@ -16,10 +17,10 @@ export interface Owner {
 }
 
 /** Map Clerk user ids to readable owners in one call. Fails open: unknown ids fall back to the raw id in the UI. */
-export async function getOwners(platform: App.Platform | undefined, ids: string[]): Promise<Record<string, Owner>> {
-	if (!platform || ids.length === 0) return {};
+export async function getOwners(ids: string[]): Promise<Record<string, Owner>> {
+	if (ids.length === 0) return {};
 	try {
-		const { data } = await getClerkClient(platform.env).users.getUserList({ userId: ids, limit: ids.length });
+		const { data } = await getClerkClient().users.getUserList({ userId: ids, limit: ids.length });
 		return Object.fromEntries(
 			data.map((user) => {
 				const email = user.emailAddresses.find((e) => e.id === user.primaryEmailAddressId)?.emailAddress;

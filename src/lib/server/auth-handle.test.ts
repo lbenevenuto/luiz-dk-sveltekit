@@ -32,15 +32,12 @@ vi.mock('#lib/server/logger.ts', () => ({
 	logger: mockLogger
 }));
 
+vi.mock('cloudflare:workers', () => ({ env: { BASE_URL: 'https://luiz.dk' } }));
+
 import { authHandle } from './auth-handle';
 
 function createEvent(pathname: string) {
 	return {
-		platform: {
-			env: {
-				BASE_URL: 'https://luiz.dk'
-			}
-		},
 		url: new URL(`https://luiz.dk${pathname}`),
 		request: new Request(`https://luiz.dk${pathname}`),
 		locals: {} as App.Locals

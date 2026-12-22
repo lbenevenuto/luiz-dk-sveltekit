@@ -1,5 +1,3 @@
-import { base } from '$app/paths';
-
 const PROBE_ORIGIN = 'http://localhost';
 
 export function normalizeRedirectPath(input?: string | null): string {
@@ -15,9 +13,4 @@ export function normalizeRedirectPath(input?: string | null): string {
 	} catch {
 		return '/';
 	}
-}
-
-export function withBase(path: string): string {
-	if (path === '/') return base || '/';
-	return `${base}${path}`;
 }

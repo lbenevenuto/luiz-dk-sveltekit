@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, tick, unmount } from 'svelte';
-import type { ActionResult } from '@sveltejs/kit';
+import type { ActionResult } from '$app/forms';
 import type { ActionData, PageData, SubmitFunction } from './$types';
 
 type DeleteResult = Extract<
@@ -8,7 +8,10 @@ type DeleteResult = Extract<
 	{ type: 'success' | 'failure' }
 >;
 
-const { respond } = vi.hoisted(() => ({ respond: vi.fn<(submitted: FormData) => Promise<DeleteResult>>() }));
+const { respond, update } = vi.hoisted(() => ({
+	respond: vi.fn<(submitted: FormData) => Promise<DeleteResult>>(),
+	update: vi.fn<(options?: { navigate?: boolean }) => void>()
+}));
 
 vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 vi.mock('$app/state', () => ({ page: { url: new URL('https://luiz.dk/admin/urls') } }));
@@ -25,7 +28,8 @@ vi.mock('$app/forms', () => ({
 				...input,
 				action: new URL('https://luiz.dk/admin/urls?/delete'),
 				result,
-				update: async () => {
+				update: async (options) => {
+					update(options);
 					props.form = result.type === 'failure' ? (result.data as ActionData) : null;
 				}
 			});
@@ -122,7 +126,7 @@ describe('admin urls delete dialog', () => {
 	});
 
 	it('submits the chosen link, then closes and confirms', async () => {
-		respond.mockResolvedValue({ type: 'success', status: 200 });
+		respond.mockResolvedValue({ type: 'success', status: 200, location: '/admin/urls' });
 		await openDialog('bbb');
 		submitButton().click();
 
@@ -131,10 +135,19 @@ describe('admin urls delete dialog', () => {
 		expect(getToasts().map((toast) => toast.message)).toEqual(['Deleted /s/bbb']);
 	});
 
+	it('stays on the current search, since the action URL has no filters or page number', async () => {
+		respond.mockResolvedValue({ type: 'success', status: 200, location: '/admin/urls' });
+		await openDialog('bbb');
+		submitButton().click();
+
+		await vi.waitFor(() => expect(update).toHaveBeenCalledWith({ navigate: false }));
+	});
+
 	it('scrolls to the error on failure, and Retry submits the same link again', async () => {
 		respond.mockResolvedValueOnce({
 			type: 'failure',
 			status: 500,
+			location: '/admin/urls',
 			data: { error: '/s/aaa may still redirect.', retry: { id: 1, shortCode: 'aaa' } }
 		});
 		await openDialog('aaa');
@@ -145,7 +158,7 @@ describe('admin urls delete dialog', () => {
 		expect(find('[role="alert"]').textContent).toContain('/s/aaa may still redirect.');
 		expect(getToasts()).toEqual([]);
 
-		respond.mockResolvedValueOnce({ type: 'success', status: 200 });
+		respond.mockResolvedValueOnce({ type: 'success', status: 200, location: '/admin/urls' });
 		find<HTMLButtonElement>('[role="alert"] button').click();
 
 		await vi.waitFor(() => expect(getToasts().map((toast) => toast.message)).toEqual(['Deleted /s/aaa']));
@@ -165,7 +178,7 @@ describe('admin urls delete dialog', () => {
 		await openDialog('bbb');
 		expect(dialog().open).toBe(false);
 
-		response.resolve({ type: 'success', status: 200 });
+		response.resolve({ type: 'success', status: 200, location: '/admin/urls' });
 		await vi.waitFor(() => expect(getToasts()).toHaveLength(1));
 		await openDialog('bbb');
 		expect(dialog().open).toBe(true);

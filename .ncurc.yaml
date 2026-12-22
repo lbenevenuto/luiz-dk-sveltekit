@@ -5,8 +5,6 @@ reject:
   # tsserver bin). 6.0.3 is the last 6.x. Revisit once typescript-eslint and
   # svelte-check accept TS 7.
   - typescript
-  # @sveltejs/kit@3 drops svelte.config.js (config moves into the sveltekit(...)
-  # Vite plugin) and fails the build with config_file_unsupported. Migration is
-  # out of scope for a routine pass; adapter-cloudflare@8+ goes with it.
-  - '@sveltejs/kit'
+  # adapter-cloudflare@8 is the last major that supports Cloudflare Pages. Newer
+  # majors need the site moved to Cloudflare Workers first.
   - '@sveltejs/adapter-cloudflare'

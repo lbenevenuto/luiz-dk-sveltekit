@@ -78,9 +78,6 @@ describe('admin users page server', () => {
 		});
 
 		const result = await load({
-			platform: {
-				env: {} as App.Platform['env']
-			} as App.Platform,
 			locals: createLocals()
 		});
 
@@ -97,9 +94,6 @@ describe('admin users page server', () => {
 				method: 'POST',
 				body: new URLSearchParams({ userId: '', role: 'owner' })
 			}),
-			platform: {
-				env: {} as App.Platform['env']
-			} as App.Platform,
 			locals: createLocals()
 		})) as ActionFailure<{ success: boolean; error: string }>;
 
@@ -119,9 +113,6 @@ describe('admin users page server', () => {
 				method: 'POST',
 				body: new URLSearchParams({ userId: 'user_1', role: 'admin' })
 			}),
-			platform: {
-				env: {} as App.Platform['env']
-			} as App.Platform,
 			locals: createLocals()
 		});
 
@@ -138,7 +129,6 @@ describe('admin users page server', () => {
 					method: 'POST',
 					body: new URLSearchParams({ userId: ADMIN_USER_ID, role: 'user' })
 				}),
-				platform: { env: {} } as App.Platform,
 				locals: createLocals()
 			})
 		).resolves.toMatchObject({
@@ -157,7 +147,6 @@ describe('admin users page server', () => {
 					method: 'POST',
 					body: new URLSearchParams({ userId: 'admin_2', role: 'user' })
 				}),
-				platform: { env: {} } as App.Platform,
 				locals: createLocals()
 			})
 		).resolves.toEqual({ success: true });
@@ -178,7 +167,7 @@ describe('admin users page server', () => {
 			}))
 		});
 
-		const data = await load({ platform: { env: {} } as App.Platform, locals: createLocals() });
+		const data = await load({ locals: createLocals() });
 		const { body } = render(AdminUsers, {
 			props: {
 				params: {},
@@ -211,9 +200,6 @@ describe('admin users page server', () => {
 				method: 'POST',
 				body: new URLSearchParams()
 			}),
-			platform: {
-				env: {} as App.Platform['env']
-			} as App.Platform,
 			locals: createLocals()
 		})) as ActionFailure<{ success: boolean; error: string }>;
 
@@ -237,20 +223,8 @@ describe('admin users page server', () => {
 					method: 'POST',
 					body: new URLSearchParams({ userId: 'user_1', role: 'user' })
 				}),
-				platform: { env: {} } as App.Platform,
 				locals: createLocals()
 			})
 		).resolves.toMatchObject({ status: 500, data: { success: false, error } });
-	});
-
-	it.each(['setRole', 'removeRole'] as const)('%s returns a 503 failure without a platform', async (action) => {
-		await expect(
-			actions[action]({
-				request: new Request(`https://luiz.dk/admin/users?/${action}`, { method: 'POST' }),
-				platform: undefined,
-				locals: createLocals()
-			})
-		).resolves.toMatchObject({ status: 503, data: { success: false, error: 'Platform not available' } });
-		expect(mockUpdateUserMetadata).not.toHaveBeenCalled();
 	});
 });

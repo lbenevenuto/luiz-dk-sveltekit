@@ -33,6 +33,8 @@ jobs:
 
       - name: Test with coverage thresholds
         run: bun run test -- --coverage
+        env:
+          PUBLIC_SENTRY_DSN: ${{ vars.PUBLIC_SENTRY_DSN }}
 
       - name: Build
         run: bun run build

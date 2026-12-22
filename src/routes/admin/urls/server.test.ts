@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'svelte/server';
 
-const { mockSearchUrls, mockGetOwners, mockDeleteUrlById, mockCacheDelete } = vi.hoisted(() => ({
+const { mockSearchUrls, mockGetOwners, mockDeleteUrlById, mockCacheDelete, waitUntil } = vi.hoisted(() => ({
 	mockSearchUrls: vi.fn(),
 	mockGetOwners: vi.fn(),
 	mockDeleteUrlById: vi.fn(),
-	mockCacheDelete: vi.fn()
+	mockCacheDelete: vi.fn(),
+	waitUntil: vi.fn()
 }));
 
+vi.mock('cloudflare:workers', () => ({ waitUntil }));
 vi.mock('#lib/server/db/queries/urls.ts', () => ({ searchUrls: mockSearchUrls, deleteUrlById: mockDeleteUrlById }));
 vi.mock('#lib/server/clerk.ts', () => ({ getOwners: mockGetOwners }));
 vi.mock('#lib/adapters/factory.ts', () => ({ getCacheAdapter: async () => ({ delete: mockCacheDelete }) }));
@@ -16,9 +18,8 @@ vi.mock('#lib/server/logger.ts', () => ({ logger: { info: vi.fn(), error: vi.fn(
 import { actions, load } from './+page.server';
 import AdminUrls from './+page.svelte';
 
-const runLoad = (search: string, role: 'admin' | 'user' = 'admin', platform?: unknown) =>
+const runLoad = (search: string, role: 'admin' | 'user' = 'admin') =>
 	load({
-		platform,
 		url: new URL(`https://luiz.dk/admin/urls${search}`),
 		locals: { db: {}, auth: { userId: 'u1', role } }
 	} as unknown as Parameters<typeof load>[0]);
@@ -47,19 +48,17 @@ describe('admin urls load', () => {
 		mockSearchUrls.mockResolvedValue({ urls: [{ userId: 'u_a' }, { userId: 'u_a' }, { userId: null }] });
 		mockGetOwners.mockResolvedValue({ u_a: { name: 'Luiz B' } });
 
-		const result = (await runLoad('?userId=u_f', 'admin', { env: {} })) as { owners: unknown };
+		const result = (await runLoad('?userId=u_f')) as { owners: unknown };
 
-		expect(mockGetOwners).toHaveBeenCalledWith({ env: {} }, ['u_a', 'u_f']);
+		expect(mockGetOwners).toHaveBeenCalledWith(['u_a', 'u_f']);
 		expect(result.owners).toEqual({ u_a: { name: 'Luiz B' } });
 	});
 });
 
 describe('admin urls delete action', () => {
-	const waitUntil = vi.fn();
 	const runDelete = (body: Record<string, string>, role: 'admin' | 'user' = 'admin') =>
 		actions.delete({
 			request: new Request('https://luiz.dk/admin/urls?/delete', { method: 'POST', body: new URLSearchParams(body) }),
-			platform: { env: {}, ctx: { waitUntil } },
 			locals: { db: {}, auth: { userId: 'u1', role } }
 		} as unknown as Parameters<typeof actions.delete>[0]);
 

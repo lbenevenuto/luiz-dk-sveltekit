@@ -3,6 +3,9 @@ import { POST } from './+server';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { DrizzleClient } from '#lib/server/db/client.ts';
 
+const { env } = vi.hoisted(() => ({ env: {} as Record<string, unknown> }));
+vi.mock('cloudflare:workers', () => ({ env }));
+
 // Mock dependencies
 vi.mock('#lib/utils/index.ts', async () => {
 	const actual = await vi.importActual<typeof import('#lib/utils/index.ts')>('#lib/utils/index.ts');
@@ -30,19 +33,16 @@ import { logger } from '#lib/server/logger.ts';
 
 describe('POST /api/v1/shorten', () => {
 	let mockEvent: Partial<RequestEvent>;
-	let mockPlatform: App.Platform;
 	let mockLocals: App.Locals;
 
 	beforeEach(() => {
 		vi.clearAllMocks();
 
-		mockPlatform = {
-			env: {
-				RATE_LIMIT_MAX_REQUESTS: '10',
-				RATE_LIMIT_WINDOW_SECONDS: '60',
-				BASE_URL: 'https://luiz.dk'
-			} as unknown as App.Platform['env']
-		} as App.Platform;
+		Object.assign(env, {
+			RATE_LIMIT_MAX_REQUESTS: '10',
+			RATE_LIMIT_WINDOW_SECONDS: '60',
+			BASE_URL: 'https://luiz.dk'
+		});
 
 		mockLocals = {
 			requestId: 'test-id',
@@ -56,7 +56,6 @@ describe('POST /api/v1/shorten', () => {
 		};
 
 		mockEvent = {
-			platform: mockPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -97,7 +96,7 @@ describe('POST /api/v1/shorten', () => {
 			anonymous: true
 		});
 		expect(checkAnonymousRateLimit).toHaveBeenCalled();
-		expect(createShortUrl).toHaveBeenCalledWith('https://example.com', null, mockPlatform, mockLocals.db, null, null);
+		expect(createShortUrl).toHaveBeenCalledWith('https://example.com', null, mockLocals.db, null, null);
 		expect(logger.info).toHaveBeenCalledWith(
 			'shorten.created',
 			expect.objectContaining({ url: 'https://example.com' })
@@ -113,14 +112,7 @@ describe('POST /api/v1/shorten', () => {
 
 		expect(response.status).toBe(200);
 		expect(checkAnonymousRateLimit).not.toHaveBeenCalled();
-		expect(createShortUrl).toHaveBeenCalledWith(
-			'https://example.com',
-			null,
-			mockPlatform,
-			mockLocals.db,
-			'user_123',
-			null
-		);
+		expect(createShortUrl).toHaveBeenCalledWith('https://example.com', null, mockLocals.db, 'user_123', null);
 		expect(json).toMatchObject({
 			shortUrl: 'https://luiz.dk/s/xyz',
 			anonymous: false,
@@ -145,7 +137,6 @@ describe('POST /api/v1/shorten', () => {
 		});
 
 		const eventWithExpiry: Partial<RequestEvent> = {
-			platform: mockPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -159,14 +150,7 @@ describe('POST /api/v1/shorten', () => {
 		const response = await POST(eventWithExpiry as Parameters<typeof POST>[0]);
 		const json = (await response.json()) as { expiresAt?: string; shortCode?: string; anonymous?: boolean };
 
-		expect(createShortUrl).toHaveBeenCalledWith(
-			'https://example.com',
-			expectedExpiresAt,
-			mockPlatform,
-			mockLocals.db,
-			null,
-			null
-		);
+		expect(createShortUrl).toHaveBeenCalledWith('https://example.com', expectedExpiresAt, mockLocals.db, null, null);
 		expect(json.expiresAt).toBe(new Date(expectedExpiresAt * 1000).toISOString());
 		expect(json).toMatchObject({
 			shortCode: 'exp',
@@ -180,7 +164,6 @@ describe('POST /api/v1/shorten', () => {
 		vi.mocked(checkAnonymousRateLimit).mockResolvedValue({ success: true });
 
 		const badEvent: Partial<RequestEvent> = {
-			platform: mockPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -205,7 +188,6 @@ describe('POST /api/v1/shorten', () => {
 		vi.mocked(checkAnonymousRateLimit).mockResolvedValue({ success: true });
 
 		const badEvent: Partial<RequestEvent> = {
-			platform: mockPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -242,7 +224,6 @@ describe('POST /api/v1/shorten', () => {
 
 	it('should reject custom code from anonymous user', async () => {
 		const event: Partial<RequestEvent> = {
-			platform: mockPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -270,7 +251,6 @@ describe('POST /api/v1/shorten', () => {
 		});
 
 		const event: Partial<RequestEvent> = {
-			platform: mockPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -290,14 +270,7 @@ describe('POST /api/v1/shorten', () => {
 			shortCode: 'my-link',
 			anonymous: false
 		});
-		expect(createShortUrl).toHaveBeenCalledWith(
-			'https://example.com',
-			null,
-			mockPlatform,
-			mockLocals.db,
-			'user_123',
-			'my-link'
-		);
+		expect(createShortUrl).toHaveBeenCalledWith('https://example.com', null, mockLocals.db, 'user_123', 'my-link');
 	});
 
 	it('should return 409 when custom code is already taken', async () => {
@@ -305,7 +278,6 @@ describe('POST /api/v1/shorten', () => {
 		vi.mocked(createShortUrl).mockRejectedValue(new ShortCodeConflictError('my-link'));
 
 		const event: Partial<RequestEvent> = {
-			platform: mockPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -327,7 +299,6 @@ describe('POST /api/v1/shorten', () => {
 		mockLocals.auth.userId = 'user_123';
 
 		const event: Partial<RequestEvent> = {
-			platform: mockPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -350,7 +321,6 @@ describe('POST /api/v1/shorten', () => {
 		mockLocals.auth.userId = 'user_123';
 
 		const event: Partial<RequestEvent> = {
-			platform: mockPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -374,7 +344,6 @@ describe('POST /api/v1/shorten', () => {
 		vi.mocked(createShortUrl).mockResolvedValue({ shortCode: 'abc', isExisting: false, expiresAt: null });
 
 		const event: Partial<RequestEvent> = {
-			platform: mockPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -398,15 +367,9 @@ describe('POST /api/v1/shorten', () => {
 		vi.mocked(checkAnonymousRateLimit).mockResolvedValue({ success: true });
 		vi.mocked(createShortUrl).mockResolvedValue({ shortCode: 'abc', isExisting: false, expiresAt: null });
 
-		const trustedPlatform = {
-			env: {
-				...mockPlatform.env,
-				TRUST_X_FORWARDED_FOR: 'true'
-			}
-		} as App.Platform;
+		env.TRUST_X_FORWARDED_FOR = 'true';
 
 		const trustedEvent: Partial<RequestEvent> = {
-			platform: trustedPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -418,11 +381,11 @@ describe('POST /api/v1/shorten', () => {
 		};
 
 		await POST(trustedEvent as Parameters<typeof POST>[0]);
+		delete env.TRUST_X_FORWARDED_FOR;
 
-		expect(checkAnonymousRateLimit).toHaveBeenCalledWith('203.0.113.7', trustedPlatform);
+		expect(checkAnonymousRateLimit).toHaveBeenCalledWith('203.0.113.7');
 
 		const untrustedEvent: Partial<RequestEvent> = {
-			platform: mockPlatform,
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -435,6 +398,6 @@ describe('POST /api/v1/shorten', () => {
 
 		await POST(untrustedEvent as Parameters<typeof POST>[0]);
 
-		expect(checkAnonymousRateLimit).toHaveBeenCalledWith('unknown', mockPlatform);
+		expect(checkAnonymousRateLimit).toHaveBeenCalledWith('unknown');
 	});
 });

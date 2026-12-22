@@ -1,6 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
-
-vi.mock('$app/paths', () => ({ base: '' }));
+import { describe, it, expect } from 'vitest';
 
 import { normalizeRedirectPath } from './redirect';
 

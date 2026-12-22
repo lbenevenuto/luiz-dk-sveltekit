@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { parseBrowser } from './analytics';
 
+const CREDENTIALS = { CLOUDFLARE_ACCOUNT_ID: 'test', CLOUDFLARE_API_TOKEN_ANALYTICS: 'token' };
+
+vi.mock('cloudflare:workers', () => ({ env: {} }));
 vi.mock('$app/env', () => ({
 	dev: true
 }));
@@ -13,7 +16,8 @@ vi.mock('#lib/server/logger.ts', () => ({
 	}
 }));
 
-async function loadAnalyticsModule(isDev: boolean) {
+async function loadAnalyticsModule(isDev: boolean, env: Partial<typeof CREDENTIALS> = CREDENTIALS) {
+	vi.doMock('cloudflare:workers', () => ({ env }));
 	vi.doMock('$app/env', () => ({ dev: isDev }));
 	const mod = await import('./analytics');
 	return mod;
@@ -70,15 +74,8 @@ describe('sanitizeShortCodes', () => {
 	it('filters invalid short codes via fetchChartAnalytics', async () => {
 		vi.resetModules();
 		const { fetchChartAnalytics } = await loadAnalyticsModule(true);
-		const platform = {
-			env: {
-				CLOUDFLARE_ACCOUNT_ID: 'test',
-				CLOUDFLARE_API_TOKEN_ANALYTICS: 'token'
-			}
-		} as unknown as App.Platform;
-
 		// All codes are invalid (contain special chars)
-		const result = await fetchChartAnalytics(platform, {
+		const result = await fetchChartAnalytics({
 			days: 7,
 			shortCodes: ["'; DROP TABLE--", '<script>']
 		});
@@ -96,15 +93,15 @@ describe('fetchChartAnalytics', () => {
 	});
 
 	it('returns empty result without error in dev when credentials are missing', async () => {
-		const { fetchChartAnalytics } = await loadAnalyticsModule(true);
-		const result = await fetchChartAnalytics(undefined, { days: 7 });
+		const { fetchChartAnalytics } = await loadAnalyticsModule(true, {});
+		const result = await fetchChartAnalytics({ days: 7 });
 		expect(result.charts).toBeUndefined();
 		expect(result.error).toBeUndefined();
 	});
 
 	it('returns error in production when credentials are missing', async () => {
-		const { fetchChartAnalytics } = await loadAnalyticsModule(false);
-		const result = await fetchChartAnalytics(undefined, { days: 7 });
+		const { fetchChartAnalytics } = await loadAnalyticsModule(false, {});
+		const result = await fetchChartAnalytics({ days: 7 });
 		expect(result.charts).toBeUndefined();
 		expect(result.error).toBe('Cloudflare credentials not configured');
 	});
@@ -114,14 +111,7 @@ describe('fetchChartAnalytics', () => {
 		const emptyResponse = () => new Response(JSON.stringify({ meta: [], data: [], rows: 0 }), { status: 200 });
 		const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(() => Promise.resolve(emptyResponse()));
 
-		const platform = {
-			env: {
-				CLOUDFLARE_ACCOUNT_ID: 'test',
-				CLOUDFLARE_API_TOKEN_ANALYTICS: 'token'
-			}
-		} as unknown as App.Platform;
-
-		await fetchChartAnalytics(platform, { days: 15 });
+		await fetchChartAnalytics({ days: 15 });
 
 		expect(fetchSpy).toHaveBeenCalledOnce();
 		const body = fetchSpy.mock.calls[0][1]?.body as string;
@@ -142,14 +132,7 @@ describe('fetchChartAnalytics', () => {
 			new Response(JSON.stringify({ meta: [], data: [row], rows: 1 }), { status: 200 })
 		);
 
-		const platform = {
-			env: {
-				CLOUDFLARE_ACCOUNT_ID: 'test',
-				CLOUDFLARE_API_TOKEN_ANALYTICS: 'token'
-			}
-		} as unknown as App.Platform;
-
-		const result = await fetchChartAnalytics(platform, { days: 7 });
+		const result = await fetchChartAnalytics({ days: 7 });
 
 		expect(result.charts).toBeDefined();
 		expect(result.charts!.countries).toEqual([{ label: 'US', value: 1 }]);
@@ -163,9 +146,8 @@ describe('fetchChartAnalytics', () => {
 			.mockResolvedValue(
 				new Response(JSON.stringify({ meta: [], data: [{ ...row, clicks: '40' }], rows: 1 }), { status: 200 })
 			);
-		const platform = { env: { CLOUDFLARE_ACCOUNT_ID: 'test', CLOUDFLARE_API_TOKEN_ANALYTICS: 'token' } };
 
-		const result = await fetchChartAnalytics(platform as unknown as App.Platform, { days: 7 });
+		const result = await fetchChartAnalytics({ days: 7 });
 
 		expect(fetchSpy.mock.calls[0][1]?.body).toContain('SUM(_sample_interval)');
 		const { countries, browsers, referrers, daily } = result.charts!;
@@ -181,14 +163,7 @@ describe('fetchChartAnalytics', () => {
 		const { fetchChartAnalytics } = await loadAnalyticsModule(true);
 		vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('Server error', { status: 500 }));
 
-		const platform = {
-			env: {
-				CLOUDFLARE_ACCOUNT_ID: 'test',
-				CLOUDFLARE_API_TOKEN_ANALYTICS: 'token'
-			}
-		} as unknown as App.Platform;
-
-		const result = await fetchChartAnalytics(platform, { days: 7 });
+		const result = await fetchChartAnalytics({ days: 7 });
 
 		expect(result.charts).toBeUndefined();
 		expect(result.error).toBe('Failed to fetch analytics data');
@@ -223,14 +198,7 @@ describe('fetchAnalyticsLog', () => {
 			return Promise.resolve(new Response(JSON.stringify({ meta: [], data: [row], rows: 1 }), { status: 200 }));
 		});
 
-		const platform = {
-			env: {
-				CLOUDFLARE_ACCOUNT_ID: 'test',
-				CLOUDFLARE_API_TOKEN_ANALYTICS: 'token'
-			}
-		} as unknown as App.Platform;
-
-		const result = await fetchAnalyticsLog(platform, { days: 7, page: 1, pageSize: 10 });
+		const result = await fetchAnalyticsLog({ days: 7, page: 1, pageSize: 10 });
 
 		expect(result.rows).toHaveLength(1);
 		expect(result.rows[0].shortCode).toBe('abc');
@@ -244,14 +212,7 @@ describe('fetchAnalyticsLog', () => {
 		const { fetchAnalyticsLog } = await loadAnalyticsModule(true);
 		vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('Server error', { status: 500 }));
 
-		const platform = {
-			env: {
-				CLOUDFLARE_ACCOUNT_ID: 'test',
-				CLOUDFLARE_API_TOKEN_ANALYTICS: 'token'
-			}
-		} as unknown as App.Platform;
-
-		const result = await fetchAnalyticsLog(platform, { days: 7 });
+		const result = await fetchAnalyticsLog({ days: 7 });
 
 		expect(result.rows).toEqual([]);
 		expect(result.error).toBe('Failed to fetch analytics data');

@@ -27,7 +27,7 @@ describe('dashboard load', () => {
 	it('scopes analytics to the signed-in user', async () => {
 		mockGetUserUrls.mockResolvedValue([{ shortCode: 'abc' }]);
 		await runLoad('user_1');
-		expect(mockFetchChartAnalytics).toHaveBeenCalledWith(undefined, expect.objectContaining({ shortCodes: ['abc'] }));
+		expect(mockFetchChartAnalytics).toHaveBeenCalledWith(expect.objectContaining({ shortCodes: ['abc'] }));
 	});
 
 	it('pins the client-side activity log to the signed-in user', async () => {

@@ -1,6 +1,8 @@
-export const load = async ({ platform }: { platform?: App.Platform }) => {
-	const clerkPublishableKey = platform?.env.CLERK_PUBLISHABLE_KEY || '';
-	const clerkFrontendApi = platform?.env.CLERK_FRONTEND_API || '';
+import { env } from 'cloudflare:workers';
+
+export const load = async () => {
+	const clerkPublishableKey: string = env.CLERK_PUBLISHABLE_KEY || '';
+	const clerkFrontendApi: string = env.CLERK_FRONTEND_API || '';
 
 	return {
 		clerkPublishableKey,

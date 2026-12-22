@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers';
 import { getCacheAdapter, getIdGeneratorAdapter } from '#lib/adapters/factory.ts';
 import { generateShortCode } from './hashids';
 import type { DrizzleClient } from '#lib/server/db/client.ts';
@@ -34,7 +35,6 @@ function isUniqueViolation(error: unknown): boolean {
 export const createShortUrl = async (
 	normalizedUrl: string,
 	expiresAt: number | null,
-	platform: Readonly<App.Platform> | undefined,
 	db: DrizzleClient,
 	userId: string | null = null,
 	customCode: string | null = null
@@ -67,9 +67,9 @@ export const createShortUrl = async (
 		return { shortCode: customCode, isExisting: false, expiresAt: expiresAt ?? null };
 	}
 
-	const hashSalt = platform?.env?.SALT || 'abd';
+	const hashSalt = env.SALT || 'abd';
 
-	const cacheAdapter = await getCacheAdapter(platform);
+	const cacheAdapter = await getCacheAdapter();
 
 	// Scoped by owner: a code belongs to whoever created it, so it must never be handed to another user.
 	// Expiring links are never reused: the caller asked for this specific expiry.
@@ -84,7 +84,7 @@ export const createShortUrl = async (
 		return { shortCode: existing.shortCode, isExisting: true, expiresAt: null };
 	}
 
-	const idGeneratorAdapter = await getIdGeneratorAdapter(platform, db);
+	const idGeneratorAdapter = await getIdGeneratorAdapter(db);
 	let shortCode: string;
 	for (let attempt = 1; ; attempt++) {
 		shortCode = generateShortCode(await idGeneratorAdapter.getNextId(), hashSalt);

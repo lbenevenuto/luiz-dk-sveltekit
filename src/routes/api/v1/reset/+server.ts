@@ -1,4 +1,5 @@
 import { json } from '@sveltejs/kit';
+import { env } from 'cloudflare:workers';
 import type { RequestHandler } from './$types';
 import { requireAdmin } from '#lib/server/auth.ts';
 import { parseJsonBody, validationError } from '#lib/server/responses.ts';
@@ -10,13 +11,9 @@ const resetSchema = z
 	})
 	.strict();
 
-export const POST: RequestHandler = async ({ request, platform, locals }) => {
+export const POST: RequestHandler = async ({ request, locals }) => {
 	// Only admins can reset the counter
 	requireAdmin(locals);
-
-	if (!platform) {
-		return json({ count: 'Platform not available (Local Dev?)' });
-	}
 
 	const parsedBody = await parseJsonBody(request);
 	if ('response' in parsedBody) {
@@ -30,8 +27,8 @@ export const POST: RequestHandler = async ({ request, platform, locals }) => {
 
 	const { value } = parsed.data;
 
-	const id = platform.env.GLOBAL_COUNTER_DO.idFromName('global_counter');
-	const stub = platform.env.GLOBAL_COUNTER_DO.get(id);
+	const id = env.GLOBAL_COUNTER_DO.idFromName('global_counter');
+	const stub = env.GLOBAL_COUNTER_DO.get(id);
 
 	const retObj = {
 		status: 'ok',
