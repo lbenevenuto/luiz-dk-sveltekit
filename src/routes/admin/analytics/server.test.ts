@@ -30,4 +30,10 @@ describe('admin analytics load', () => {
 		expect(await result.streamed.charts).toEqual({ charts: undefined, error: expect.any(String) });
 		expect(mockFetchChartAnalytics).not.toHaveBeenCalled();
 	});
+
+	it('keeps the client-side activity log on the selected user when the user filter fails', async () => {
+		mockGetUser.mockRejectedValue(new Error('clerk down'));
+
+		expect(await runLoad('?userId=user_1')).toMatchObject({ filterUser: { id: 'user_1' } });
+	});
 });

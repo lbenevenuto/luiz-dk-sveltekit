@@ -40,12 +40,13 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 				: fetchChartAnalytics({ days, shortCodes: userShortCodes })
 		},
 		days,
-		filterUser: filterUser
+		// The activity log is fetched client-side with this id, so keep it even when the user can't be loaded.
+		filterUser: userId
 			? {
-					id: filterUser.id,
-					firstName: filterUser.firstName,
-					lastName: filterUser.lastName,
-					emailAddresses: filterUser.emailAddresses.map((email) => ({
+					id: userId,
+					firstName: filterUser?.firstName,
+					lastName: filterUser?.lastName,
+					emailAddresses: filterUser?.emailAddresses.map((email) => ({
 						emailAddress: email.emailAddress
 					}))
 				}
