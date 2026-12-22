@@ -67,7 +67,6 @@
 							colorInput: 'var(--ground)',
 							colorInputForeground: 'var(--ink)',
 							colorNeutral: 'var(--ink)',
-							colorBorder: 'var(--line)',
 							colorDanger: 'var(--danger)',
 							colorRing: 'var(--accent)',
 							fontFamily: 'inherit'
