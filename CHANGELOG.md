@@ -1,3 +1,11 @@
+## [1.10.20](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.19...v1.10.20) (2026-12-23)
+
+### 👷 CI/CD
+
+* **deps:** keep AI attribution out of the weekly update ([#145](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/145)) ([7e7daeb](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/7e7daebc7dbb7a9c9c415b43a70a1ac4259fc38d))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.19...v1.10.20
+
 ## [1.10.19](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.18...v1.10.19) (2026-12-23)
 
 ### 🔧 Chores
