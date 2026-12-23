@@ -9,35 +9,23 @@ concurrency:
   group: dependency-updates
   cancel-in-progress: false
 
+permissions: {}
+
+# RELEASE_TOKEN can push to main. A job's secrets stay readable in the memory of its runner,
+# so the token must never be used in the job that runs Claude, not even in another step.
 jobs:
-  dependency-updates:
-    name: Claude dependency update pass
+  prompt:
+    name: Fetch the prompt
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: write
-      pull-requests: write
+    timeout-minutes: 5
+    outputs:
+      value: ${{ steps.prompt.outputs.value }}
 
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          # PAT so Claude can push the branch and open a PR that triggers CI.
-          token: ${{ secrets.RELEASE_TOKEN }}
-
-      # Same Node as .github/actions/setup, so the checks Claude runs match CI.
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
       # The prompt is sourced from spiriidk/ai-standards (org-owned) and pinned to a
       # reviewed commit via ?ref=<sha>. Pinning prevents an unreviewed or compromised
-      # commit on that repo's default branch from driving this run, which holds a write
-      # token and unrestricted Bash. To adopt a newer prompt, review the change there and
+      # commit on that repo's default branch from driving Claude, which has
+      # unrestricted Bash. To adopt a newer prompt, review the change there and
       # bump PROMPT_REF to the new commit SHA.
       - name: Fetch dependency-update prompt
         id: prompt
@@ -46,8 +34,6 @@ jobs:
           PROMPT_REF: c5749f586b5712c00229d8154e5e713ce92b576a
         run: |
           set -eo pipefail
-          # Write outside the workspace so Claude (running here with contents: write)
-          # can't accidentally commit the prompt into the dependency-update branch.
           gh api "repos/spiriidk/ai-standards/contents/prompts/stewardship-dependency-updates-node-repos.md?ref=${PROMPT_REF}" \
             --jq '.content' | base64 -d | sed -n '/^## The prompt/,$p' > "$RUNNER_TEMP/prompt.md"
           if [ ! -s "$RUNNER_TEMP/prompt.md" ]; then
@@ -58,20 +44,107 @@ jobs:
             echo 'value<<__PROMPT_EOF__'
             echo "REPO: ${{ github.repository }}"
             echo
+            echo 'You cannot write to GitHub in this run. Commit on the branch, but do not push it and do not open a pull request, even where the steps below say so. The next job pushes the branch, opens the pull request, assigns it and gets the Copilot review.'
+            echo 'Stay on the branch when you finish. Return the title and the body of the pull request as structured output, or two empty strings if there is nothing to update.'
+            echo
             cat "$RUNNER_TEMP/prompt.md"
             echo ''         # trailing newline so the closing delimiter is on its own line
             echo '__PROMPT_EOF__'
           } >> "$GITHUB_OUTPUT"
 
+  dependency-updates:
+    name: Claude dependency update pass
+    needs: prompt
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    # The release job runs what it restores from the caches of main, with RELEASE_TOKEN.
+    # A bad package here must not be able to write one.
+    cache-mode: none
+    outputs:
+      pull-request: ${{ steps.claude.outputs.structured_output }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Same Node as .github/actions/setup, so the checks Claude runs match CI.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
       - name: Run Claude dependency update
+        id: claude
         uses: anthropics/claude-code-action@v1
         env:
-          # Build, typecheck and tests fail without it.
+          # Build and tests fail without it.
           PUBLIC_SENTRY_DSN: ${{ vars.PUBLIC_SENTRY_DSN }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # PAT drives all git / gh / PR operations (used automatically by the action).
-          github_token: ${{ secrets.RELEASE_TOKEN }}
-          prompt: ${{ steps.prompt.outputs.value }}
+          # Read-only. Without it the action asks for a write token of the Claude GitHub App.
+          github_token: ${{ github.token }}
+          prompt: ${{ needs.prompt.outputs.value }}
           claude_args: |
             --allowedTools "Bash,Edit,MultiEdit,Read,Glob,Grep"
+            --json-schema '{"type":"object","properties":{"title":{"type":"string"},"body":{"type":"string"}},"required":["title","body"]}'
+
+      - name: Pack the branch for the next job
+        if: fromJSON(steps.claude.outputs.structured_output).title != ''
+        run: git bundle create "$RUNNER_TEMP/branch.bundle" "origin/main..$(git branch --show-current)"
+
+      - uses: actions/upload-artifact@v7
+        if: fromJSON(steps.claude.outputs.structured_output).title != ''
+        with:
+          name: branch
+          path: ${{ runner.temp }}/branch.bundle
+          retention-days: 1
+
+  # Holds RELEASE_TOKEN and gets its input from a job that ran new packages, so it must
+  # never check out, install or run anything from the branch.
+  open-pull-request:
+    name: Open the pull request
+    needs: dependency-updates
+    if: fromJSON(needs.dependency-updates.outputs.pull-request).title != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          # PAT, because CI does not start by itself on a pull request of the GITHUB_TOKEN.
+          token: ${{ secrets.RELEASE_TOKEN }}
+
+      # Outside the checkout, because the job above decides which files the artifact holds.
+      - uses: actions/download-artifact@v8
+        with:
+          name: branch
+          path: ${{ runner.temp }}/branch
+
+      - name: Push the branch and open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          TITLE: ${{ fromJSON(needs.dependency-updates.outputs.pull-request).title }}
+          BODY: ${{ fromJSON(needs.dependency-updates.outputs.pull-request).body }}
+        run: |
+          read -r commit ref <<< "$(git bundle unbundle "$RUNNER_TEMP/branch/branch.bundle")"
+          branch="${ref#refs/heads/}"
+          if [[ ! "$branch" =~ ^chore/dependency-updates(-[0-9a-z-]+)?$ ]]; then
+            echo "::error::The update is not on a chore/dependency-updates branch" >&2
+            exit 1
+          fi
+          # A pull request runs the workflows of its own branch, and those can read every secret.
+          if ! git diff --quiet HEAD "$commit" -- .github; then
+            echo "::error::The update changes .github, which only a person may do" >&2
+            exit 1
+          fi
+          # The empty lease refuses a branch that exists, so a reviewed pull request cannot get new commits.
+          git push --force-with-lease="refs/heads/$branch:" origin "$commit:refs/heads/$branch"
+          gh pr create --base main --head "$branch" --title "$TITLE" --body "$BODY" --assignee '@me'
