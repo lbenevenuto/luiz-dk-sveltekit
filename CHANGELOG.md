@@ -1,3 +1,15 @@
+## [1.10.17](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.16...v1.10.17) (2026-12-23)
+
+### ♻️ Refactoring
+
+* **api:** remove the counter reset endpoint ([#142](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/142)) ([f7d09b0](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/f7d09b0b46e110cc16f3279063cbadccf38d97e8))
+
+### 👷 CI/CD
+
+* **deps:** keep RELEASE_TOKEN out of the job that runs Claude ([#141](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/141)) ([08856ed](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/08856ed1553e68943244fd23405d6a13ecb537ad))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.16...v1.10.17
+
 ## [1.10.16](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.15...v1.10.16) (2026-12-23)
 
 ### 🐛 Bug Fixes
