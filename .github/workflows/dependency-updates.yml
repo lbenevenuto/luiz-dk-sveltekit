@@ -64,7 +64,6 @@ jobs:
     cache-mode: none
     outputs:
       pull-request: ${{ steps.claude.outputs.structured_output }}
-      bundle: ${{ steps.branch.outputs.bundle }}
 
     steps:
       - uses: actions/checkout@v7
@@ -96,19 +95,22 @@ jobs:
             --json-schema '{"type":"object","properties":{"title":{"type":"string"},"body":{"type":"string"}},"required":["title","body"]}'
 
       - name: Pack the branch for the next job
-        id: branch
         if: fromJSON(steps.claude.outputs.structured_output).title != ''
-        run: |
-          set -o pipefail
-          bundle="$(git bundle create - "origin/main..$(git branch --show-current)" | base64 -w 0)"
-          echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
+        run: git bundle create "$RUNNER_TEMP/branch.bundle" "origin/main..$(git branch --show-current)"
+
+      - uses: actions/upload-artifact@v7
+        if: fromJSON(steps.claude.outputs.structured_output).title != ''
+        with:
+          name: branch
+          path: ${{ runner.temp }}/branch.bundle
+          retention-days: 1
 
   # Holds RELEASE_TOKEN and gets its input from a job that ran new packages, so it must
   # never check out, install or run anything from the branch.
   open-pull-request:
     name: Open the pull request
     needs: dependency-updates
-    if: needs.dependency-updates.outputs.bundle != ''
+    if: fromJSON(needs.dependency-updates.outputs.pull-request).title != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -120,15 +122,19 @@ jobs:
           # PAT, because CI does not start by itself on a pull request of the GITHUB_TOKEN.
           token: ${{ secrets.RELEASE_TOKEN }}
 
+      # Outside the checkout, because the job above decides which files the artifact holds.
+      - uses: actions/download-artifact@v8
+        with:
+          name: branch
+          path: ${{ runner.temp }}/branch
+
       - name: Push the branch and open the pull request
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-          BUNDLE: ${{ needs.dependency-updates.outputs.bundle }}
           TITLE: ${{ fromJSON(needs.dependency-updates.outputs.pull-request).title }}
           BODY: ${{ fromJSON(needs.dependency-updates.outputs.pull-request).body }}
         run: |
-          base64 -d <<< "$BUNDLE" > "$RUNNER_TEMP/branch.bundle"
-          read -r commit ref <<< "$(git bundle unbundle "$RUNNER_TEMP/branch.bundle")"
+          read -r commit ref <<< "$(git bundle unbundle "$RUNNER_TEMP/branch/branch.bundle")"
           branch="${ref#refs/heads/}"
           if [[ ! "$branch" =~ ^chore/dependency-updates(-[0-9a-z-]+)?$ ]]; then
             echo "::error::The update is not on a chore/dependency-updates branch" >&2
