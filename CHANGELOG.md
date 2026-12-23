@@ -1,3 +1,11 @@
+## [1.10.19](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.18...v1.10.19) (2026-12-23)
+
+### 🔧 Chores
+
+* **deps:** move Clerk's browser script from version 5 to 6 ([#143](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/143)) ([457ca43](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/457ca433ea997784e9c70d19c2cb169cc251c66b))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.18...v1.10.19
+
 ## [1.10.18](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.17...v1.10.18) (2026-12-23)
 
 ### 🔧 Chores
