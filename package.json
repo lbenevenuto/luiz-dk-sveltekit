@@ -20,10 +20,10 @@
 		"types": "wrangler types --env production",
 		"tail:pages": "wrangler pages deployment tail --project-name luiz-dk-sveltekit",
 		"db:generate": "drizzle-kit generate",
-		"db:migrate": "drizzle-kit migrate",
+		"db:migrate": "mkdir -p data && drizzle-kit migrate",
 		"db:migrate:prod": "drizzle-kit migrate --config=drizzle.prod.config.ts",
 		"db:push": "drizzle-kit push",
-		"clear": "rm -rf node_modules/ .svelte-kit/ .wrangler/ dist/ coverage/ pnpm-lock.yaml bun.lockb bun.lock package-lock.json yarn.lock"
+		"clear": "rm -rf node_modules/ .svelte-kit/ .wrangler/ dist/ coverage/ pnpm-lock.yaml bun.lockb package-lock.json yarn.lock"
 	},
 	"lint-staged": {
 		"*.{js,ts,svelte}": [
