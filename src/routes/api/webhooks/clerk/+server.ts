@@ -39,11 +39,12 @@ export const POST = async ({ request }: { request: Request }) => {
 
 	let rawEvt: unknown;
 	try {
-		rawEvt = wh.verify(body, {
+		wh.verify(body, {
 			'svix-id': svix_id,
 			'svix-timestamp': svix_timestamp,
 			'svix-signature': svix_signature
 		});
+		rawEvt = JSON.parse(body);
 	} catch (err) {
 		logger.error('webhook.clerk.invalid_signature', { error: getErrorMessage(err) });
 		return jsonError('Invalid signature', 400);
