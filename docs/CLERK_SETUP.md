@@ -153,7 +153,6 @@ After deploying and signing up with your account:
 
 // Protect routes:
 - /admin/* → Requires role === 'admin'
-- /api/v1/reset → Requires admin
 - /api/v1/shorten → Rate limited for anonymous users
 ```
 
