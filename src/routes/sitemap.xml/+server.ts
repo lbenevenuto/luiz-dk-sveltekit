@@ -1,9 +1,10 @@
+import { env } from 'cloudflare:workers';
 import type { RequestHandler } from './$types';
 
 const publicPaths = ['/', '/shortener', '/about'];
 
-export const GET: RequestHandler = ({ url }) => {
-	const baseUrl = url.origin;
+export const GET: RequestHandler = () => {
+	const baseUrl = env.BASE_URL;
 
 	const urls = publicPaths
 		.map(
