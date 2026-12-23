@@ -18,6 +18,9 @@
 	--accent: #8fc1b5;
 	--on-accent: #10211d;
 	--danger: #f0928b;
+	/* Google requires these two values for a dark sign-in button. */
+	--provider: #131314;
+	--provider-line: #8e918f;
 }
 
 @theme inline {
@@ -31,6 +34,8 @@
 	--color-accent: var(--accent);
 	--color-on-accent: var(--on-accent);
 	--color-danger: var(--danger);
+	--color-provider: var(--provider);
+	--color-provider-line: var(--provider-line);
 }
 
 @layer base {

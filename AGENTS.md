@@ -165,7 +165,7 @@ Uses **Svelte 5 runes exclusively** — no legacy `$:`, `export let`, or stores 
 
 ### Styling
 
-- **Colors:** The site is dark only. Use the tokens in `src/routes/layout.css` (`ground`, `panel`, `raised`, `line`, `ink`, `muted`, `accent`, `on-accent`, `danger`), never Tailwind palette colors or `dark:` variants
+- **Colors:** The site is dark only. Use the tokens in `src/routes/layout.css` (`ground`, `panel`, `raised`, `line`, `ink`, `muted`, `accent`, `on-accent`, `danger`, and `provider`, `provider-line` for the social sign-in buttons), never Tailwind palette colors or `dark:` variants
 - **Shared classes:** `.page`, `.page-center`, `.page-title`, `.section-title`, `.panel`, `.link`, `.btn`, `.btn-quiet`, `.btn-danger`, `.field`, `.data-table`
 
 ---
