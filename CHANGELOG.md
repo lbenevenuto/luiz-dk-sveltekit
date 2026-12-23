@@ -1,3 +1,11 @@
+## [1.10.24](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.23...v1.10.24) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **profile:** make Clerk's buttons visible ([#149](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/149)) ([6e5cbc7](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/6e5cbc750201a0ac5a2ef8409c2c575182c68aee))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.23...v1.10.24
+
 ## [1.10.23](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.22...v1.10.23) (2026-12-23)
 
 ### 🐛 Bug Fixes
