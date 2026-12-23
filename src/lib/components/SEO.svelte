@@ -19,18 +19,20 @@
 
 	const siteName = 'luiz.dk';
 	const fullTitle = $derived(title === 'Home' ? `${siteName} - Personal Cloud Services` : `${title} - ${siteName}`);
+	// The site also answers on pages.dev, so the host in page.url can be the wrong one.
+	const canonicalUrl = $derived(`https://luiz.dk${page.url.pathname}`);
 </script>
 
 <svelte:head>
 	<title>{fullTitle}</title>
 	<meta name="description" content={description} />
-	<link rel="canonical" href={page.url.href} />
+	<link rel="canonical" href={canonicalUrl} />
 
 	<!-- Open Graph -->
 	<meta property="og:type" content={type} />
 	<meta property="og:title" content={fullTitle} />
 	<meta property="og:description" content={description} />
-	<meta property="og:url" content={page.url.href} />
+	<meta property="og:url" content={canonicalUrl} />
 	<meta property="og:site_name" content={siteName} />
 	{#if image}
 		<meta property="og:image" content={image} />
