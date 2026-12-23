@@ -93,7 +93,7 @@
 <div class="page-center max-w-2xl">
 	<div class="text-center">
 		<h1 class="page-title">URL Shortener</h1>
-		<p class="mt-1 text-sm text-muted">Built with Hashids, Drizzle ORM, Bun & Cloudflare Pages</p>
+		<p class="mt-1 text-sm text-muted">Built with Hashids, Drizzle ORM, Bun & Cloudflare Workers</p>
 	</div>
 
 	<div class="panel mt-6 p-5 sm:p-6">

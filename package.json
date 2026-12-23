@@ -9,7 +9,7 @@
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
-		"preview": "wrangler pages dev .svelte-kit/cloudflare --port 4173",
+		"preview": "vite build --mode development && vite preview --port 4173 --strictPort",
 		"prepare": "bun run types && svelte-kit sync || echo '' && husky",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -17,13 +17,13 @@
 		"lint": "prettier --check . && eslint .",
 		"test:unit": "vitest",
 		"test": "bun run test:unit -- --run",
-		"types": "wrangler types --env production",
-		"tail:pages": "wrangler pages deployment tail --project-name luiz-dk-sveltekit",
+		"types": "cf workers types",
+		"tail": "cf observability tail --worker luiz-dk",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate": "mkdir -p data && drizzle-kit migrate",
 		"db:migrate:prod": "drizzle-kit migrate --config=drizzle.prod.config.ts",
 		"db:push": "drizzle-kit push",
-		"clear": "rm -rf node_modules/ .svelte-kit/ .wrangler/ dist/ coverage/ pnpm-lock.yaml bun.lockb package-lock.json yarn.lock"
+		"clear": "rm -rf node_modules/ .svelte-kit/ .cloudflare/ dist/ coverage/ pnpm-lock.yaml bun.lockb package-lock.json yarn.lock"
 	},
 	"lint-staged": {
 		"*.{js,ts,svelte}": [
@@ -39,7 +39,7 @@
 		"@semantic-release/changelog": "^8.0.0",
 		"@semantic-release/git": "^12.0.0",
 		"@sentry/sveltekit": "^11.29.0",
-		"@sveltejs/adapter-cloudflare": "^8.0.4",
+		"@sveltejs/adapter-cloudflare": "^10.1.0",
 		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
 		"@tailwindcss/vite": "^4.3.5",
@@ -48,6 +48,7 @@
 		"@types/d3-shape": "^3.2.0",
 		"@vitest/coverage-v8": "^5.1.2",
 		"better-sqlite3": "^13.2.0",
+		"cf": "^1.4.0",
 		"conventional-changelog-conventionalcommits": "^10.4.3",
 		"drizzle-kit": "^0.31.11",
 		"drizzle-orm": "^0.45.4",
@@ -71,7 +72,6 @@
 		"typescript-eslint": "^8.77.0",
 		"vite": "^8.4.5",
 		"vitest": "^5.1.2",
-		"wrangler": "4.177.0",
 		"zod": "^4.6.7"
 	},
 	"dependencies": {

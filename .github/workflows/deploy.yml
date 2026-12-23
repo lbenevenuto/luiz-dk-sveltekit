@@ -17,19 +17,17 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Build
-        run: CF_PAGES=1 bun run build
+        run: bun run build
         env:
           PUBLIC_SENTRY_DSN: ${{ vars.PUBLIC_SENTRY_DSN }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
 
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy to Cloudflare Workers
         run: >-
-          CF_PAGES=1 bunx wrangler pages deploy
-          --branch "$RELEASE_BRANCH"
-          --commit-hash "$GITHUB_SHA"
-          --commit-message "$RELEASE_TAG"
+          bunx cf deploy --prebuilt --mode production --no-provision
+          --tag "$RELEASE_TAG"
+          --message "$GITHUB_SHA"
         env:
-          RELEASE_BRANCH: ${{ github.event.release.target_commitish }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

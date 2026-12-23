@@ -19,7 +19,7 @@
 
 	const siteName = 'luiz.dk';
 	const fullTitle = $derived(title === 'Home' ? `${siteName} - Personal Cloud Services` : `${title} - ${siteName}`);
-	// The site also answers on pages.dev, so the host in page.url can be the wrong one.
+	// The site can also answer on a test domain, so the host in page.url can be the wrong one.
 	const canonicalUrl = $derived(`https://luiz.dk${page.url.pathname}`);
 </script>
 

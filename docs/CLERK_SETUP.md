@@ -65,30 +65,22 @@ CLERK_FRONTEND_API="your-app-00.clerk.accounts.dev"
 - `CLERK_FRONTEND_API`: Dashboard → API Keys → "Frontend API" (without https://)
 - `CLERK_WEBHOOK_SECRET`: Created in step 4 below
 
-### 3. Update Wrangler Configuration
+### 3. Update the Worker Configuration
 
-Update `wrangler.jsonc` with production values:
+Update `cloudflare.config.ts` with production values:
 
-```jsonc
-{
-	"env": {
-		"production": {
-			"vars": {
-				"CLERK_PUBLISHABLE_KEY": "pk_live_YOUR_PRODUCTION_KEY",
-				"CLERK_FRONTEND_API": "clerk.luiz.dk"
-			}
-		}
-	}
-}
+```ts
+CLERK_FRONTEND_API: setting('CLERK_FRONTEND_API', 'clerk.luiz.dk'),
+CLERK_PUBLISHABLE_KEY: setting('CLERK_PUBLISHABLE_KEY', 'pk_live_YOUR_PRODUCTION_KEY'),
 ```
 
 **Add secret key to Cloudflare:**
 
 ```bash
-wrangler pages secret put CLERK_SECRET_KEY
+bunx cf workers secrets update CLERK_SECRET_KEY --worker luiz-dk --type secret_text
 # Paste your production secret key when prompted
 
-wrangler pages secret put CLERK_WEBHOOK_SECRET
+bunx cf workers secrets update CLERK_WEBHOOK_SECRET --worker luiz-dk --type secret_text
 # Paste your webhook secret when prompted
 ```
 
@@ -247,7 +239,7 @@ await clerkClient.users.updateUserMetadata(userId, {
 
 ## Rate Limiting Configuration
 
-Set in the `vars` blocks of `wrangler.jsonc`:
+Set in `cloudflare.config.ts`:
 
 - `RATE_LIMIT_MAX_REQUESTS` (default 10)
 - `RATE_LIMIT_WINDOW_SECONDS` (default 60)
@@ -289,8 +281,8 @@ Local dev bypasses rate limits for easier testing.
 bun run db:migrate:prod
 
 # 2. Set Clerk secrets
-wrangler pages secret put CLERK_SECRET_KEY
-wrangler pages secret put CLERK_WEBHOOK_SECRET
+bunx cf workers secrets update CLERK_SECRET_KEY --worker luiz-dk --type secret_text
+bunx cf workers secrets update CLERK_WEBHOOK_SECRET --worker luiz-dk --type secret_text
 
 # 3. Deploy: merge a conventional commit to main. The release deploys it.
 
@@ -321,12 +313,12 @@ wrangler pages secret put CLERK_WEBHOOK_SECRET
 
 1. Check webhook URL is correct: `https://luiz.dk/api/webhooks/clerk`
 2. Verify `CLERK_WEBHOOK_SECRET` matches Clerk Dashboard
-3. Check Cloudflare logs: `bun run tail:pages`
+3. Check Cloudflare logs: `bun run tail`
 4. Test webhook in Clerk Dashboard → Webhooks → Test
 
 ### Rate limiting not working
 
-Rate limiting needs the `rate_limits` table with its unique index (production or `bun run preview`). Without it, every request is allowed and `rate_limit.check_failed` is logged. Run the migrations: `bun run db:migrate:prod` for production, `wrangler d1 migrations apply luiz_dk --local` for the preview.
+Rate limiting needs the `rate_limits` table with its unique index (production or `bun run preview`). Without it, every request is allowed and `rate_limit.check_failed` is logged. Run the migrations: `bun run db:migrate:prod` for production, `bunx cf d1 migrations apply f3811db7-7a47-4476-af34-8bb5d8ad7358 --local` for the preview.
 
 Local dev allows all requests.
 
@@ -349,7 +341,7 @@ To test:
 ✅ **Secrets Management**
 
 - Never commit `.env` to git
-- Use `wrangler pages secret` for production
+- Use `cf workers secrets` for production
 - Rotate keys periodically
 
 ✅ **Webhook Verification**
@@ -413,7 +405,7 @@ To test:
 If you encounter issues:
 
 1. Check the troubleshooting section above
-2. Review Cloudflare logs: `bun run tail:pages`
+2. Review Cloudflare logs: `bun run tail`
 3. Check browser console for client-side errors
 4. Verify all environment variables are set correctly
 
