@@ -58,12 +58,14 @@ describe('checkAnonymousRateLimit', () => {
 		expect(rows[0]?.ipHash).not.toBe(first?.ipHash);
 	});
 
-	it('uses 10 requests per hour when nothing is configured', async () => {
+	it('uses 10 requests per minute when nothing is configured', async () => {
 		delete env.RATE_LIMIT_MAX_REQUESTS;
 		delete env.RATE_LIMIT_WINDOW_SECONDS;
 		expect(await countAllowed('203.0.113.7', 12)).toBe(10);
-		vi.advanceTimersByTime(3_599_000);
+		vi.advanceTimersByTime(59_000);
 		expect(await countAllowed('203.0.113.7', 1)).toBe(0);
+		vi.advanceTimersByTime(1_000);
+		expect(await countAllowed('203.0.113.7', 1)).toBe(1);
 	});
 
 	it('allows the request when the database fails', async () => {

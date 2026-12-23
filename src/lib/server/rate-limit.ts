@@ -16,7 +16,7 @@ export async function checkAnonymousRateLimit(identifier: string, db: DrizzleCli
 	if (dev) return { success: true };
 
 	const maxRequests = parseInt(env.RATE_LIMIT_MAX_REQUESTS || '10');
-	const windowSeconds = parseInt(env.RATE_LIMIT_WINDOW_SECONDS || '3600');
+	const windowSeconds = parseInt(env.RATE_LIMIT_WINDOW_SECONDS || '60');
 	const now = Math.floor(Date.now() / 1000);
 	const ipHash = createHash('sha256').update(`${env.SALT}:${identifier}`).digest('hex');
 

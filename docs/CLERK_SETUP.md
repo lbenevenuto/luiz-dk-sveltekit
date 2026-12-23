@@ -251,7 +251,7 @@ await clerkClient.users.updateUserMetadata(userId, {
 Set in the `vars` blocks of `wrangler.jsonc`:
 
 - `RATE_LIMIT_MAX_REQUESTS` (default 10)
-- `RATE_LIMIT_WINDOW_SECONDS` (default 3600)
+- `RATE_LIMIT_WINDOW_SECONDS` (default 60)
 
 ---
 
