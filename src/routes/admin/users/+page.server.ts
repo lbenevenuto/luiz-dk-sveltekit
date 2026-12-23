@@ -16,10 +16,6 @@ const setRoleSchema = z.object({
 	role: userRoleSchema
 });
 
-const removeRoleSchema = z.object({
-	userId: z.string().min(1)
-});
-
 export const load = async ({ locals, url }: { locals: App.Locals; url: URL }) => {
 	requireAdmin(locals);
 
@@ -115,40 +111,6 @@ export const actions = {
 				error: getErrorMessage(error)
 			});
 			return fail(500, { success: false, error: 'Failed to update role' });
-		}
-	},
-
-	removeRole: async ({ request, locals }: { request: Request; locals: App.Locals }) => {
-		requireAdmin(locals);
-
-		const formData = await request.formData();
-		const parsed = removeRoleSchema.safeParse({
-			userId: formData.get('userId')
-		});
-		if (!parsed.success) {
-			return fail(400, {
-				success: false,
-				error: 'Invalid role removal request'
-			});
-		}
-
-		const { userId } = parsed.data;
-		if (userId === locals.auth.userId) {
-			return fail(403, { success: false, error: SELF_REMOVAL_ERROR });
-		}
-
-		try {
-			if (!(await removeAdmin(userId, locals.auth.userId))) {
-				return fail(409, { success: false, error: REMOVAL_UNDONE_ERROR });
-			}
-
-			return { success: true };
-		} catch (error) {
-			logger.error('admin.users.remove_role_failed', {
-				userId,
-				error: getErrorMessage(error)
-			});
-			return fail(500, { success: false, error: 'Failed to remove role' });
 		}
 	}
 };

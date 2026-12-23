@@ -193,10 +193,10 @@ describe('admin users page server', () => {
 		});
 	});
 
-	it.each(['setRole', 'removeRole'] as const)('%s rejects self-removal before calling Clerk', async (action) => {
+	it('rejects self-removal before calling Clerk', async () => {
 		await expect(
-			actions[action]({
-				request: new Request(`https://luiz.dk/admin/users?/${action}`, {
+			actions.setRole({
+				request: new Request('https://luiz.dk/admin/users?/setRole', {
 					method: 'POST',
 					body: new URLSearchParams({ userId: ADMIN_USER_ID, role: 'user' })
 				}),
@@ -209,12 +209,12 @@ describe('admin users page server', () => {
 		expect(mockUpdateUserMetadata).not.toHaveBeenCalled();
 	});
 
-	it.each(['setRole', 'removeRole'] as const)('%s removes admin access from another user', async (action) => {
+	it('removes admin access from another user', async () => {
 		mockUpdateUserMetadata.mockResolvedValueOnce(undefined);
 
 		await expect(
-			actions[action]({
-				request: new Request(`https://luiz.dk/admin/users?/${action}`, {
+			actions.setRole({
+				request: new Request('https://luiz.dk/admin/users?/setRole', {
 					method: 'POST',
 					body: new URLSearchParams({ userId: 'admin_2', role: 'user' })
 				}),
@@ -226,7 +226,7 @@ describe('admin users page server', () => {
 		});
 	});
 
-	describe.each(['setRole', 'removeRole'] as const)('%s keeps at least one admin', (action) => {
+	describe('keeps at least one admin', () => {
 		let roles: Record<string, string>;
 
 		beforeEach(() => {
@@ -240,8 +240,8 @@ describe('admin users page server', () => {
 		});
 
 		const removeAdmin = (caller: string, target: string) =>
-			actions[action]({
-				request: new Request(`https://luiz.dk/admin/users?/${action}`, {
+			actions.setRole({
+				request: new Request('https://luiz.dk/admin/users?/setRole', {
 					method: 'POST',
 					body: new URLSearchParams({ userId: target, role: 'user' })
 				}),
@@ -331,37 +331,17 @@ describe('admin users page server', () => {
 		expect(body).toContain('You cannot remove your own admin access.');
 	});
 
-	it('rejects invalid role removal requests before calling clerk', async () => {
-		const response = (await actions.removeRole({
-			request: new Request('https://luiz.dk/admin/users', {
-				method: 'POST',
-				body: new URLSearchParams()
-			}),
-			locals: createLocals()
-		})) as ActionFailure<{ success: boolean; error: string }>;
-
-		expect(response.status).toBe(400);
-		expect(response.data).toEqual({
-			success: false,
-			error: 'Invalid role removal request'
-		});
-		expect(mockUpdateUserMetadata).not.toHaveBeenCalled();
-	});
-
-	it.each([
-		['setRole', 'Failed to update role'],
-		['removeRole', 'Failed to remove role']
-	] as const)('%s returns a 500 failure when Clerk throws', async (action, error) => {
+	it('returns a 500 failure when Clerk throws', async () => {
 		mockUpdateUserMetadata.mockRejectedValueOnce(new Error('clerk down'));
 
 		await expect(
-			actions[action]({
-				request: new Request(`https://luiz.dk/admin/users?/${action}`, {
+			actions.setRole({
+				request: new Request('https://luiz.dk/admin/users?/setRole', {
 					method: 'POST',
 					body: new URLSearchParams({ userId: 'user_1', role: 'user' })
 				}),
 				locals: createLocals()
 			})
-		).resolves.toMatchObject({ status: 500, data: { success: false, error } });
+		).resolves.toMatchObject({ status: 500, data: { success: false, error: 'Failed to update role' } });
 	});
 });
