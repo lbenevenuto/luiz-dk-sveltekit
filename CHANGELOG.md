@@ -1,3 +1,11 @@
+## [1.10.23](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.22...v1.10.23) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **auth:** use the official GitHub and Google logos on the sign-in buttons ([#148](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/148)) ([b0a7b4f](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/b0a7b4f8dde83955e892e406d3c91985ae909fe5))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.22...v1.10.23
+
 ## [1.10.22](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.21...v1.10.22) (2026-12-23)
 
 ### 📦 Build
