@@ -51,6 +51,17 @@ describe('profile page', () => {
 		expect(mountUserProfile).not.toHaveBeenCalled();
 	});
 
+	it('shows an error when the Clerk components did not load', async () => {
+		mountUserProfile.mockImplementationOnce(() => {
+			throw new Error('Clerk was not loaded with Ui components');
+		});
+		setClerk({ client: {}, user: { id: 'user_1' } });
+		component = mount(Profile, { target: document.body });
+		await vi.advanceTimersByTimeAsync(200);
+		expect(document.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
+		expect(document.body.textContent).not.toContain('Loading profile');
+	});
+
 	it('shows an error when Clerk never loads', async () => {
 		component = mount(Profile, { target: document.body });
 		await vi.advanceTimersByTimeAsync(11_000);

@@ -160,7 +160,7 @@ After deploying and signing up with your account:
 ### 2. Client-Side (+layout.svelte)
 
 ```typescript
-1. Load Clerk.js from CDN
+1. Load Clerk's components (@clerk/ui) and Clerk.js from CDN, in that order
 2. Initialize with publishableKey
 3. Listen for user state changes
 4. Show Sign In/Sign Up buttons OR user menu

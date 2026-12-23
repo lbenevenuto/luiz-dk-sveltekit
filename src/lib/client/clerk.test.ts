@@ -44,6 +44,7 @@ describe('clerk client helpers', () => {
 
 	afterEach(() => {
 		vi.useRealTimers();
+		vi.unstubAllGlobals();
 	});
 
 	it('waits for the script global before resolving', async () => {
@@ -77,9 +78,24 @@ describe('clerk client helpers', () => {
 
 		const clerk = await initializeClerk({ publishableKey: 'pk_test' }, 5000);
 
-		expect(load).toHaveBeenCalledWith({ publishableKey: 'pk_test' });
+		expect(load).toHaveBeenCalledWith({ publishableKey: 'pk_test', ui: { ClerkUI: undefined } });
 		expect(clerk.client).toBeDefined();
 		await expect(waitForClerk(5000)).resolves.toBe(clerk);
+	});
+
+	it('gives Clerk the prebuilt components that its second script provides', async () => {
+		const { initializeClerk } = await loadClerkModule();
+		const load = vi.fn(async () => undefined);
+		const ClerkUI = class {};
+		vi.stubGlobal('__internal_ClerkUICtor', ClerkUI);
+		getTestWindow().Clerk = createClerkStub({
+			load,
+			client: undefined
+		});
+
+		await initializeClerk({ publishableKey: 'pk_test' }, 5000);
+
+		expect(load).toHaveBeenCalledWith({ publishableKey: 'pk_test', ui: { ClerkUI } });
 	});
 
 	it('rejects when Clerk.load never resolves', async () => {
@@ -99,5 +115,29 @@ describe('clerk client helpers', () => {
 		const error = await rejection;
 		expect(error).toBeInstanceOf(Error);
 		expect((error as Error).message).toBe('Clerk initialization timed out');
+	});
+
+	it('leaves the page alone when the new session becomes active', async () => {
+		const { activateSession } = await loadClerkModule();
+		const assign = vi.fn();
+		vi.stubGlobal('location', { assign });
+		const clerk = createClerkStub();
+
+		await expect(activateSession(clerk, 'sess_1', '/dashboard')).resolves.toBe(true);
+
+		expect(clerk.setActive).toHaveBeenCalledWith({ session: 'sess_1' });
+		expect(assign).not.toHaveBeenCalled();
+	});
+
+	it('loads the destination when Clerk cannot activate the new session', async () => {
+		const { activateSession } = await loadClerkModule();
+		const assign = vi.fn();
+		vi.stubGlobal('location', { assign });
+		const tooMany = { status: 429, errors: [{ code: 'too_many_requests', message: 'Too many requests' }] };
+		const clerk = createClerkStub({ setActive: vi.fn().mockRejectedValue(tooMany) });
+
+		await expect(activateSession(clerk, 'sess_1', '/dashboard')).resolves.toBe(false);
+
+		expect(assign).toHaveBeenCalledWith('/dashboard');
 	});
 });

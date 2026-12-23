@@ -11,7 +11,8 @@ const setActive = vi.fn();
 const alertText = () => document.querySelector('[role="alert"]')?.textContent ?? '';
 
 function setClerk(overrides: object) {
-	vi.stubGlobal('Clerk', { client: { signIn: {}, signUp: {} }, session: null, user: null, setActive, ...overrides });
+	const client = { signedInSessions: [], signIn: {}, signUp: {} };
+	vi.stubGlobal('Clerk', { client, session: null, user: null, setActive, ...overrides });
 }
 
 // Clerk calls `navigate` with a page of its hosted portal when the sign-in did not finish.
@@ -54,6 +55,18 @@ describe('sso callback page', () => {
 		setClerk({ handleRedirectCallback: vi.fn().mockRejectedValue(refused) });
 		await vi.advanceTimersByTimeAsync(5000);
 		expect(alertText()).toContain('This email is not allowed.');
+	});
+
+	it('continues when Clerk created the session but failed to activate it', async () => {
+		const replace = vi.fn();
+		vi.stubGlobal('location', { search: '?redirect_url=/dashboard', replace });
+		setClerk({
+			client: { signedInSessions: [{ id: 'sess_1' }], signIn: {}, signUp: {} },
+			handleRedirectCallback: vi.fn().mockRejectedValue({ status: 500, errors: [{ code: 'internal_clerk_error' }] })
+		});
+		await vi.advanceTimersByTimeAsync(5000);
+		expect(replace).toHaveBeenCalledWith('/dashboard');
+		expect(alertText()).toBe('');
 	});
 
 	it('activates the session when the sign-in finished', async () => {

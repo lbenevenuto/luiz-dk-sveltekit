@@ -85,7 +85,9 @@ export function initializeClerk(
 	clerkReadyPromise = (async () => {
 		const clerk = await waitForClerkScript(timeoutMs);
 		if (!clerk.client) {
-			await withTimeout(clerk.load(options), timeoutMs, 'Clerk initialization timed out');
+			// The layout defers both scripts in order, so the components are missing here only when their script failed.
+			const ui = { ClerkUI: window.__internal_ClerkUICtor };
+			await withTimeout(clerk.load({ ...options, ui }), timeoutMs, 'Clerk initialization timed out');
 		}
 		return clerk;
 	})().catch((error) => {
@@ -105,6 +107,19 @@ export function waitForClerk(timeoutMs = DEFAULT_TIMEOUT_MS): Promise<ClerkInsta
 	}
 
 	return clerkReadyPromise ?? pollForClerk(getClerkClient, timeoutMs, 'Clerk failed to initialize');
+}
+
+/** Activate a new session. When that fails, load `destination` as a full page and return false. */
+export async function activateSession(clerk: ClerkInstance, session: string, destination: string): Promise<boolean> {
+	try {
+		await clerk.setActive({ session });
+		return true;
+	} catch (err) {
+		// The session already exists at Clerk, so an error message would be wrong. A page load picks the session up.
+		console.error('Session activation failed:', err);
+		window.location.assign(destination);
+		return false;
+	}
 }
 
 export function getClerkUser(): User | null {

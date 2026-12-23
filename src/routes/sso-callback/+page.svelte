@@ -24,7 +24,7 @@
 		const startedAt = Date.now();
 
 		while (Date.now() - startedAt < timeoutMs) {
-			if (clerk.session?.id || clerk.user) {
+			if (clerk.session?.id || clerk.user || clerk.client.signedInSessions.length > 0) {
 				return true;
 			}
 			await new Promise((done) => setTimeout(done, SESSION_POLL_INTERVAL_MS));

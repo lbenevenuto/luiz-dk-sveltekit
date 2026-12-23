@@ -92,7 +92,12 @@
 
 	async function handleSignOut() {
 		const clerk = await waitForClerk();
-		await clerk.signOut();
+		try {
+			await clerk.signOut();
+		} catch (err) {
+			// Clerk forgets the user before it asks the server, so the header is wrong until the page load below.
+			console.error('Sign out error:', err);
+		}
 		if (browser) {
 			window.location.href = '/';
 		}
@@ -108,11 +113,18 @@
 	<link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
 
 	{#if data.clerkPublishableKey && data.clerkFrontendApi}
+		<!-- Clerk also opens its bot check from the components script, so every page with a form needs both. -->
 		<script
-			async
+			defer
+			crossorigin="anonymous"
+			src={`https://${data.clerkFrontendApi}/npm/@clerk/ui@1/dist/ui.browser.js`}
+			type="text/javascript"
+		></script>
+		<script
+			defer
 			crossorigin="anonymous"
 			data-clerk-publishable-key={data.clerkPublishableKey}
-			src={`https://${data.clerkFrontendApi}/npm/@clerk/clerk-js@5/dist/clerk.browser.js`}
+			src={`https://${data.clerkFrontendApi}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`}
 			type="text/javascript"
 		></script>
 	{/if}

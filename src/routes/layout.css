@@ -141,11 +141,7 @@
 		}
 	}
 
-	/* Clerk's black provider marks and dark device icons are unreadable on this palette. */
-	.cl-providerIcon__github {
-		filter: invert(1);
-	}
-
+	/* Clerk's dark device icons are unreadable on this palette. */
 	.cl-activeDeviceIcon {
 		--cl-chassis-bottom: #d2d2d2;
 		--cl-chassis-back: #e6e6e6;
