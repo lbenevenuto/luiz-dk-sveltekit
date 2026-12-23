@@ -1,3 +1,11 @@
+## [1.10.18](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.17...v1.10.18) (2026-12-23)
+
+### 🔧 Chores
+
+* **deps:** fix postcss-selector-parser advisory ([#144](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/144)) ([e850181](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/e850181a614574247013bd8737ae41c7175792a6))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.17...v1.10.18
+
 ## [1.10.17](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.16...v1.10.17) (2026-12-23)
 
 ### ♻️ Refactoring
