@@ -6,8 +6,6 @@ import type { DrizzleClient } from '#lib/server/db/client.ts';
 
 export interface GlobalCounterDurableObject extends Rpc.DurableObjectBranded {
 	nextValue(): Promise<number>;
-	reset(): Promise<void>;
-	resetToValue(value: number): Promise<void>;
 }
 
 export type UserRole = 'admin' | 'user';
