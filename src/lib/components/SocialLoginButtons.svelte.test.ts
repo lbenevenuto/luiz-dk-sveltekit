@@ -48,6 +48,13 @@ describe('SocialLoginButtons', () => {
 		await vi.waitFor(() => expect(alertText()).toContain('An error occurred'));
 	});
 
+	it('shows the Google button with the logo colors and text that Google requires', () => {
+		const google = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Google'));
+		const colors = [...(google?.querySelectorAll('svg path') ?? [])].map((path) => path.getAttribute('fill'));
+		expect(colors).toEqual(['#EA4335', '#4285F4', '#FBBC05', '#34A853']);
+		expect(google?.textContent?.trim()).toBe('Continue with Google');
+	});
+
 	it('goes to the provider without an error', async () => {
 		signUp.mockResolvedValue({ verifications: { externalAccount: { externalVerificationRedirectURL: '#google' } } });
 		clickGoogle();
