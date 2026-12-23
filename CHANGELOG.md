@@ -1,3 +1,19 @@
+## [1.10.16](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.15...v1.10.16) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **shortener:** use a 60 second rate limit window by default ([#140](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/140)) ([ef58c80](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/ef58c80925f0dddf5c26e9abf8dbdaa0fe73afe1))
+
+### ♻️ Refactoring
+
+* **admin:** remove the unused removeRole action ([#139](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/139)) ([1c39942](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/1c399424abb015e04075423c8a13cc9921023fca))
+
+### 🔧 Chores
+
+* **deps:** update SvelteKit to 3.7.0 and use enhance as an attachment ([#138](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/138)) ([3b3248c](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/3b3248cce40cbbe41550044c6f2495d44e78848a))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.15...v1.10.16
+
 ## [1.10.15](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.14...v1.10.15) (2026-12-23)
 
 ### 🐛 Bug Fixes
