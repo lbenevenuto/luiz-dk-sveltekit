@@ -66,6 +66,19 @@ describe('root layout header', () => {
 		expect(location.href).toBe('/');
 	});
 
+	// Clerk's buttons set their own `--accent` to colorPrimary, so `var(--accent)` would refer to itself.
+	it('does not give Clerk a color that its buttons redefine', async () => {
+		const load = vi.fn().mockRejectedValue(new Error('stop before the module keeps this load'));
+		vi.stubGlobal('Clerk', { load });
+		mountLayout(false);
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(load).toHaveBeenCalledOnce();
+		const { variables } = load.mock.calls[0][0].appearance;
+		expect(variables).toHaveProperty('colorPrimary');
+		expect(Object.values(variables)).not.toContain('var(--accent)');
+	});
+
 	// Last, because the Clerk module keeps a successful load for the tests that follow.
 	it('holds Sign In back until Clerk has loaded the user', async () => {
 		mountLayout(true);

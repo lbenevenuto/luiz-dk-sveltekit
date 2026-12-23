@@ -58,7 +58,7 @@
 					publishableKey: data.clerkPublishableKey,
 					appearance: {
 						variables: {
-							colorPrimary: 'var(--accent)',
+							colorPrimary: 'var(--clerk-accent)',
 							colorPrimaryForeground: 'var(--on-accent)',
 							colorBackground: 'var(--panel)',
 							colorForeground: 'var(--ink)',
@@ -68,7 +68,7 @@
 							colorInputForeground: 'var(--ink)',
 							colorNeutral: 'var(--ink)',
 							colorDanger: 'var(--danger)',
-							colorRing: 'var(--accent)',
+							colorRing: 'var(--clerk-accent)',
 							fontFamily: 'inherit'
 						}
 					}
