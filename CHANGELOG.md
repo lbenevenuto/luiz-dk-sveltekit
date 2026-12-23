@@ -1,3 +1,11 @@
+## [1.10.22](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.21...v1.10.22) (2026-12-23)
+
+### 📦 Build
+
+* **cloudflare:** move from Pages to Workers with adapter 10 ([#146](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/146)) ([c62da00](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/c62da009ca5d101496a46228a69d1b0d1ac539ef))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.21...v1.10.22
+
 ## [1.10.21](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.20...v1.10.21) (2026-12-23)
 
 ### 🐛 Bug Fixes
