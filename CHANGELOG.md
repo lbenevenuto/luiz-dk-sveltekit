@@ -1,3 +1,20 @@
+## [1.10.15](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.14...v1.10.15) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **seo:** name luiz.dk as the original address on every host ([#134](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/134)) ([a34ac8c](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/a34ac8c18217d930888517b01a0da1e80808fdcb))
+* **setup:** keep bun.lock on clear and create the local database folder ([#136](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/136)) ([6f4773d](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/6f4773dffb0454299028bbcf1d02d696b528113e))
+
+### 📝 Documentation
+
+* correct the Clerk guide and the release table ([#137](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/137)) ([9aa2579](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/9aa25795eca0b9cb9c04647a2b8d2f82c3d1694c))
+
+### ♻️ Refactoring
+
+* **ui:** replace deprecated Svelte template syntax ([#135](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/135)) ([ebb6fbe](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/ebb6fbe32496dee21f7ec1d893bb0f20edba7e86))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.14...v1.10.15
+
 ## [1.10.14](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.13...v1.10.14) (2026-12-22)
 
 ### 🐛 Bug Fixes
