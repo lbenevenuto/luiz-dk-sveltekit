@@ -153,7 +153,7 @@
 		{/if}
 
 		{#if result}
-			{@const { shortUrl, originalUrl, expiresAt, isExisting } = result}
+			{const { shortUrl, originalUrl, expiresAt, isExisting } = $derived(result)}
 			<div role="status" class="mt-5 border-t border-line pt-5">
 				<h2 class="text-sm font-medium text-muted">
 					{isExisting ? 'Existing Short URL Found' : 'Short URL Created!'}

@@ -158,7 +158,7 @@
 					</td>
 					<td class="whitespace-nowrap">
 						{#if url.userId}
-							{@const owner = data.owners[url.userId]}
+							{const owner = $derived(data.owners[url.userId])}
 							<a
 								href={buildUrl({ userId: url.userId, anonymous: undefined, page: '1' })}
 								class="link"
@@ -182,7 +182,7 @@
 					<td class="whitespace-nowrap">{formatDate(url.createdAt)}</td>
 					<td class="whitespace-nowrap">
 						{#if url.expiresAt}
-							{@const expired = new Date(url.expiresAt) < new Date()}
+							{const expired = $derived(new Date(url.expiresAt) < new Date())}
 							<span class={{ 'text-danger': expired }}>
 								{formatDate(url.expiresAt)}
 								{#if expired}(expired){/if}
