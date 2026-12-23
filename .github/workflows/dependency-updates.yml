@@ -90,6 +90,9 @@ jobs:
           # Read-only. Without it the action asks for a write token of the Claude GitHub App.
           github_token: ${{ github.token }}
           prompt: ${{ needs.prompt.outputs.value }}
+          settings: '{"attribution":{"commit":"","pr":""}}'
+          # A squash merge adds the author of the commit as co-author, and the default is claude[bot].
+          bot_name: github-actions[bot]
           claude_args: |
             --allowedTools "Bash,Edit,MultiEdit,Read,Glob,Grep"
             --json-schema '{"type":"object","properties":{"title":{"type":"string"},"body":{"type":"string"}},"required":["title","body"]}'
