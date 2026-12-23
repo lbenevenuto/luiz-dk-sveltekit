@@ -35,10 +35,35 @@ describe('root layout header', () => {
 		await vi.advanceTimersByTimeAsync(11_000);
 	});
 
+	it('loads the Clerk components before Clerk itself', async () => {
+		mountLayout(false);
+		await vi.advanceTimersByTimeAsync(11_000);
+		const scripts = [...document.querySelectorAll<HTMLScriptElement>('script[src*="/npm/@clerk/"]')];
+		expect(scripts.map(({ src, defer }) => ({ src, defer }))).toEqual([
+			{ src: 'https://clerk.luiz.dk/npm/@clerk/ui@1/dist/ui.browser.js', defer: true },
+			{ src: 'https://clerk.luiz.dk/npm/@clerk/clerk-js@6/dist/clerk.browser.js', defer: true }
+		]);
+	});
+
 	it('shows Sign In when Clerk fails to load', async () => {
 		mountLayout(true);
 		await vi.advanceTimersByTimeAsync(11_000);
 		expect(header()).toContain('Sign In');
+	});
+
+	it('loads the home page when signing out fails, so the header shows the real state', async () => {
+		const location = { href: '/about' };
+		vi.stubGlobal('location', location);
+		const signOut = vi.fn().mockRejectedValue({ status: 500, errors: [{ code: 'internal_clerk_error' }] });
+		vi.stubGlobal('Clerk', { client: {}, user: { firstName: 'Ada' }, signOut, addListener: () => () => undefined });
+		mountLayout(true);
+		await vi.advanceTimersByTimeAsync(0);
+
+		[...document.querySelectorAll('button')].find((b) => b.textContent === 'Sign Out')?.click();
+		await vi.advanceTimersByTimeAsync(0);
+
+		expect(signOut).toHaveBeenCalledOnce();
+		expect(location.href).toBe('/');
 	});
 
 	// Last, because the Clerk module keeps a successful load for the tests that follow.

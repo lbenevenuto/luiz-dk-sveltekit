@@ -86,6 +86,16 @@ describe('forgot password page', () => {
 		expect(goto).toHaveBeenCalledWith('/');
 	});
 
+	it('loads the home page when activation fails after the reset', async () => {
+		const assign = vi.fn();
+		vi.stubGlobal('location', { assign });
+		setActive.mockRejectedValue({ status: 500, errors: [{ code: 'internal_clerk_error', message: 'Oops' }] });
+		attemptFirstFactor.mockResolvedValue({ status: 'complete', createdSessionId: 'sess_1' });
+		await setNewPassword();
+		expect(assign).toHaveBeenCalledWith('/');
+		expect(document.querySelector('[role="alert"]')).toBeNull();
+	});
+
 	it('goes to login when Clerk wants another check after the reset', async () => {
 		attemptFirstFactor.mockResolvedValue({ status: 'needs_second_factor' });
 		await setNewPassword();

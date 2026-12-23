@@ -9,7 +9,7 @@
 	import SocialLoginButtons from '#lib/components/SocialLoginButtons.svelte';
 	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
 	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
-	import { waitForClerk } from '#lib/client/clerk.ts';
+	import { activateSession, waitForClerk } from '#lib/client/clerk.ts';
 	import { getClerkErrorMessage } from '#lib/client/clerk-errors.ts';
 	import SEO from '#lib/components/SEO.svelte';
 
@@ -137,8 +137,9 @@
 					return;
 				}
 				const clerk = await waitForClerk();
-				await clerk.setActive({ session: result.createdSessionId });
-				goto(resolve('/'));
+				if (await activateSession(clerk, result.createdSessionId, resolve('/'))) {
+					goto(resolve('/'));
+				}
 			} else {
 				error = 'Verification failed. Please try again.';
 			}

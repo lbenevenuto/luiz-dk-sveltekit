@@ -9,7 +9,7 @@
 	import SocialLoginButtons from '#lib/components/SocialLoginButtons.svelte';
 	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
 	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
-	import { waitForClerk } from '#lib/client/clerk.ts';
+	import { activateSession, waitForClerk } from '#lib/client/clerk.ts';
 	import { normalizeRedirectPath } from '#lib/client/redirect.ts';
 	import { getClerkErrorMessage } from '#lib/client/clerk-errors.ts';
 	import { createClientRateLimiter } from '#lib/client/rate-limit.ts';
@@ -117,10 +117,11 @@
 					error = 'Sign in failed. Please try again.';
 					return;
 				}
-				await clerk.setActive({ session: result.createdSessionId });
-				goToRedirect(redirectUrl);
-			} else if (result.status === 'needs_second_factor') {
-				// 2FA required - show second factor UI
+				if (await activateSession(clerk, result.createdSessionId, redirectUrl)) {
+					goToRedirect(redirectUrl);
+				}
+			} else if (result.status === 'needs_second_factor' || result.status === 'needs_client_trust') {
+				// 2FA required, or a password sign-in from a new device - show second factor UI
 				signInAttempt = result;
 
 				// Determine which second factor to use
@@ -199,8 +200,9 @@
 					error = 'Verification failed. Please try again.';
 					return;
 				}
-				await clerk.setActive({ session: result.createdSessionId });
-				goToRedirect(redirectUrl);
+				if (await activateSession(clerk, result.createdSessionId, redirectUrl)) {
+					goToRedirect(redirectUrl);
+				}
 			} else {
 				error = 'Verification failed. Please try again.';
 			}

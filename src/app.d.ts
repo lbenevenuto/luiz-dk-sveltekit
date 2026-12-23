@@ -42,13 +42,15 @@ declare global {
 		elements?: Record<string, string>;
 	};
 
+	type ClerkUIConstructor = new (...args: never[]) => object;
+
 	type ClerkOAuthStrategy = 'oauth_google' | 'oauth_github';
 
 	type ClerkSignInSecondFactorStrategy = 'email_code' | 'phone_code' | 'totp';
 
 	type ClerkResetPasswordStrategy = 'reset_password_email_code';
 
-	type ClerkSignInStatus = 'complete' | 'needs_second_factor' | string;
+	type ClerkSignInStatus = 'complete' | 'needs_second_factor' | 'needs_client_trust' | string;
 
 	type ClerkEmailSecondFactor = {
 		strategy: 'email_code';
@@ -133,10 +135,15 @@ declare global {
 	}
 
 	interface Clerk {
-		load(options: { publishableKey: string; appearance?: ClerkAppearance }): Promise<void>;
+		load(options: {
+			publishableKey: string;
+			appearance?: ClerkAppearance;
+			ui?: { ClerkUI: ClerkUIConstructor | undefined };
+		}): Promise<void>;
 		user: User | null;
 		session: ClerkSession | null;
 		client: {
+			signedInSessions: ClerkSession[];
 			signIn: Pick<ClerkSignInAttempt, 'firstFactorVerification'> & {
 				create(
 					params:
@@ -184,6 +191,7 @@ declare global {
 	// Clerk client-side types
 	interface Window {
 		Clerk?: Clerk;
+		__internal_ClerkUICtor?: ClerkUIConstructor;
 	}
 }
 
