@@ -1,3 +1,11 @@
+## [1.10.21](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.20...v1.10.21) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **webhooks:** accept valid Clerk webhooks again ([#147](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/147)) ([b119faf](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/b119faf11b5a3bcf1193fd01833492bd699ee577))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.20...v1.10.21
+
 ## [1.10.20](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.19...v1.10.20) (2026-12-23)
 
 ### 👷 CI/CD
