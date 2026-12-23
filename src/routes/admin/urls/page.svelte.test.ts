@@ -17,7 +17,7 @@ vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
 vi.mock('$app/state', () => ({ page: { url: new URL('https://luiz.dk/admin/urls') } }));
 // The real enhance needs a running SvelteKit client; this keeps its order: submit, response, then the page's callback.
 vi.mock('$app/forms', () => ({
-	enhance: (form: HTMLFormElement, submit: SubmitFunction) => {
+	enhance: (submit: SubmitFunction) => (form: HTMLFormElement) => {
 		form.addEventListener('submit', async (event) => {
 			event.preventDefault();
 			const formData = new FormData(form);

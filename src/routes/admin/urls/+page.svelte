@@ -85,7 +85,7 @@
 	>
 		<p class="text-danger">{form.error}</p>
 		{#if form.retry}
-			<form method="POST" action="?/delete" use:enhance={submitDelete}>
+			<form method="POST" action="?/delete" {@attach enhance(submitDelete)}>
 				<input type="hidden" name="id" value={form.retry.id} />
 				<input type="hidden" name="shortCode" value={form.retry.shortCode} />
 				<button type="submit" class="btn btn-danger py-1.5">Retry</button>
@@ -248,7 +248,7 @@
 			{linkToDelete.originalUrl}
 		</p>
 		<p class="mt-4 text-sm text-muted">Visitors will no longer be sent to this address. You can't undo this.</p>
-		<form method="POST" action="?/delete" use:enhance={submitDelete} class="mt-6 flex justify-end gap-3">
+		<form method="POST" action="?/delete" {@attach enhance(submitDelete)} class="mt-6 flex justify-end gap-3">
 			<input type="hidden" name="id" value={linkToDelete.id} />
 			<input type="hidden" name="shortCode" value={linkToDelete.shortCode} />
 			<button type="button" onclick={() => dialog?.close()} class="btn btn-quiet">Cancel</button>

@@ -49,13 +49,13 @@
 						<div class="flex gap-5">
 							<a href="/admin/analytics?userId={user.id}" class="link">View Stats</a>
 							{#if user.role !== 'admin'}
-								<form method="POST" action={setRoleAction} use:enhance>
+								<form method="POST" action={setRoleAction} {@attach enhance()}>
 									<input type="hidden" name="userId" value={user.id} />
 									<input type="hidden" name="role" value="admin" />
 									<button type="submit" class="link">Make Admin</button>
 								</form>
 							{:else if !user.isCurrentUser}
-								<form method="POST" action={setRoleAction} use:enhance>
+								<form method="POST" action={setRoleAction} {@attach enhance()}>
 									<input type="hidden" name="userId" value={user.id} />
 									<input type="hidden" name="role" value="user" />
 									<button type="submit" class="link">Remove Admin</button>
