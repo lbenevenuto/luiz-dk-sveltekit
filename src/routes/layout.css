@@ -18,6 +18,8 @@
 	--accent: #8fc1b5;
 	--on-accent: #10211d;
 	--danger: #f0928b;
+	/* Clerk's buttons redefine `--accent`, so Clerk needs the color under another name. */
+	--clerk-accent: var(--accent);
 }
 
 @theme inline {
