@@ -55,7 +55,7 @@ Update `.env` with your Clerk keys:
 CLERK_PUBLISHABLE_KEY="pk_test_YOUR_KEY_HERE"
 CLERK_SECRET_KEY="sk_test_YOUR_KEY_HERE"
 CLERK_WEBHOOK_SECRET="whsec_YOUR_WEBHOOK_SECRET_HERE"
-CLERK_FRONTEND_API="clerk.your-app.12345.lcl.dev"
+CLERK_FRONTEND_API="your-app-00.clerk.accounts.dev"
 ```
 
 **Get these values:**
@@ -71,9 +71,13 @@ Update `wrangler.jsonc` with production values:
 
 ```jsonc
 {
-	"vars": {
-		"CLERK_PUBLISHABLE_KEY": "pk_live_YOUR_PRODUCTION_KEY",
-		"CLERK_FRONTEND_API": "clerk.luiz.dk"
+	"env": {
+		"production": {
+			"vars": {
+				"CLERK_PUBLISHABLE_KEY": "pk_live_YOUR_PRODUCTION_KEY",
+				"CLERK_FRONTEND_API": "clerk.luiz.dk"
+			}
+		}
 	}
 }
 ```
@@ -81,10 +85,10 @@ Update `wrangler.jsonc` with production values:
 **Add secret key to Cloudflare:**
 
 ```bash
-wrangler secret put CLERK_SECRET_KEY
+wrangler pages secret put CLERK_SECRET_KEY
 # Paste your production secret key when prompted
 
-wrangler secret put CLERK_WEBHOOK_SECRET
+wrangler pages secret put CLERK_WEBHOOK_SECRET
 # Paste your webhook secret when prompted
 ```
 
@@ -114,35 +118,24 @@ In Clerk Dashboard → **Domains**:
 
 ### 6. Run Database Migration
 
-Apply the new schema to add `userId` fields:
+Create the tables:
 
 ```bash
 # Local development
-bun run db:push
+bun run db:migrate
 
 # Production (Cloudflare D1)
-wrangler d1 migrations apply luiz_dk --remote
+bun run db:migrate:prod
 ```
 
 ### 7. Set Your First Admin User
 
 After deploying and signing up with your account:
 
-**Option A: Via Clerk Dashboard**
-
 1. Go to **Clerk Dashboard → Users**
 2. Click on your user
 3. Go to **Metadata → Public**
 4. Add: `{ "role": "admin" }`
-
-**Option B: Via Wrangler Script**
-
-```bash
-# Replace USER_ID with your Clerk user ID
-echo "Your Clerk User ID is in the Clerk dashboard under your user profile"
-```
-
-Then use Clerk API or dashboard to set metadata.
 
 ---
 
@@ -151,7 +144,7 @@ Then use Clerk API or dashboard to set metadata.
 ### 1. Server-Side (`src/lib/server/auth-handle.ts`)
 
 ```typescript
-// On every request:
+// On every request except short links (/s/*):
 1. Extract Clerk session token from cookies/headers
 2. Verify token with Clerk using clerkClient.authenticateRequest()
 3. Fetch full user object including publicMetadata
@@ -196,7 +189,7 @@ Then use Clerk API or dashboard to set metadata.
 // Throw 401 if not authenticated
 requireAuth(locals);
 
-// Throw 403 if not admin
+// Throw 401 if not authenticated, 403 if not admin
 requireAdmin(locals);
 ```
 
@@ -284,7 +277,7 @@ bun run dev
 
 ### Testing Rate Limiting
 
-**Note:** Rate limiting only works in production (Cloudflare Workers).
+**Note:** Rate limiting only works in production and in `bun run preview`.
 
 Local dev bypasses rate limits for easier testing.
 
@@ -294,20 +287,20 @@ Local dev bypasses rate limits for easier testing.
 
 ```bash
 # 1. Apply database migration
-wrangler d1 migrations apply luiz_dk --remote
+bun run db:migrate:prod
 
 # 2. Set Clerk secrets
-wrangler secret put CLERK_SECRET_KEY
-wrangler secret put CLERK_WEBHOOK_SECRET
+wrangler pages secret put CLERK_SECRET_KEY
+wrangler pages secret put CLERK_WEBHOOK_SECRET
 
-# 3. Deploy: merge a `fix` or `feat` commit to main. The release deploys it.
+# 3. Deploy: merge a conventional commit to main. The release deploys it.
 
 # 4. Configure webhook URL in Clerk Dashboard
 # URL: https://luiz.dk/api/webhooks/clerk
 
 # 5. Test in production
 # - Sign up at https://luiz.dk/register
-# - Create URLs (rate limited to 10/hour as anonymous)
+# - Create URLs (rate limited as anonymous)
 # - Sign in and create more (unlimited)
 ```
 
@@ -329,19 +322,19 @@ wrangler secret put CLERK_WEBHOOK_SECRET
 
 1. Check webhook URL is correct: `https://luiz.dk/api/webhooks/clerk`
 2. Verify `CLERK_WEBHOOK_SECRET` matches Clerk Dashboard
-3. Check Cloudflare logs: `wrangler tail`
+3. Check Cloudflare logs: `bun run tail:pages`
 4. Test webhook in Clerk Dashboard → Webhooks → Test
 
 ### Rate limiting not working
 
-Rate limiting needs the `rate_limits` table with its unique index (production or `bun run preview`). Without it, every request is allowed and `rate_limit.check_failed` is logged. Run the migrations.
+Rate limiting needs the `rate_limits` table with its unique index (production or `bun run preview`). Without it, every request is allowed and `rate_limit.check_failed` is logged. Run the migrations: `bun run db:migrate:prod` for production, `wrangler d1 migrations apply luiz_dk --local` for the preview.
 
 Local dev allows all requests.
 
 To test:
 
 1. Deploy to Cloudflare
-2. Create 10 URLs without signing in
+2. Create 10 URLs without signing in, within 60 seconds (`RATE_LIMIT_WINDOW_SECONDS`)
 3. 11th request should return 429
 
 ### Admin routes return 403
@@ -349,7 +342,6 @@ To test:
 1. Verify your user has `role: "admin"` in Clerk metadata
 2. Check Clerk Dashboard → Your User → Metadata → Public
 3. Should see: `{ "role": "admin" }`
-4. Sign out and sign back in to refresh the session
 
 ---
 
@@ -358,7 +350,7 @@ To test:
 ✅ **Secrets Management**
 
 - Never commit `.env` to git
-- Use `wrangler secret` for production
+- Use `wrangler pages secret` for production
 - Rotate keys periodically
 
 ✅ **Webhook Verification**
@@ -369,7 +361,6 @@ To test:
 ✅ **Rate Limiting**
 
 - Anonymous users are rate limited by IP
-- Uses Cloudflare's native rate limiting (not bypassable)
 
 ✅ **Role Verification**
 
@@ -390,11 +381,10 @@ To test:
 1. **User Dashboard** (`/dashboard/urls`)
    - List user's created URLs
    - Edit/delete own URLs
-   - View click statistics
+   - View click totals per link
 
 2. **Analytics per User**
    - Track which user's URLs get the most clicks
-   - User-specific analytics
 
 3. **Organizations/Teams**
    - Clerk supports organizations out of the box
@@ -414,8 +404,7 @@ To test:
 ## Resources
 
 - [Clerk Documentation](https://clerk.com/docs)
-- [Clerk SvelteKit Guide](https://clerk.com/docs/references/backend/overview)
-- [Cloudflare Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+- [Clerk JS Backend SDK](https://clerk.com/docs/reference/backend/overview)
 - [Drizzle ORM](https://orm.drizzle.team/)
 
 ---
@@ -425,14 +414,9 @@ To test:
 If you encounter issues:
 
 1. Check the troubleshooting section above
-2. Review Cloudflare logs: `wrangler tail`
+2. Review Cloudflare logs: `bun run tail:pages`
 3. Check browser console for client-side errors
 4. Verify all environment variables are set correctly
-
-**Common Issues:**
-
-- TypeScript errors about `window.Clerk` → These are type-only errors and won't affect runtime
-- LSP warnings in Svelte files → Can be safely ignored, Svelte 5 is newer than some type definitions
 
 ---
 

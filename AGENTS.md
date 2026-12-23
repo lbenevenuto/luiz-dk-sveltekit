@@ -43,11 +43,12 @@
 
 Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) — commits directly control versioning.
 
-| Commit message                                         | Release type |
-| ------------------------------------------------------ | ------------ |
-| `fix(scope): description`                              | Patch        |
-| `feat(scope): description`                             | Minor        |
-| `perf(scope): description` + `BREAKING CHANGE:` footer | Major        |
+| Commit message                                                        | Release type |
+| --------------------------------------------------------------------- | ------------ |
+| `fix(scope): description`                                             | Patch        |
+| `docs`, `refactor`, `style`, `ci`, `build`, `chore`, `test` or `perf` | Patch        |
+| `feat(scope): description`                                            | Minor        |
+| `perf(scope): description` + `BREAKING CHANGE:` footer                | Major        |
 
 ---
 
@@ -97,7 +98,7 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) �
 
 - Local dev: copy `.env.example` → `.env`, then `bun run db:migrate`
 - Cloudflare preview: copy `.dev.vars.example` → `.dev.vars` after building
-- Required for `build` / `check` / `test`: `PUBLIC_SENTRY_DSN` (may be empty; declared in `src/env.ts`, read via `$app/env/public`); `SALT` and `BASE_URL` are runtime vars
+- Required for `build` / `test`: `PUBLIC_SENTRY_DSN` (may be empty; declared in `src/env.ts`, read via `$app/env/public`); `SALT` and `BASE_URL` are runtime vars
 - Prod migrations need: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_D1_DATABASE_ID`, `CLOUDFLARE_API_TOKEN`
 
 ---
