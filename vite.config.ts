@@ -13,31 +13,22 @@ export default defineConfig({
 			org: 'luiz-personal',
 			project: 'luiz-dk',
 			// store your auth token in an environment variable
-			authToken: process.env.SENTRY_AUTH_TOKEN
+			authToken: process.env.SENTRY_AUTH_TOKEN,
+			// Sentry looks in the output folder of older adapter versions.
+			sourcemaps: { assets: ['.cloudflare/output/**'] }
 		}),
 		tailwindcss(),
 		sveltekit({
 			preprocess: vitePreprocess(),
 			tracing: { server: true },
-			adapter: adapter({
-				routes: {
-					include: ['/*'],
-					exclude: ['<all>']
-				}
-			})
+			adapter: adapter()
 		})
 	],
 
 	environments: {
 		ssr: {
-			// A native Node module, used only by the local database, cannot be bundled.
-			resolve: { external: ['better-sqlite3'] },
-			optimizeDeps: {
-				// The dev server pre-bundles server packages, which would load a second SvelteKit and fail every request.
-				exclude: ['@sveltejs/kit'],
-				// Found up front, because a package discovered during the first request makes that request fail.
-				entries: ['src/**/*.{ts,svelte}', '!src/**/*.test.ts']
-			}
+			// A native Node module, used only by the local database, cannot be bundled. The adapter ignores `resolve.external`.
+			resolve: { builtins: ['better-sqlite3'] }
 		}
 	},
 
@@ -67,7 +58,7 @@ export default defineConfig({
 				test: {
 					name: 'server',
 					environment: 'node',
-					include: ['src/**/*.{test,spec}.{js,ts}', 'release.config.test.js'],
+					include: ['src/**/*.{test,spec}.{js,ts}', '*.config.test.{js,ts}'],
 					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
 				}
 			},

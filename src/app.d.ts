@@ -25,13 +25,9 @@ declare global {
 	}
 
 	namespace Cloudflare {
-		// Extends the generated types with what `wrangler.jsonc` does not describe.
+		// Extends the generated types with what `cloudflare.config.ts` does not describe.
 		interface Env {
 			GLOBAL_COUNTER_DO: DurableObjectNamespace<GlobalCounterDurableObject>;
-			SALT: string;
-			CLOUDFLARE_API_TOKEN_ANALYTICS: string;
-			CLERK_SECRET_KEY: string;
-			CLERK_WEBHOOK_SECRET: string;
 			TRUST_X_FORWARDED_FOR?: string;
 		}
 	}

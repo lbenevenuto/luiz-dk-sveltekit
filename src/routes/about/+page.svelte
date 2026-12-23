@@ -5,7 +5,7 @@
 		{ role: 'Framework', name: 'SvelteKit' },
 		{ role: 'Runtime', name: 'Bun' },
 		{ role: 'Database', name: 'Drizzle ORM + D1' },
-		{ role: 'Infrastructure', name: 'Cloudflare Pages' }
+		{ role: 'Infrastructure', name: 'Cloudflare Workers' }
 	];
 </script>
 

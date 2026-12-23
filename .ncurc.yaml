@@ -5,6 +5,3 @@ reject:
   # tsserver bin). 6.0.3 is the last 6.x. Revisit once typescript-eslint and
   # svelte-check accept TS 7.
   - typescript
-  # adapter-cloudflare@8 is the last major that supports Cloudflare Pages. Newer
-  # majors need the site moved to Cloudflare Workers first.
-  - '@sveltejs/adapter-cloudflare'

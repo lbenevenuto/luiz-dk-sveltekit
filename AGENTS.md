@@ -54,8 +54,8 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) â
 
 ## Tech Stack
 
-- **Framework:** SvelteKit (Svelte 5 runes) on Cloudflare Pages
-- **Runtime:** Bun (package manager), Node >= 26.13 (for semantic-release and Wrangler)
+- **Framework:** SvelteKit (Svelte 5 runes) on Cloudflare Workers
+- **Runtime:** Bun (package manager), Node >= 26.13 (for semantic-release and the Cloudflare CLI, `cf`)
 - **Database:** Drizzle ORM on SQLite (local) / Cloudflare D1 (prod)
 - **Auth:** Clerk (`@clerk/backend` server-side, JS SDK client-side)
 - **Styling:** Tailwind CSS v4 (utility-first)
@@ -76,8 +76,8 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) â
 | Lint               | `bun run lint`                                                               |
 | Format             | `bun run format`                                                             |
 | Typecheck          | `bun run check`                                                              |
-| Generate types     | `bun run types` (writes `worker-configuration.d.ts`)                         |
-| Tail logs          | `bun run tail:pages` (stream logs from deployed Pages function)              |
+| Generate types     | `bun run types` (writes `.cloudflare/types/index.d.ts`)                      |
+| Tail logs          | `bun run tail` (stream logs from the live Worker)                            |
 | Test (all)         | `bun run test`                                                               |
 | Test (watch)       | `bun run test:unit`                                                          |
 | Test (single file) | `bunx vitest run src/lib/adapters/analytics.test.ts`                         |
@@ -92,12 +92,12 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) â
 
 **Pre-commit:** Husky + lint-staged runs prettier + eslint on `*.{js,ts,svelte}` and prettier on `json`, `jsonc`, `css`, `html`, `md`, `yml`.
 
-**Deploy:** Triggered on GitHub release published. Build uses `CF_PAGES=1`, then CI runs `bunx wrangler pages deploy` with release/commit metadata flags including `--branch`, `--commit-hash`, and `--commit-message`.
+**Deploy:** Triggered on GitHub release published. CI runs `bun run build`, then `bunx cf deploy --prebuilt --mode production` with the release tag and commit. `--mode production` refuses a build made by `bun run preview`. A deploy keeps the secrets that are already stored on the Worker.
 
 **Environment setup:**
 
 - Local dev: copy `.env.example` â†’ `.env`, then `bun run db:migrate`
-- Cloudflare preview: copy `.dev.vars.example` â†’ `.dev.vars` after building
+- Cloudflare preview: `bun run preview` makes its own build with the values from `.env`. Do not create `.dev.vars`: the dev server ignores it, and the preview would take only the secrets from it
 - Required for `build` / `test`: `PUBLIC_SENTRY_DSN` (may be empty; declared in `src/env.ts`, read via `$app/env/public`); `SALT` and `BASE_URL` are runtime vars
 - Prod migrations need: `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_D1_DATABASE_ID`, `CLOUDFLARE_API_TOKEN`
 
@@ -212,13 +212,13 @@ logger.error('error.name', { error: err instanceof Error ? err.message : String(
 
 - **Adapter pattern:** `src/lib/adapters/` provides swappable implementations (Cloudflare vs local dev)
 - **Factory functions:** `src/lib/adapters/factory.ts` resolves correct adapter based on `dev` flag
-- **Env vars and bindings:** Import `env` and `waitUntil` from `cloudflare:workers`, NOT `process.env` (except Sentry DSN fallback). The adapter no longer fills `event.platform`. Secrets missing from `wrangler.jsonc` are typed in `src/app.d.ts`
+- **Env vars and bindings:** Import `env` and `waitUntil` from `cloudflare:workers`, NOT `process.env` (except Sentry DSN fallback). The adapter no longer fills `event.platform`. Declare every variable and secret in `cloudflare.config.ts`: locally, nothing else reaches `env`
 - **Error hooks:** SvelteKit also passes expected errors (404s, `error(4xx)`) to `handleError`, so the handlers skip them
 - **Hooks chain:** `requestIdHook` -> `initialHook` -> `sentryInitHandle` -> `Sentry.sentryHandle()` -> `dbHandle` -> `authHandle` -> `securityHeadersHandle`
 - **Lockfile:** `bun.lock` (text-based). CI uses `bun install --frozen-lockfile`.
-- **Generated types:** `bun run types` generates `worker-configuration.d.ts` from `wrangler.jsonc`. It reads the production environment, because `preview` has no database, cache or counter
+- **Generated types:** `bun run types` generates `.cloudflare/types/index.d.ts` from `cloudflare.config.ts`
 - **SSR bundle:** The adapter makes Vite bundle every server package with the `workerd` condition. Sentry must resolve to its Workers build, because its Node build crashes the first request of every cold Worker. The `environments.ssr` settings in `vite.config.ts` keep the dev server working with this
-- **Wrangler flags:** `compatibility_flags` includes `nodejs_als` and `nodejs_compat` for Node.js API support in Workers
+- **Worker config:** `cloudflare.config.ts` holds the live settings. It reads `.env` only in `development` mode (dev server and preview). `compatibilityFlags` includes `nodejs_als` and `nodejs_compat` for Node.js API support in Workers
 - **SvelteKit config:** Lives in the `sveltekit()` plugin in `vite.config.ts` (there is no `svelte.config.js`), which enables `tracing.server`
 - **Prettier tailwind:** `.prettierrc` references `tailwindStylesheet: "./src/routes/layout.css"` â€” update if moving the Tailwind entry point
 - **Prepare script caveat:** The `prepare` script uses `|| echo ''` which swallows errors from `bun run types` and `svelte-kit sync`. A failure in either will still allow `husky` to run and the script to exit 0.
