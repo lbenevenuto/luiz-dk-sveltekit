@@ -44,11 +44,11 @@ function mockClerkClient(updateUserMetadata: ReturnType<typeof vi.fn>) {
 	} as unknown as ReturnType<typeof getClerkClient>);
 }
 
-function mockWebhookVerify(returnValue: unknown) {
+function mockValidSignature() {
 	vi.mocked(Webhook).mockImplementation(
 		// Must use function (not arrow) so it can be called with `new`
 		function () {
-			return { verify: vi.fn().mockReturnValue(returnValue) } as unknown as InstanceType<typeof Webhook>;
+			return { verify: vi.fn() } as unknown as InstanceType<typeof Webhook>;
 		} as unknown as typeof Webhook
 	);
 }
@@ -107,10 +107,10 @@ describe('POST /api/webhooks/clerk', () => {
 	});
 
 	it('returns 400 if event structure is invalid', async () => {
-		mockWebhookVerify({ invalid: 'structure' });
+		mockValidSignature();
 
 		const response = await POST({
-			request: makeRequest('{}')
+			request: makeRequest(JSON.stringify({ invalid: 'structure' }))
 		});
 
 		expect(response.status).toBe(400);
@@ -121,13 +121,14 @@ describe('POST /api/webhooks/clerk', () => {
 	it('sets default role on user.created event', async () => {
 		const mockUpdateMetadata = vi.fn().mockResolvedValue({});
 		mockClerkClient(mockUpdateMetadata);
-		mockWebhookVerify({
+		mockValidSignature();
+		const body = JSON.stringify({
 			type: 'user.created',
 			data: { id: 'user_new', public_metadata: {} }
 		});
 
 		const response = await POST({
-			request: makeRequest('{}')
+			request: makeRequest(body)
 		});
 
 		expect(response.status).toBe(200);
@@ -141,16 +142,48 @@ describe('POST /api/webhooks/clerk', () => {
 		expect(logger.info).toHaveBeenCalledWith('webhook.clerk.role_set', { userId: 'user_new', role: 'user' });
 	});
 
+	it('accepts an event that was signed the way Clerk signs it', async () => {
+		const { Webhook: RealWebhook } = await vi.importActual<typeof import('svix')>('svix');
+		vi.mocked(Webhook).mockImplementation(function (secret: string) {
+			return new RealWebhook(secret);
+		} as unknown as typeof Webhook);
+		const secret = `whsec_${btoa('a-made-up-secret-for-this-test')}`;
+		env.CLERK_WEBHOOK_SECRET = secret;
+		const mockUpdateMetadata = vi.fn().mockResolvedValue({});
+		mockClerkClient(mockUpdateMetadata);
+		const body = JSON.stringify({
+			data: { id: 'user_29w83sxmDNGwOuEthce5gg56FcC', object: 'user', first_name: 'Example', public_metadata: {} },
+			instance_id: 'ins_123',
+			object: 'event',
+			timestamp: 1654012591835,
+			type: 'user.created'
+		});
+		const sentAt = new Date();
+
+		const response = await POST({
+			request: makeRequest(body, {
+				'svix-timestamp': String(Math.floor(sentAt.getTime() / 1000)),
+				'svix-signature': new RealWebhook(secret).sign('msg_123', sentAt, body)
+			})
+		});
+
+		expect(response.status).toBe(200);
+		expect(mockUpdateMetadata).toHaveBeenCalledWith('user_29w83sxmDNGwOuEthce5gg56FcC', {
+			publicMetadata: { role: 'user' }
+		});
+	});
+
 	it('does not override existing role on user.created', async () => {
 		const mockUpdateMetadata = vi.fn();
 		mockClerkClient(mockUpdateMetadata);
-		mockWebhookVerify({
+		mockValidSignature();
+		const body = JSON.stringify({
 			type: 'user.created',
 			data: { id: 'user_admin', public_metadata: { role: 'admin' } }
 		});
 
 		const response = await POST({
-			request: makeRequest('{}')
+			request: makeRequest(body)
 		});
 
 		expect(response.status).toBe(200);
@@ -158,13 +191,14 @@ describe('POST /api/webhooks/clerk', () => {
 	});
 
 	it('handles unknown event types gracefully', async () => {
-		mockWebhookVerify({
+		mockValidSignature();
+		const body = JSON.stringify({
 			type: 'session.ended',
 			data: { id: 'sess_123' }
 		});
 
 		const response = await POST({
-			request: makeRequest('{}')
+			request: makeRequest(body)
 		});
 
 		expect(response.status).toBe(200);
@@ -175,13 +209,14 @@ describe('POST /api/webhooks/clerk', () => {
 
 	it('returns 500 if handler throws', async () => {
 		mockClerkClient(vi.fn().mockRejectedValue(new Error('Clerk API down')));
-		mockWebhookVerify({
+		mockValidSignature();
+		const body = JSON.stringify({
 			type: 'user.created',
 			data: { id: 'user_fail', public_metadata: {} }
 		});
 
 		const response = await POST({
-			request: makeRequest('{}')
+			request: makeRequest(body)
 		});
 
 		expect(response.status).toBe(500);
