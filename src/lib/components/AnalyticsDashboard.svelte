@@ -199,7 +199,7 @@
 	{:else if logData?.error}
 		<p class="font-medium text-danger">{logData.error}</p>
 	{:else if logData && logData.rows.length > 0}
-		<div class="panel overflow-x-auto" class:opacity-60={logLoading}>
+		<div class={['panel overflow-x-auto', { 'opacity-60': logLoading }]}>
 			<table class="data-table">
 				<thead>
 					<tr>
