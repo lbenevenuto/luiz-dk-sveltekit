@@ -1,3 +1,18 @@
+## [1.10.25](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.24...v1.10.25) (2026-12-26)
+
+### 🐛 Bug Fixes
+
+* **auth:** let visitors correct a wrong reset code ([#156](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/156)) ([545a15f](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/545a15fd1d85a2bacf5ffb985e8d24d7a0ec3097))
+* **auth:** make public pages fast when signed in and keep the admin filter ([#157](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/157)) ([0d7d4a6](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/0d7d4a6ab07495e2e5d37095063a167f34369db7))
+* **auth:** show Clerk's bot check and unlock the social buttons after Back ([#155](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/155)) ([2e63d73](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/2e63d73dd8da423798c4bebf3629bcdf719b6c8b))
+* **auth:** show Clerk's full error texts ([#154](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/154)) ([739b1fd](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/739b1fdb533abbcaf70375d9285f8ccb71be5a92))
+* **dashboard:** say when there are no statistics ([#151](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/151)) ([00d78d4](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/00d78d48f53cada4be58a5afacce985a60c4c77f))
+* **profile:** make the device icon and the filled danger buttons readable ([#153](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/153)) ([3df66bc](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/3df66bc8c4255ebef29e57c7888c858b2cb05230))
+* **sentry:** send the release with server errors ([#150](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/150)) ([be9607b](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/be9607b994b1beb38a0a37725ed85542975f98a0))
+* **seo:** give the dashboard, the admin pages and the sign-in callback a title ([#152](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/152)) ([0f00c72](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/0f00c72e44971acccab91056f7ae5dae5375fc12))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.24...v1.10.25
+
 ## [1.10.24](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.23...v1.10.24) (2026-12-23)
 
 ### 🐛 Bug Fixes
