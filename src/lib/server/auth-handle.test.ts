@@ -135,6 +135,20 @@ describe('authHandle', () => {
 		expect(mockLogger.warn).toHaveBeenCalledWith('auth.admin.redirect_login', { path: '/admin/users' });
 	});
 
+	it('keeps the filter and the page number when an admin has to sign in first', async () => {
+		mockAuthenticateRequest.mockResolvedValue(createRequestState());
+
+		await expect(
+			authHandle({
+				event: createEvent('/admin/urls?q=abc&page=2'),
+				resolve: vi.fn(async () => new Response('ok'))
+			})
+		).rejects.toMatchObject({
+			status: 307,
+			location: '/login?redirect_url=%2Fadmin%2Furls%3Fq%3Dabc%26page%3D2'
+		});
+	});
+
 	it('redirects non-admin users away from admin routes', async () => {
 		mockAuthenticateRequest.mockResolvedValue(
 			createRequestState({

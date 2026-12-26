@@ -92,7 +92,7 @@ export const authHandle: Handle = async ({ event, resolve }) => {
 	if (url.pathname.startsWith('/admin')) {
 		if (!event.locals.auth.userId) {
 			logger.warn('auth.admin.redirect_login', { path: url.pathname });
-			return redirect(307, `/login?redirect_url=${encodeURIComponent(url.pathname)}`);
+			return redirect(307, `/login?redirect_url=${encodeURIComponent(url.pathname + url.search)}`);
 		}
 
 		if (event.locals.auth.role !== 'admin') {
