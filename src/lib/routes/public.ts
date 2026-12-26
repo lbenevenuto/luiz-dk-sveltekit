@@ -7,8 +7,7 @@ export const PUBLIC_ROUTES = [
 	'/sso-callback',
 	'/403',
 	'/shortener',
-	'/api/v1/shorten',
-	'/api/webhooks/clerk'
+	'/api/v1/shorten'
 ];
 
 export function isPublicRoute(pathname: string): boolean {
@@ -17,7 +16,6 @@ export function isPublicRoute(pathname: string): boolean {
 	}
 
 	if (pathname.startsWith('/s/')) return true;
-	if (pathname.startsWith('/api/webhooks/')) return true;
 
 	return false;
 }

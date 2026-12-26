@@ -66,7 +66,6 @@
 		"semantic-release": "^26.0.3",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
-		"svix": "^2.11.2",
 		"tailwindcss": "^4.3.5",
 		"typescript": "~6.0.3",
 		"typescript-eslint": "^8.77.0",

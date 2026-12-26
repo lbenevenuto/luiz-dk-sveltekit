@@ -35,7 +35,6 @@ export default defineConfig(({ mode }) => {
 				),
 
 				CLERK_SECRET_KEY: bindings.secret(),
-				CLERK_WEBHOOK_SECRET: bindings.secret(),
 				CLOUDFLARE_API_TOKEN_ANALYTICS: bindings.secret(),
 				SALT: bindings.secret(),
 
