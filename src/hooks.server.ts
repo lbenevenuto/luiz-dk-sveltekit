@@ -131,7 +131,12 @@ export const sentryInitHandle: Handle = async ({ event, resolve }) => {
 	const dsn = resolveSentryDsn(env);
 	if (!dsn) return resolve(event);
 	// initCloudflareSentryHandle only returns a Handle; it must run on every request to set up the SDK.
-	sentryCloudflareHandle ??= Sentry.initCloudflareSentryHandle({ dsn, tracesSampleRate: 0.1 });
+	// The Sentry Vite plugin sets the release in the build, but the SvelteKit handle does not read it by itself.
+	sentryCloudflareHandle ??= Sentry.initCloudflareSentryHandle({
+		dsn,
+		release: globalThis.SENTRY_RELEASE?.id,
+		tracesSampleRate: 0.1
+	});
 	return sentryCloudflareHandle({ event, resolve });
 };
 
