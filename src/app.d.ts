@@ -11,6 +11,8 @@ export interface GlobalCounterDurableObject extends Rpc.DurableObjectBranded {
 export type UserRole = 'admin' | 'user';
 
 declare global {
+	var SENTRY_RELEASE: { id: string } | undefined;
+
 	namespace App {
 		interface Locals {
 			requestId: string;

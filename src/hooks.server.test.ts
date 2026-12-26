@@ -143,4 +143,20 @@ describe('hooks security helpers', () => {
 
 		expect(await response.text()).toBe('ok');
 	});
+
+	it('sends the release of the build to Sentry', async () => {
+		vi.resetModules();
+		vi.stubGlobal('SENTRY_RELEASE', { id: '0a6bab0' });
+		env.SENTRY_DSN = 'https://k@o1.ingest.sentry.io/1';
+		const { sentryInitHandle: handle } = await import('./hooks.server');
+		const { initCloudflareSentryHandle } = await import('@sentry/sveltekit');
+
+		await handle({
+			event: {},
+			resolve: async () => new Response('ok')
+		} as unknown as Parameters<typeof handle>[0]);
+		vi.unstubAllGlobals();
+
+		expect(initCloudflareSentryHandle).toHaveBeenLastCalledWith(expect.objectContaining({ release: '0a6bab0' }));
+	});
 });
