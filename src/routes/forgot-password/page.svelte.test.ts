@@ -103,4 +103,24 @@ describe('forgot password page', () => {
 		await vi.advanceTimersByTimeAsync(2000);
 		expect(goto).toHaveBeenCalledWith('/login');
 	});
+
+	it('lets the visitor correct a wrong code', async () => {
+		attemptFirstFactor
+			.mockRejectedValueOnce({ errors: [{ code: 'form_code_incorrect', message: 'is incorrect' }] })
+			.mockResolvedValue({ status: 'complete', createdSessionId: 'sess_1' });
+		await setNewPassword();
+		expect(text()).toContain('Incorrect reset code. Please try again.');
+		fill('input[type="text"]', '654321');
+		await submit();
+		expect(attemptFirstFactor).toHaveBeenLastCalledWith(expect.objectContaining({ code: '654321' }));
+		expect(text()).toContain('Password Reset Complete');
+	});
+
+	it('drops the note about the new code when a later attempt fails', async () => {
+		attemptFirstFactor.mockRejectedValue({ errors: [{ code: 'verification_expired', message: 'expired' }] });
+		await resend();
+		await setNewPassword();
+		expect(document.querySelector('[role="alert"]')?.textContent).toContain('expired');
+		expect(text()).not.toContain('We sent a new code');
+	});
 });
