@@ -7,6 +7,7 @@
 	import { normalizeRedirectPath } from '#lib/client/redirect.ts';
 	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
 	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
+	import SEO from '#lib/components/SEO.svelte';
 
 	let error = $state('');
 	let redirectTo = $state('/');
@@ -90,6 +91,8 @@
 		}
 	});
 </script>
+
+<SEO title="Signing in" noindex />
 
 <div class="page-center max-w-md">
 	<div class="text-center">
