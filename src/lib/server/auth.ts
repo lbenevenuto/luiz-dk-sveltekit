@@ -1,8 +1,6 @@
 import { error } from '@sveltejs/kit';
 
-type SignedInLocals = App.Locals & {
-	auth: { userId: string; user: NonNullable<App.Locals['auth']['user']> };
-};
+type SignedInLocals = App.Locals & { auth: { userId: string } };
 
 export function requireAuth(locals: App.Locals): asserts locals is SignedInLocals {
 	if (!locals.auth.userId) {

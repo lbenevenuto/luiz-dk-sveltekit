@@ -214,6 +214,7 @@ logger.error('error.name', { error: err instanceof Error ? err.message : String(
 - **Factory functions:** `src/lib/adapters/factory.ts` resolves correct adapter based on `dev` flag
 - **Env vars and bindings:** Import `env` and `waitUntil` from `cloudflare:workers`, NOT `process.env` (except Sentry DSN fallback). The adapter no longer fills `event.platform`. Declare every variable and secret in `cloudflare.config.ts`: locally, nothing else reaches `env`
 - **Error hooks:** SvelteKit also passes expected errors (404s, `error(4xx)`) to `handleError`, so the handlers skip them
+- **Auth state:** On public routes (`src/lib/routes/public.ts`) `authHandle` does not ask Clerk for the user, so `locals.auth.user` is `null` and `locals.auth.role` is never `admin`, not even for an admin
 - **Hooks chain:** `requestIdHook` -> `initialHook` -> `sentryInitHandle` -> `Sentry.sentryHandle()` -> `dbHandle` -> `authHandle` -> `securityHeadersHandle`
 - **Lockfile:** `bun.lock` (text-based). CI uses `bun install --frozen-lockfile`.
 - **Generated types:** `bun run types` generates `.cloudflare/types/index.d.ts` from `cloudflare.config.ts`

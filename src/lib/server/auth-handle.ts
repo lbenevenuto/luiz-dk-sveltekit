@@ -38,11 +38,14 @@ export const authHandle: Handle = async ({ event, resolve }) => {
 
 	if (requestState.isSignedIn) {
 		const authData = requestState.toAuth();
+		// Public routes read only the user id, so they skip the user lookup.
 		// A Clerk API failure must not take the page down: degrade to a non-admin session.
-		const user = await clerkClient.users.getUser(authData.userId).catch((error: unknown) => {
-			logger.error('auth.get_user_failed', { userId: authData.userId, error: getErrorMessage(error) });
-			return null;
-		});
+		const user = publicRoute
+			? null
+			: await clerkClient.users.getUser(authData.userId).catch((error: unknown) => {
+					logger.error('auth.get_user_failed', { userId: authData.userId, error: getErrorMessage(error) });
+					return null;
+				});
 		// Keep the default request-local so it cannot overwrite a concurrent admin grant.
 		const role: UserRole = user?.publicMetadata?.role === 'admin' ? 'admin' : 'user';
 		event.locals.auth = {
@@ -89,7 +92,7 @@ export const authHandle: Handle = async ({ event, resolve }) => {
 	if (url.pathname.startsWith('/admin')) {
 		if (!event.locals.auth.userId) {
 			logger.warn('auth.admin.redirect_login', { path: url.pathname });
-			return redirect(307, `/login?redirect_url=${encodeURIComponent(url.pathname)}`);
+			return redirect(307, `/login?redirect_url=${encodeURIComponent(url.pathname + url.search)}`);
 		}
 
 		if (event.locals.auth.role !== 'admin') {

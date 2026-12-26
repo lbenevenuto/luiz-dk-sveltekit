@@ -139,8 +139,8 @@ After deploying and signing up with your account:
 // On every request except short links (/s/*):
 1. Extract Clerk session token from cookies/headers
 2. Verify token with Clerk using clerkClient.authenticateRequest()
-3. Fetch full user object including publicMetadata
-4. Extract role from publicMetadata
+3. On protected routes only: fetch full user object including publicMetadata
+4. Extract role from publicMetadata (never 'admin' on public routes)
 5. Attach to event.locals.auth
 
 // Protect routes:
@@ -355,7 +355,7 @@ To test:
 
 ✅ **Role Verification**
 
-- Roles are verified server-side on every request
+- Roles are verified server-side on every request to a protected route
 - Client-side role checks are UI-only, not security
 
 ✅ **HTTPS Only**
