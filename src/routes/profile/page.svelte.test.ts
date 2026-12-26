@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount, unmount } from 'svelte';
 
@@ -67,4 +68,17 @@ describe('profile page', () => {
 		await vi.advanceTimersByTimeAsync(11_000);
 		expect(document.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
 	});
+});
+
+it("keeps Clerk's device icon and filled danger buttons readable", () => {
+	const css = readFileSync('src/routes/layout.css', 'utf8');
+	document.head.innerHTML = `<style>${css}</style><style>.cl-internal-1 { color: white; }</style>`;
+	document.body.innerHTML = `
+		<svg class="cl-activeDeviceIcon"></svg>
+		<button class="cl-button cl-internal-1" data-variant="solid" data-color="danger">Delete account</button>
+		<button class="cl-button cl-internal-1" data-variant="ghost" data-color="danger">Delete account</button>`;
+	const [icon, filled, plain] = [...document.body.children].map((element) => getComputedStyle(element));
+	expect(icon.filter).toBe('invert(1)');
+	expect(filled.color).toBe('rgb(20, 23, 27)');
+	expect(plain.color).toBe('rgb(255, 255, 255)');
 });

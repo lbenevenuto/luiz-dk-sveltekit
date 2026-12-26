@@ -150,9 +150,11 @@
 
 	/* Clerk's dark device icons are unreadable on this palette. */
 	.cl-activeDeviceIcon {
-		--cl-chassis-bottom: #d2d2d2;
-		--cl-chassis-back: #e6e6e6;
-		--cl-chassis-screen: #e6e6e6;
-		--cl-screen: #111111;
+		filter: invert(1);
 	}
+}
+
+/* Clerk always writes white on its danger buttons, which is unreadable on our light red. Outside a layer, or Clerk's own style wins. */
+.cl-button[data-variant='solid'][data-color='danger'] {
+	color: var(--ground);
 }
