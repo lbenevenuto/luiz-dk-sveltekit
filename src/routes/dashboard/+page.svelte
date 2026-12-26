@@ -1,10 +1,13 @@
 <script lang="ts">
 	import type { PageData } from './$types';
 	import AnalyticsDashboard from '#lib/components/AnalyticsDashboard.svelte';
+	import SEO from '#lib/components/SEO.svelte';
 	import { ALLOWED_DAYS } from '#lib/utils/constants.ts';
 
 	let { data }: { data: PageData } = $props();
 </script>
+
+<SEO title="My Dashboard" noindex />
 
 <div class="page">
 	<div class="mb-6 flex flex-wrap items-end justify-between gap-x-12 gap-y-4">

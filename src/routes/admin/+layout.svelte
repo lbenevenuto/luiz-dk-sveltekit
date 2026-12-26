@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import SEO from '#lib/components/SEO.svelte';
 
 	let { children } = $props();
 
@@ -12,9 +13,11 @@
 	];
 
 	function isCurrent(href: string) {
-		return page.url.pathname.startsWith(href);
+		return page.route.id === href;
 	}
 </script>
+
+<SEO title={tabs.find((tab) => isCurrent(tab.href))?.name ?? 'Admin'} noindex />
 
 <div class="page">
 	<h1 class="page-title">Admin Dashboard</h1>
