@@ -13,7 +13,7 @@
 	import { createClientRateLimiter } from '#lib/client/rate-limit.ts';
 	import SEO from '#lib/components/SEO.svelte';
 
-	type Step = 'email' | 'code' | 'password' | 'success';
+	type Step = 'email' | 'reset' | 'success';
 
 	let step = $state<Step>('email');
 	let email = $state('');
@@ -100,7 +100,7 @@
 			});
 
 			signInAttempt = signIn;
-			step = 'code';
+			step = 'reset';
 		} catch (err) {
 			error = getClerkErrorMessage(err, CLERK_CODE_OVERRIDES);
 		} finally {
@@ -109,25 +109,12 @@
 		}
 	}
 
-	async function handleCodeSubmit(e: Event) {
-		e.preventDefault();
-		error = '';
-
-		if (!resetCode) {
-			error = 'Please enter the reset code';
-			return;
-		}
-
-		// Just validate and move to password step
-		// We'll attempt the reset when they submit the new password
-		step = 'password';
-	}
-
 	async function handlePasswordSubmit(e: Event) {
 		e.preventDefault();
 		error = '';
+		codeResent = false;
 
-		if (!newPassword || !confirmPassword) {
+		if (!resetCode || !newPassword || !confirmPassword) {
 			error = 'Please fill in all fields';
 			return;
 		}
@@ -234,9 +221,7 @@
 			<h1 class="page-title">
 				{#if step === 'email'}
 					Reset Password
-				{:else if step === 'code'}
-					Check Your Email
-				{:else if step === 'password'}
+				{:else if step === 'reset'}
 					Create New Password
 				{:else}
 					Password Reset Complete
@@ -245,10 +230,8 @@
 			<p class="mt-2 text-sm text-muted">
 				{#if step === 'email'}
 					Enter your email to receive a reset code
-				{:else if step === 'code'}
+				{:else if step === 'reset'}
 					We sent a 6-digit code to {email}
-				{:else if step === 'password'}
-					Enter your new password
 				{:else}
 					Your password has been successfully reset
 				{/if}
@@ -281,9 +264,9 @@
 
 					<SubmitButton {loading} text="Send Reset Code" loadingText="Sending..." disabled={!email} />
 				</form>
-			{:else if step === 'code'}
-				<!-- Step 2: Verification code -->
-				<form onsubmit={handleCodeSubmit} class="space-y-5">
+			{:else if step === 'reset'}
+				<!-- Step 2: Code and new password -->
+				<form onsubmit={handlePasswordSubmit} class="space-y-5">
 					<FormInput
 						type="text"
 						label="Reset Code"
@@ -301,16 +284,6 @@
 						<p role="status" class="text-muted">{codeResent ? 'We sent a new code. Check your email.' : ''}</p>
 					</div>
 
-					<SubmitButton
-						{loading}
-						text="Continue"
-						loadingText="Verifying..."
-						disabled={!resetCode || resetCode.length < 6}
-					/>
-				</form>
-			{:else if step === 'password'}
-				<!-- Step 3: New password -->
-				<form onsubmit={handlePasswordSubmit} class="space-y-5">
 					<FormInput
 						type="password"
 						label="New Password"
@@ -335,11 +308,11 @@
 						{loading}
 						text="Reset Password"
 						loadingText="Resetting..."
-						disabled={!newPassword || !confirmPassword}
+						disabled={resetCode.length < 6 || !newPassword || !confirmPassword}
 					/>
 				</form>
 			{:else}
-				<!-- Step 4: Success -->
+				<!-- Step 3: Success -->
 				<div class="space-y-5 text-center">
 					<p class="text-lg text-ink">Your password has been reset successfully!</p>
 					<p class="text-sm text-muted">
