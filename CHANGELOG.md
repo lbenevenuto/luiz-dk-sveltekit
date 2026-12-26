@@ -1,3 +1,11 @@
+## [1.10.26](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.25...v1.10.26) (2026-12-26)
+
+### ♻️ Refactoring
+
+* **auth:** remove the Clerk webhook ([#158](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/158)) ([049c689](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/049c6899c88c1e3ba88f265019d458ff3225f288))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.25...v1.10.26
+
 ## [1.10.25](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.24...v1.10.25) (2026-12-26)
 
 ### 🐛 Bug Fixes
