@@ -12,6 +12,13 @@ describe('getClerkErrorMessage', () => {
 		);
 	});
 
+	it('prefers the text that Clerk writes for visitors over its short label', () => {
+		const longMessage = 'Too many failed attempts. You have to try again with the same or another method.';
+		expect(getClerkErrorMessage({ errors: [{ code: 'verification_failed', message: 'failed', longMessage }] })).toBe(
+			longMessage
+		);
+	});
+
 	it('falls back to a generic message when no code or message is present', () => {
 		expect(getClerkErrorMessage({})).toBe('An error occurred. Please try again.');
 		expect(getClerkErrorMessage(null)).toBe('An error occurred. Please try again.');
