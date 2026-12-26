@@ -7,7 +7,6 @@ const { mockAuthenticateRequest, mockGetUser, mockUpdateUserMetadata, mockIsPubl
 		mockUpdateUserMetadata: vi.fn(),
 		mockIsPublicRoute: vi.fn(),
 		mockLogger: {
-			info: vi.fn(),
 			warn: vi.fn(),
 			error: vi.fn()
 		}
@@ -195,6 +194,24 @@ describe('authHandle', () => {
 
 		expect(response.status).toBe(307);
 		expect(response.headers.get('location')).toBe('https://clerk.test/handshake');
+	});
+
+	it('shows a public page at once, even when Clerk wants to renew the session first', async () => {
+		mockIsPublicRoute.mockReturnValue(true);
+		mockAuthenticateRequest.mockResolvedValue(
+			createRequestState({
+				status: 'handshake',
+				headers: new Headers({ location: 'https://clerk.test/handshake' })
+			})
+		);
+
+		const response = await authHandle({
+			event: createEvent('/about'),
+			resolve: vi.fn(async () => new Response('ok'))
+		});
+
+		expect(response.status).toBe(200);
+		expect(await response.text()).toBe('ok');
 	});
 
 	it('skips Clerk entirely for short-link redirects', async () => {
