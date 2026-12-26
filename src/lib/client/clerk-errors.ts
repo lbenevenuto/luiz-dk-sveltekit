@@ -3,7 +3,7 @@
  */
 
 interface ClerkErrorLike {
-	errors?: Array<{ code?: string; message?: string }>;
+	errors?: Array<{ code?: string; message?: string; longMessage?: string }>;
 }
 
 /** Default messages shared across sign-in / sign-up / password-reset flows, keyed by Clerk error code. */
@@ -27,5 +27,5 @@ export function getClerkErrorMessage(clerkErr: unknown, overrides?: Record<strin
 	const firstError = (clerkErr as ClerkErrorLike | null | undefined)?.errors?.[0];
 	const code = firstError?.code ?? '';
 	const mapped = overrides?.[code] ?? DEFAULT_CLERK_ERROR_MESSAGES[code];
-	return mapped || firstError?.message || 'An error occurred. Please try again.';
+	return mapped || firstError?.longMessage || firstError?.message || 'An error occurred. Please try again.';
 }
