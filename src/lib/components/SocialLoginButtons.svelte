@@ -77,9 +77,19 @@
 			}
 		}
 	}
+
+	// The browser can bring this page back as it was left, with both buttons still disabled.
+	function resetAfterBack(event: PageTransitionEvent) {
+		if (event.persisted) isConnectLoading = false;
+	}
 </script>
 
+<svelte:window onpageshow={resetAfterBack} />
+
 <div>
+	<!-- Clerk shows its bot check here. Without it, a visitor who looks like a bot is refused and cannot prove otherwise. -->
+	<div id="clerk-captcha" data-cl-theme="dark"></div>
+
 	<p
 		class="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line"
 	>

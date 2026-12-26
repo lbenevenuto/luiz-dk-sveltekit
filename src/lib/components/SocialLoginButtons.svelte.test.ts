@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mount, unmount } from 'svelte';
+import { flushSync, mount, unmount } from 'svelte';
 
 vi.mock('$app/env', () => ({ browser: true }));
 
@@ -60,5 +60,18 @@ describe('SocialLoginButtons', () => {
 		clickGoogle();
 		await vi.waitFor(() => expect(window.location.hash).toBe('#google'));
 		expect(alertText()).toBe('');
+	});
+
+	it('unlocks the buttons when the visitor returns with the Back button', async () => {
+		signUp.mockResolvedValue({ verifications: { externalAccount: { externalVerificationRedirectURL: '#google' } } });
+		clickGoogle();
+		await vi.waitFor(() => expect(window.location.hash).toBe('#google'));
+		window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+		flushSync();
+		expect(document.querySelectorAll('button:disabled')).toHaveLength(0);
+	});
+
+	it('has one place where Clerk can show its bot check', () => {
+		expect(document.querySelectorAll('#clerk-captcha')).toHaveLength(1);
 	});
 });
