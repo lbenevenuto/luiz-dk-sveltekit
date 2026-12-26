@@ -149,9 +149,9 @@
 {:then result}
 	{#if result.error}
 		<ErrorAlert message={result.error} />
-	{/if}
-
-	{#if !result.error && result.charts}
+	{:else if !result.charts}
+		<p class="text-muted">There are no statistics to show yet.</p>
+	{:else}
 		<section class="panel p-5">
 			<h2 class="section-title mb-4">Daily Clicks</h2>
 			{#if result.charts.daily.length > 0}
