@@ -100,6 +100,7 @@ describe('createShortUrl', () => {
 
 	beforeEach(() => {
 		vi.resetAllMocks();
+		vi.mocked(factory.getCacheAdapter).mockResolvedValue({ get: vi.fn(), set: vi.fn(), delete: vi.fn() });
 	});
 
 	describe('custom codes', () => {

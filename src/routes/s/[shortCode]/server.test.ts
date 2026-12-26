@@ -30,7 +30,11 @@ import { getCacheAdapter, getAnalyticsAdapter } from '#lib/adapters/factory.ts';
 describe('GET /s/[shortCode]', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		vi.mocked(getCacheAdapter).mockResolvedValue(null);
+		vi.mocked(getCacheAdapter).mockResolvedValue({
+			get: vi.fn().mockResolvedValue(null),
+			set: vi.fn(),
+			delete: vi.fn()
+		});
 		vi.mocked(getAnalyticsAdapter).mockReturnValue({ trackRedirect: vi.fn().mockResolvedValue(undefined) });
 	});
 
@@ -172,7 +176,7 @@ describe('GET /s/[shortCode]', () => {
 			'trackme',
 			expect.objectContaining({ country: 'JP', ipHash: 'NRT' })
 		);
-		expect(waitUntil).toHaveBeenCalled();
+		expect(waitUntil.mock.calls.flat()).toContain(mockTrackRedirect.mock.results[0].value);
 	});
 
 	it('serves from cache without querying DB for permanent URLs', async () => {

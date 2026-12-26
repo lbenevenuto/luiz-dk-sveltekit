@@ -30,7 +30,6 @@ declare global {
 		// Extends the generated types with what `cloudflare.config.ts` does not describe.
 		interface Env {
 			GLOBAL_COUNTER_DO: DurableObjectNamespace<GlobalCounterDurableObject>;
-			TRUST_X_FORWARDED_FOR?: string;
 		}
 	}
 

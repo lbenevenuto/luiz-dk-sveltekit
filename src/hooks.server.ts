@@ -63,10 +63,6 @@ function normalizeHost(input?: string): string | undefined {
 	}
 }
 
-export function resolveSentryDsn(env?: { SENTRY_DSN?: string }): string | undefined {
-	return env?.SENTRY_DSN || process.env.SENTRY_DSN || undefined;
-}
-
 function getSentryHostFromDsn(dsn?: string): string | undefined {
 	if (!dsn) return undefined;
 
@@ -128,7 +124,7 @@ export const dbHandle: Handle = async ({ event, resolve }) => {
 let sentryCloudflareHandle: Handle | undefined;
 
 export const sentryInitHandle: Handle = async ({ event, resolve }) => {
-	const dsn = resolveSentryDsn(env);
+	const dsn = env.SENTRY_DSN;
 	if (!dsn) return resolve(event);
 	// initCloudflareSentryHandle only returns a Handle; it must run on every request to set up the SDK.
 	// The Sentry Vite plugin sets the release in the build, but the SvelteKit handle does not read it by itself.
@@ -152,7 +148,7 @@ export const securityHeadersHandle: Handle = async ({ event, resolve }) => {
 
 	const cspDirectives = buildCspDirectives({
 		clerkFrontendApi: env.CLERK_FRONTEND_API,
-		sentryDsn: resolveSentryDsn(env)
+		sentryDsn: env.SENTRY_DSN
 	});
 
 	response.headers.set('Content-Security-Policy', cspDirectives.join('; '));

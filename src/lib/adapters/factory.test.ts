@@ -4,7 +4,7 @@ const { env } = vi.hoisted(() => ({
 	env: {
 		CACHE: {},
 		DB: {},
-		ANALYTICS: { writeDataPoint: vi.fn() } as unknown,
+		ANALYTICS: { writeDataPoint: vi.fn() },
 		GLOBAL_COUNTER_DO: { idFromName: vi.fn(() => 'id'), get: vi.fn(() => ({ nextValue: vi.fn() })) }
 	}
 }));
@@ -17,7 +17,7 @@ vi.mock('#lib/server/db/client.ts', () => ({
 
 import { getAnalyticsAdapter, getCacheAdapter, getDatabaseAdapter, getIdGeneratorAdapter } from './factory';
 import { KVAdapter } from './cache';
-import { CloudflareAnalyticsAdapter, ConsoleAnalyticsAdapter } from './analytics';
+import { CloudflareAnalyticsAdapter } from './analytics';
 import { DurableObjectIdGenerator } from './id-generator';
 import type { DrizzleClient } from '#lib/server/db/client.ts';
 
@@ -27,10 +27,5 @@ describe('adapter factory (production)', () => {
 		expect(await getDatabaseAdapter()).toBe('d1-client');
 		expect(await getIdGeneratorAdapter({} as DrizzleClient)).toBeInstanceOf(DurableObjectIdGenerator);
 		expect(getAnalyticsAdapter()).toBeInstanceOf(CloudflareAnalyticsAdapter);
-	});
-
-	it('falls back to console analytics when the binding is missing', () => {
-		env.ANALYTICS = undefined;
-		expect(getAnalyticsAdapter()).toBeInstanceOf(ConsoleAnalyticsAdapter);
 	});
 });

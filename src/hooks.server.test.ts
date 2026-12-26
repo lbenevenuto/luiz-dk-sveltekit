@@ -1,6 +1,6 @@
-import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import * as Sentry from '@sentry/sveltekit';
-import { buildCspDirectives, requestIdHook, resolveSentryDsn, securityHeadersHandle } from './hooks.server';
+import { buildCspDirectives, requestIdHook, securityHeadersHandle } from './hooks.server';
 import { sentryInitHandle } from './hooks.server';
 import { requestContext } from '#lib/server/logger.ts';
 
@@ -13,16 +13,6 @@ vi.mock('@sentry/sveltekit', async (importOriginal) => ({
 }));
 
 describe('hooks security helpers', () => {
-	const originalSentryDsn = process.env.SENTRY_DSN;
-
-	beforeEach(() => {
-		(process.env as unknown as Record<string, string | undefined>).SENTRY_DSN = originalSentryDsn;
-	});
-
-	afterEach(() => {
-		(process.env as unknown as Record<string, string | undefined>).SENTRY_DSN = originalSentryDsn;
-	});
-
 	it('builds CSP with valid Clerk domain and no malformed connect host', () => {
 		const directives = buildCspDirectives({
 			clerkFrontendApi: 'just-spider-44.clerk.accounts.dev',
@@ -58,21 +48,6 @@ describe('hooks security helpers', () => {
 		const connectSrc = directives.find((value) => value.startsWith('connect-src'));
 		expect(connectSrc).toBeDefined();
 		expect(connectSrc).not.toContain('invalid-dsn');
-	});
-
-	it('prefers platform SENTRY_DSN over process env fallback', () => {
-		(process.env as unknown as Record<string, string>).SENTRY_DSN = 'https://fallback@fallback.ingest.sentry.io/1';
-
-		const resolved = resolveSentryDsn({
-			SENTRY_DSN: 'https://platform@platform.ingest.sentry.io/2'
-		});
-
-		expect(resolved).toBe('https://platform@platform.ingest.sentry.io/2');
-	});
-
-	it('falls back to process env when platform env is missing', () => {
-		(process.env as unknown as Record<string, string>).SENTRY_DSN = 'https://fallback@fallback.ingest.sentry.io/1';
-		expect(resolveSentryDsn(undefined)).toBe('https://fallback@fallback.ingest.sentry.io/1');
 	});
 
 	it('adds a request id header and exposes it through async local storage', async () => {

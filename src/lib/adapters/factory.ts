@@ -51,7 +51,7 @@ export async function getDatabaseAdapter() {
 /**
  * Get cache adapter
  */
-export async function getCacheAdapter(): Promise<CacheAdapter | null> {
+export async function getCacheAdapter(): Promise<CacheAdapter> {
 	if (dev) {
 		devCacheAdapter ??= new InMemoryCacheAdapter();
 		return devCacheAdapter;
@@ -70,10 +70,5 @@ export function getAnalyticsAdapter(): AnalyticsAdapter {
 	}
 
 	// Production: Use Cloudflare Analytics Engine
-	if (env.ANALYTICS) {
-		return new CloudflareAnalyticsAdapter(env.ANALYTICS);
-	}
-
-	// Fallback if analytics binding is missing
-	return new ConsoleAnalyticsAdapter();
+	return new CloudflareAnalyticsAdapter(env.ANALYTICS);
 }
