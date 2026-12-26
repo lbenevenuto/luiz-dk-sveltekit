@@ -103,6 +103,23 @@ describe('authHandle', () => {
 		expect(mockGetUser).toHaveBeenCalledWith('user_123');
 	});
 
+	it('does not ask Clerk for the user on public pages', async () => {
+		mockIsPublicRoute.mockReturnValue(true);
+		mockAuthenticateRequest.mockResolvedValue(
+			createRequestState({
+				isSignedIn: true,
+				status: 'signed_in',
+				toAuth: vi.fn(() => ({ userId: 'u1', sessionId: 's1' }))
+			})
+		);
+		const event = createEvent('/about');
+
+		await authHandle({ event, resolve: vi.fn(async () => new Response('ok')) });
+
+		expect(event.locals.auth.userId).toBe('u1');
+		expect(mockGetUser).not.toHaveBeenCalled();
+	});
+
 	it('redirects anonymous admin requests to login', async () => {
 		mockAuthenticateRequest.mockResolvedValue(createRequestState());
 
