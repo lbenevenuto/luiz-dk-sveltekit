@@ -30,11 +30,6 @@ This project now has **Clerk authentication** integrated with role-based access 
 - Anonymous URLs are flagged
 - User management dashboard for admins
 
-✅ **Webhooks**
-
-- Automatic role assignment on user creation
-- User lifecycle event handling
-
 ---
 
 ## Quick Start
@@ -54,7 +49,6 @@ Update `.env` with your Clerk keys:
 # Clerk Authentication
 CLERK_PUBLISHABLE_KEY="pk_test_YOUR_KEY_HERE"
 CLERK_SECRET_KEY="sk_test_YOUR_KEY_HERE"
-CLERK_WEBHOOK_SECRET="whsec_YOUR_WEBHOOK_SECRET_HERE"
 CLERK_FRONTEND_API="your-app-00.clerk.accounts.dev"
 ```
 
@@ -63,7 +57,6 @@ CLERK_FRONTEND_API="your-app-00.clerk.accounts.dev"
 - `CLERK_PUBLISHABLE_KEY`: Dashboard → API Keys → Copy "Publishable Key"
 - `CLERK_SECRET_KEY`: Dashboard → API Keys → Copy "Secret Key"
 - `CLERK_FRONTEND_API`: Dashboard → API Keys → "Frontend API" (without https://)
-- `CLERK_WEBHOOK_SECRET`: Created in step 4 below
 
 ### 3. Update the Worker Configuration
 
@@ -79,23 +72,9 @@ CLERK_PUBLISHABLE_KEY: setting('CLERK_PUBLISHABLE_KEY', 'pk_live_YOUR_PRODUCTION
 ```bash
 bunx cf workers secrets update CLERK_SECRET_KEY --worker luiz-dk --type secret_text
 # Paste your production secret key when prompted
-
-bunx cf workers secrets update CLERK_WEBHOOK_SECRET --worker luiz-dk --type secret_text
-# Paste your webhook secret when prompted
 ```
 
-### 4. Configure Webhook
-
-1. Go to **Clerk Dashboard → Webhooks**
-2. Click **Add Endpoint**
-3. Enter URL: `https://luiz.dk/api/webhooks/clerk`
-4. Subscribe to events:
-   - `user.created`
-   - `user.deleted`
-   - `user.updated`
-5. Copy the **Signing Secret** to `CLERK_WEBHOOK_SECRET`
-
-### 5. Configure Allowed Domains
+### 4. Configure Allowed Domains
 
 In Clerk Dashboard → **Domains**:
 
@@ -108,7 +87,7 @@ In Clerk Dashboard → **Domains**:
 - Add `luiz.dk`
 - Add `*.luiz.dk` (if using subdomains)
 
-### 6. Run Database Migration
+### 5. Run Database Migration
 
 Create the tables:
 
@@ -120,7 +99,7 @@ bun run db:migrate
 bun run db:migrate:prod
 ```
 
-### 7. Set Your First Admin User
+### 6. Set Your First Admin User
 
 After deploying and signing up with your account:
 
@@ -204,13 +183,9 @@ export const POST = async ({ locals }) => {
 
 ## Role Management
 
-### Default Role Assignment
+### Default Role
 
-When a user signs up:
-
-1. Clerk webhook fires `user.created` event
-2. Webhook endpoint `/api/webhooks/clerk` receives it
-3. Automatically sets `publicMetadata.role = 'user'`
+A new user has no role in Clerk. Everyone without the role `admin` is a normal user.
 
 ### Changing Roles
 
@@ -280,16 +255,12 @@ Local dev bypasses rate limits for easier testing.
 # 1. Apply database migration
 bun run db:migrate:prod
 
-# 2. Set Clerk secrets
+# 2. Set the Clerk secret
 bunx cf workers secrets update CLERK_SECRET_KEY --worker luiz-dk --type secret_text
-bunx cf workers secrets update CLERK_WEBHOOK_SECRET --worker luiz-dk --type secret_text
 
 # 3. Deploy: merge a conventional commit to main. The release deploys it.
 
-# 4. Configure webhook URL in Clerk Dashboard
-# URL: https://luiz.dk/api/webhooks/clerk
-
-# 5. Test in production
+# 4. Test in production
 # - Sign up at https://luiz.dk/register
 # - Create URLs (rate limited as anonymous)
 # - Sign in and create more (unlimited)
@@ -308,13 +279,6 @@ bunx cf workers secrets update CLERK_WEBHOOK_SECRET --worker luiz-dk --type secr
 1. Check browser console for network errors
 2. Verify `CLERK_FRONTEND_API` is correct
 3. Check Clerk Dashboard → Domains for allowed domains
-
-### Webhook not receiving events
-
-1. Check webhook URL is correct: `https://luiz.dk/api/webhooks/clerk`
-2. Verify `CLERK_WEBHOOK_SECRET` matches Clerk Dashboard
-3. Check Cloudflare logs: `bun run tail`
-4. Test webhook in Clerk Dashboard → Webhooks → Test
 
 ### Rate limiting not working
 
@@ -343,11 +307,6 @@ To test:
 - Never commit `.env` to git
 - Use `cf workers secrets` for production
 - Rotate keys periodically
-
-✅ **Webhook Verification**
-
-- Webhook signature is always verified using Svix
-- Invalid signatures are rejected with 400
 
 ✅ **Rate Limiting**
 
@@ -419,5 +378,4 @@ Your URL shortener now has:
 - ✅ Admin/User roles
 - ✅ Rate limiting for anonymous users
 - ✅ User management dashboard
-- ✅ Webhook integration
 - ✅ User-owned URLs
