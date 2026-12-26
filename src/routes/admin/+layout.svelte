@@ -13,7 +13,7 @@
 	];
 
 	function isCurrent(href: string) {
-		return page.url.pathname.startsWith(href);
+		return page.route.id === href;
 	}
 </script>
 

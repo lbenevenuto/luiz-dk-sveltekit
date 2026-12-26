@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 
-vi.mock('$app/state', () => ({ page: { url: new URL('https://luiz.dk/admin/users?page=2') } }));
+vi.mock('$app/state', () => ({
+	page: { url: new URL('https://luiz.dk/admin/%75sers?page=2'), route: { id: '/admin/users' } }
+}));
 
 import AdminLayout from './admin/+layout.svelte';
 import Dashboard from './dashboard/+page.svelte';
