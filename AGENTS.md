@@ -92,7 +92,7 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) â
 
 **Pre-commit:** Husky + lint-staged runs prettier + eslint on `*.{js,ts,svelte}` and prettier on `json`, `jsonc`, `css`, `html`, `md`, `yml`.
 
-**Deploy:** Triggered on GitHub release published. CI runs `bun run build`, then `bunx cf deploy --prebuilt --mode production` with the release tag and commit. `--mode production` refuses a build made by `bun run preview`. A deploy keeps the secrets that are already stored on the Worker.
+**Deploy:** Triggered on GitHub release published. CI runs `bun run build`, then `bunx cf deploy --prebuilt --mode production` with the release tag and commit. `--mode production` refuses a build made by `bun run preview`. A deploy keeps the secrets that are already stored on the Worker. Deploys run one at a time, and a newer release cancels one that is still waiting. Do not re-run an old deploy while another one runs or waits: the old version can end up live.
 
 **Environment setup:**
 
