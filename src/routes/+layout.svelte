@@ -55,7 +55,6 @@
 		void (async () => {
 			try {
 				const clerk = await initializeClerk({
-					publishableKey: data.clerkPublishableKey,
 					appearance: {
 						variables: {
 							colorPrimary: 'var(--clerk-accent)',

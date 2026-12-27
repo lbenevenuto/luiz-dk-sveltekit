@@ -1,8 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 
-vi.mock('$app/env', () => ({ browser: true }));
-
 import SocialLoginButtons from './SocialLoginButtons.svelte';
 
 const signUp = vi.fn();

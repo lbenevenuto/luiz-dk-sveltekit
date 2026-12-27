@@ -1,7 +1,6 @@
 # npm-check-updates configuration.
 reject:
-  # typescript-eslint@8.73.0 (latest) caps typescript at "<6.1.0", and
-  # svelte-check@4.7.8 peers "^5 || ^6". TS 7.0.2 breaks both (and drops the
-  # tsserver bin). 6.0.3 is the last 6.x. Revisit once typescript-eslint and
-  # svelte-check accept TS 7.
+  # typescript-eslint@8.77.0 (latest) caps typescript at "<6.1.0", and 6.0.3 is
+  # the last 6.x. Revisit once typescript-eslint accepts TS 7, which has no
+  # tsserver bin.
   - typescript

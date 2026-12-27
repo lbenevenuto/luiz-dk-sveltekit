@@ -55,7 +55,7 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) â
 ## Tech Stack
 
 - **Framework:** SvelteKit (Svelte 5 runes) on Cloudflare Workers
-- **Runtime:** Bun (package manager), Node >= 26.13 (for semantic-release and the Cloudflare CLI, `cf`)
+- **Runtime:** Bun (package manager), Node >= 26.13 (for semantic-release)
 - **Database:** Drizzle ORM on SQLite (local) / Cloudflare D1 (prod)
 - **Auth:** Clerk (`@clerk/backend` server-side, JS SDK client-side with types from `@clerk/shared/types`; raise the major version of `@clerk/shared` only together with the script versions in `src/routes/+layout.svelte`)
 - **Styling:** Tailwind CSS v4 (utility-first)
@@ -88,11 +88,11 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) â
 | DB migrate (prod)  | `bun run db:migrate:prod`                                                    |
 | Clear artifacts    | `bun run clear` (cleanup script; see `package.json` for exact paths removed) |
 
-**CI:** Runs `lint -> check -> test (with coverage thresholds) -> build` on push to `main` and all PRs. Uses `.github/actions/setup` which installs Node 26 and Bun 1.5.0 and runs `bun install --frozen-lockfile`.
+**CI:** Runs `lint -> check -> test (with coverage thresholds) -> build` on push to `main` and all PRs. Uses `.github/actions/setup`, which sets the Node and Bun versions and runs `bun install --frozen-lockfile`.
 
-**Pre-commit:** Husky + lint-staged runs prettier + eslint on `*.{js,ts,svelte}` and prettier on `json`, `jsonc`, `css`, `html`, `md`, `yml`.
+**Pre-commit:** Husky + lint-staged runs prettier + eslint on `*.{js,ts,svelte}` and prettier on `json`, `jsonc`, `css`, `html`, `md`, `yml`, `yaml`.
 
-**Deploy:** Triggered on GitHub release published. CI runs `bun run build`, then `bunx cf deploy --prebuilt --mode production` with the release tag and commit. `--mode production` refuses a build made by `bun run preview`. A deploy keeps the secrets that are already stored on the Worker. Deploys run one at a time, and a newer release cancels one that is still waiting. Do not re-run an old deploy while another one runs or waits: the old version can end up live.
+**Deploy:** Triggered on GitHub release published. CI runs `bun run build`, then `bunx cf deploy --prebuilt --mode production --no-provision` with the release tag and commit. `--mode production` refuses a build made by `bun run preview`. A deploy keeps the secrets that are already stored on the Worker. Deploys run one at a time, and a newer release cancels one that is still waiting. Do not re-run an old deploy while another one runs or waits: the old version can end up live.
 
 **Environment setup:**
 

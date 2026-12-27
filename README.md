@@ -13,7 +13,7 @@ Personal URL shortener and playground for serverless tooling. Built with SvelteK
 ## Requirements
 
 - Bun (CI pins the version in `.github/actions/setup/action.yml`)
-- Node >= 26.13 for semantic-release and the Cloudflare CLI (`cf`)
+- Node >= 26.13 for semantic-release
 
 ## Environment
 
@@ -41,7 +41,7 @@ bun run preview
 
 Do not leave out `--local`: without it, `cf` migrates the live database.
 
-`bun run preview` makes its own build with the values from `.env`. Run `bun run build` again before a manual deploy, and deploy with `bunx cf deploy --prebuilt --mode production`, which refuses a preview build. For that build, set `PUBLIC_SENTRY_DSN` and `SENTRY_AUTH_TOKEN` in the shell, or browser errors and source maps do not reach Sentry.
+`bun run preview` makes its own build with the values from `.env`. Run `bun run build` again before a manual deploy, and deploy with `bunx cf deploy --prebuilt --mode production --no-provision`, which refuses a preview build. For that build, set `PUBLIC_SENTRY_DSN` and `SENTRY_AUTH_TOKEN` in the shell, or browser errors and source maps do not reach Sentry.
 
 The preview cannot create new short links, because their counter runs in a separate Worker (`durable-object-global-counter`).
 

@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mount, unmount } from 'svelte';
 
 const { goto } = vi.hoisted(() => ({ goto: vi.fn() }));
-vi.mock('$app/env', () => ({ browser: true }));
 vi.mock('$app/navigation', () => ({ goto }));
 
 import SsoCallback from './+page.svelte';

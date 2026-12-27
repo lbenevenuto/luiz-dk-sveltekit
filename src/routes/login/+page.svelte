@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -18,13 +17,15 @@
 
 	type Step = 'credentials' | 'second-factor';
 
+	// Read once: the "Sign In" link in the header drops the parameter while this page stays open.
+	const redirectUrl = normalizeRedirectPath(page.url.searchParams.get('redirect_url'));
+
 	let step = $state<Step>('credentials');
 	let email = $state('');
 	let password = $state('');
 	let secondFactorCode = $state('');
 	let loading = $state(false);
 	let error = $state('');
-	let redirectUrl = $state('/');
 	let signInAttempt = $state<SignInResource | null>(null);
 	let secondFactorStrategy = $state<'email_code' | 'phone_code' | 'totp'>('email_code');
 	const rateLimiter = createClientRateLimiter();
@@ -45,10 +46,6 @@
 	function isTotpFactor(factor: SignInSecondFactor) {
 		return factor.strategy === 'totp';
 	}
-
-	onMount(() => {
-		redirectUrl = normalizeRedirectPath(page.url.searchParams.get('redirect_url'));
-	});
 
 	async function handleCredentialsSubmit(e: Event) {
 		e.preventDefault();

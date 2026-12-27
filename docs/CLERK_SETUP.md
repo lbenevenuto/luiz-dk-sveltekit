@@ -131,7 +131,7 @@ After deploying and signing up with your account:
 
 ```typescript
 1. Load Clerk's components (@clerk/ui) and Clerk.js from CDN, in that order
-2. Initialize with publishableKey
+2. Initialize (Clerk.js takes the publishable key from its script tag)
 3. Listen for user state changes
 4. Show Sign In/Sign Up buttons OR user menu
 5. Display Admin link if user.publicMetadata.role === 'admin'
