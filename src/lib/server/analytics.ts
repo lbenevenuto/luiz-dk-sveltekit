@@ -54,7 +54,7 @@ export function parseBrowser(ua: string): string {
 	return 'Other';
 }
 
-function aggregateAnalytics(analytics: Array<AnalyticsRow & { id: string }>, days: number): ChartData {
+function aggregateAnalytics(analytics: AnalyticsRow[], days: number): ChartData {
 	const dailyClicks = new Map<string, number>();
 	const countryStats = new Map<string, number>();
 	const browserStats = new Map<string, number>();
@@ -62,13 +62,13 @@ function aggregateAnalytics(analytics: Array<AnalyticsRow & { id: string }>, day
 
 	for (let i = 0; i < days; i++) {
 		const d = new Date();
-		d.setDate(d.getDate() - i);
+		d.setUTCDate(d.getUTCDate() - i);
 		dailyClicks.set(d.toISOString().split('T')[0], 0);
 	}
 
 	for (const row of analytics) {
 		const clicks = Number(row.clicks ?? 1);
-		const date = row.timestamp.split('T')[0];
+		const date = row.timestamp.slice(0, 10);
 		if (dailyClicks.has(date)) {
 			dailyClicks.set(date, (dailyClicks.get(date) || 0) + clicks);
 		}
@@ -79,9 +79,9 @@ function aggregateAnalytics(analytics: Array<AnalyticsRow & { id: string }>, day
 		const browser = parseBrowser(row.userAgent || 'Unknown');
 		browserStats.set(browser, (browserStats.get(browser) || 0) + clicks);
 
-		let referrer = row.referrer || 'Direct';
+		let referrer = row.referrer || 'direct';
 		try {
-			if (referrer !== 'Direct') {
+			if (referrer !== 'direct') {
 				referrer = new URL(referrer).hostname;
 			}
 		} catch {
@@ -131,7 +131,8 @@ function toRows(data: AnalyticsRow[]): Array<AnalyticsRow & { id: string }> {
 	return data.map((row) => ({
 		...row,
 		id: crypto.randomUUID(),
-		timestamp: new Date(row.timestamp).toISOString()
+		// The SQL API answers in UTC without naming the zone, so `new Date` alone would read local time.
+		timestamp: new Date(`${row.timestamp.slice(0, 19)}Z`).toISOString()
 	}));
 }
 
@@ -194,7 +195,7 @@ export async function fetchChartAnalytics(options: { days: number; shortCodes?: 
 
 	try {
 		const chartResult = await queryAnalyticsEngine(chartSql);
-		return { charts: aggregateAnalytics(toRows(chartResult.data), days) };
+		return { charts: aggregateAnalytics(chartResult.data, days) };
 	} catch (error) {
 		logger.error('analytics.chart_fetch_error', {
 			error: getErrorMessage(error)

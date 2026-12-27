@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { parseBrowser } from './analytics';
 
 const CREDENTIALS = { CLOUDFLARE_ACCOUNT_ID: 'test', CLOUDFLARE_API_TOKEN_ANALYTICS: 'token' };
@@ -216,5 +216,55 @@ describe('fetchAnalyticsLog', () => {
 
 		expect(result.rows).toEqual([]);
 		expect(result.error).toBe('Failed to fetch analytics data');
+	});
+});
+
+// Cloudflare's SQL API answers in UTC and does not say so: `2026-12-27 00:00:00`.
+describe('times on a machine that does not run in UTC', () => {
+	beforeEach(() => {
+		vi.restoreAllMocks();
+		vi.resetModules();
+		vi.stubEnv('TZ', 'Europe/Copenhagen');
+		// 01:30 in Copenhagen, on the night after the clocks went forward.
+		vi.setSystemTime(new Date('2026-03-29T23:30:00Z'));
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.unstubAllEnvs();
+	});
+
+	it('counts clicks on the day that Cloudflare names', async () => {
+		const { fetchChartAnalytics } = await loadAnalyticsModule(true);
+		const click = { country: 'DK', userAgent: 'Firefox/1', referrer: 'direct' };
+		const data = [
+			{ ...click, timestamp: '2026-03-29 00:00:00', clicks: '2' },
+			{ ...click, timestamp: '2026-03-23 00:00:00', clicks: '3' }
+		];
+		vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ meta: [], data, rows: 2 })));
+
+		const { charts } = await fetchChartAnalytics({ days: 7 });
+
+		expect(charts?.daily).toEqual([
+			{ date: '2026-03-23', count: 3 },
+			{ date: '2026-03-24', count: 0 },
+			{ date: '2026-03-25', count: 0 },
+			{ date: '2026-03-26', count: 0 },
+			{ date: '2026-03-27', count: 0 },
+			{ date: '2026-03-28', count: 0 },
+			{ date: '2026-03-29', count: 2 }
+		]);
+	});
+
+	it('gives the log the time of the click', async () => {
+		const { fetchAnalyticsLog } = await loadAnalyticsModule(true);
+		const data = [{ shortCode: 'abc', timestamp: '2026-03-29 20:15:30' }];
+		vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+			return new Response(JSON.stringify({ meta: [], data, rows: 1 }));
+		});
+
+		const { rows } = await fetchAnalyticsLog({ days: 7 });
+
+		expect(rows[0].timestamp).toBe('2026-03-29T20:15:30.000Z');
 	});
 });
