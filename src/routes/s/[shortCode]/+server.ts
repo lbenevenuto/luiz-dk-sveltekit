@@ -35,7 +35,7 @@ export const GET: RequestHandler = async ({ params, request, locals }) => {
 
 	// Check cache first for permanent URLs (avoids D1 query)
 	const cacheAdapter = await getCacheAdapter();
-	const cachedUrl = cacheAdapter ? await cacheAdapter.get(`redirect:${shortCode}`) : null;
+	const cachedUrl = await cacheAdapter.get(`redirect:${shortCode}`);
 	if (cachedUrl) {
 		trackAnalytics(request, shortCode);
 		logger.info('redirect.cache_hit', { shortCode, target: sanitizeUrlForLog(cachedUrl) });
@@ -50,7 +50,7 @@ export const GET: RequestHandler = async ({ params, request, locals }) => {
 			return new Response('This link has expired.', { status: 410 });
 		}
 
-		if (cacheAdapter && !expiresAtMs) {
+		if (!expiresAtMs) {
 			// Refill KV so permanent links stop hitting D1 once the 7-day TTL lapses.
 			waitUntil(cacheAdapter.set(`redirect:${shortCode}`, res.originalUrl, 604800));
 		}

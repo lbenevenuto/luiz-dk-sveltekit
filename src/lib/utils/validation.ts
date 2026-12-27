@@ -59,26 +59,10 @@ export function sanitizeUrlForLog(input: string): string {
 	}
 }
 
-export function getClientIdentifierForRateLimit(
-	headers: Headers,
-	options: { trustForwardedFor?: boolean } = {}
-): string {
+export function getClientIdentifierForRateLimit(headers: Headers): string {
 	const cfConnectingIp = headers.get('CF-Connecting-IP');
 	if (cfConnectingIp) {
 		return sanitizeIdentifier(cfConnectingIp.trim());
-	}
-
-	if (options.trustForwardedFor) {
-		const forwardedFor = headers.get('X-Forwarded-For');
-		if (forwardedFor) {
-			const firstIp = forwardedFor
-				.split(',')[0]
-				?.trim()
-				.replace(/^["']|["']$/g, '');
-			if (firstIp) {
-				return sanitizeIdentifier(firstIp);
-			}
-		}
 	}
 
 	return 'unknown';

@@ -90,7 +90,7 @@ export const actions = {
 
 		const clearCache = async () => {
 			const cacheAdapter = await getCacheAdapter();
-			await cacheAdapter?.delete(`redirect:${shortCode}`);
+			await cacheAdapter.delete(`redirect:${shortCode}`);
 		};
 		const logCacheError = (error: unknown) =>
 			logger.error('admin.urls.cache_delete_failed', { shortCode, error: getErrorMessage(error) });

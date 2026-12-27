@@ -78,9 +78,7 @@ export const createShortUrl = async (
 		: await findExistingUrl(db, normalizedUrl, { userId: userId ?? undefined, expiring: false });
 
 	if (existing) {
-		if (cacheAdapter) {
-			await cacheAdapter.set(`redirect:${existing.shortCode}`, normalizedUrl, 604800); // 7 days
-		}
+		await cacheAdapter.set(`redirect:${existing.shortCode}`, normalizedUrl, 604800); // 7 days
 		return { shortCode: existing.shortCode, isExisting: true, expiresAt: null };
 	}
 
@@ -97,7 +95,7 @@ export const createShortUrl = async (
 		}
 	}
 
-	if (cacheAdapter && !expiresAt) {
+	if (!expiresAt) {
 		await cacheAdapter.set(`redirect:${shortCode}`, normalizedUrl, 604800); // 7 days
 	}
 

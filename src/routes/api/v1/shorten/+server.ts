@@ -50,8 +50,7 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 
 	// Check rate limit for anonymous users
 	if (!auth.userId) {
-		const trustForwardedFor = env.TRUST_X_FORWARDED_FOR === 'true';
-		const ip = getClientIdentifierForRateLimit(request.headers, { trustForwardedFor });
+		const ip = getClientIdentifierForRateLimit(request.headers);
 
 		const rateLimitResult = await checkAnonymousRateLimit(ip, locals.db);
 

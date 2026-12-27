@@ -56,32 +56,10 @@ export const authHandle: Handle = async ({ event, resolve }) => {
 		};
 	}
 
-	if (publicRoute) {
-		const response = await resolve(event);
-
-		if (requestState.headers) {
-			requestState.headers.forEach((value, key) => {
-				response.headers.append(key, value);
-			});
-		}
-
-		return response;
-	}
-
-	if (requestState.headers) {
-		const locationHeader = requestState.headers.get('location');
-		if (locationHeader) {
-			return new Response(null, {
-				status: 307,
-				headers: requestState.headers
-			});
-		}
-	}
-
-	if (requestState.status === 'handshake') {
-		logger.info('auth.handshake_required', { path: url.pathname });
+	// Clerk asks for a redirect first, usually to its own site to renew the session. Public pages do not wait for that.
+	if (!publicRoute && requestState.headers.has('location')) {
 		return new Response(null, {
-			status: 401,
+			status: 307,
 			headers: requestState.headers
 		});
 	}
@@ -105,11 +83,9 @@ export const authHandle: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event);
 
 	// Forward any observability or session maintenance headers from Clerk
-	if (requestState.headers) {
-		requestState.headers.forEach((value, key) => {
-			response.headers.append(key, value);
-		});
-	}
+	requestState.headers.forEach((value, key) => {
+		response.headers.append(key, value);
+	});
 
 	return response;
 };

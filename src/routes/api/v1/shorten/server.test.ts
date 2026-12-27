@@ -3,7 +3,7 @@ import { POST } from './+server';
 import type { RequestEvent } from '@sveltejs/kit';
 import type { DrizzleClient } from '#lib/server/db/client.ts';
 
-const { env } = vi.hoisted(() => ({ env: {} as Record<string, unknown> }));
+const { env } = vi.hoisted(() => ({ env: {} }));
 vi.mock('cloudflare:workers', () => ({ env }));
 
 // Mock dependencies
@@ -95,7 +95,7 @@ describe('POST /api/v1/shorten', () => {
 			expiresAt: null,
 			anonymous: true
 		});
-		expect(checkAnonymousRateLimit).toHaveBeenCalled();
+		expect(checkAnonymousRateLimit).toHaveBeenCalledWith('127.0.0.1', mockLocals.db);
 		expect(createShortUrl).toHaveBeenCalledWith('https://example.com', null, mockLocals.db, null, null);
 		expect(logger.info).toHaveBeenCalledWith(
 			'shorten.created',
@@ -363,29 +363,11 @@ describe('POST /api/v1/shorten', () => {
 		);
 	});
 
-	it('should trust X-Forwarded-For only when explicitly enabled', async () => {
+	it('should ignore X-Forwarded-For, which visitors can set themselves', async () => {
 		vi.mocked(checkAnonymousRateLimit).mockResolvedValue({ success: true });
 		vi.mocked(createShortUrl).mockResolvedValue({ shortCode: 'abc', isExisting: false, expiresAt: null });
 
-		env.TRUST_X_FORWARDED_FOR = 'true';
-
-		const trustedEvent: Partial<RequestEvent> = {
-			locals: mockLocals,
-			request: new Request('http://localhost/api/v1/shorten', {
-				method: 'POST',
-				body: JSON.stringify({ url: 'https://example.com' }),
-				headers: {
-					'X-Forwarded-For': '203.0.113.7, 198.51.100.2'
-				}
-			})
-		};
-
-		await POST(trustedEvent as Parameters<typeof POST>[0]);
-		delete env.TRUST_X_FORWARDED_FOR;
-
-		expect(checkAnonymousRateLimit).toHaveBeenCalledWith('203.0.113.7', mockLocals.db);
-
-		const untrustedEvent: Partial<RequestEvent> = {
+		const event: Partial<RequestEvent> = {
 			locals: mockLocals,
 			request: new Request('http://localhost/api/v1/shorten', {
 				method: 'POST',
@@ -396,7 +378,7 @@ describe('POST /api/v1/shorten', () => {
 			})
 		};
 
-		await POST(untrustedEvent as Parameters<typeof POST>[0]);
+		await POST(event as Parameters<typeof POST>[0]);
 
 		expect(checkAnonymousRateLimit).toHaveBeenCalledWith('unknown', mockLocals.db);
 	});
