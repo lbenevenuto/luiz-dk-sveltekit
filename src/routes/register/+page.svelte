@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import type { SignUpResource } from '@clerk/shared/types';
 	import FormInput from '#lib/components/FormInput.svelte';
 	import SubmitButton from '#lib/components/SubmitButton.svelte';
 	import SocialLoginButtons from '#lib/components/SocialLoginButtons.svelte';
@@ -25,7 +26,7 @@
 	let clerkError = $state('');
 	let error = $state('');
 	let successMessage = $state('');
-	let signUpAttempt = $state<ClerkSignUpAttempt | null>(null);
+	let signUpAttempt = $state<SignUpResource | null>(null);
 
 	const RESEND_SUCCESS_TIMEOUT_MS = 3000;
 
@@ -83,12 +84,7 @@
 
 		try {
 			const clerk = await waitForClerk();
-			const params = {
-				emailAddress: email,
-				password
-			};
-
-			const result = await clerk.client.signUp.create(params);
+			const result = await clerk.client.signUp.create({ emailAddress: email, password });
 
 			signUpAttempt = result;
 

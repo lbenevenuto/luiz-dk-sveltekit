@@ -57,7 +57,7 @@ Uses [semantic-release](https://semantic-release.gitbook.io/semantic-release/) â
 - **Framework:** SvelteKit (Svelte 5 runes) on Cloudflare Workers
 - **Runtime:** Bun (package manager), Node >= 26.13 (for semantic-release and the Cloudflare CLI, `cf`)
 - **Database:** Drizzle ORM on SQLite (local) / Cloudflare D1 (prod)
-- **Auth:** Clerk (`@clerk/backend` server-side, JS SDK client-side)
+- **Auth:** Clerk (`@clerk/backend` server-side, JS SDK client-side with types from `@clerk/shared/types`; raise the major version of `@clerk/shared` only together with the script versions in `src/routes/+layout.svelte`)
 - **Styling:** Tailwind CSS v4 (utility-first)
 - **Validation:** Zod v4
 - **Monitoring:** Sentry (`@sentry/sveltekit`)

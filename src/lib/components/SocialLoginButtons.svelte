@@ -28,10 +28,9 @@
 			const safeRedirect = normalizeRedirectPath(redirectTo);
 			const callbackUrl = `${window.location.origin}/sso-callback?redirect_url=${encodeURIComponent(safeRedirect)}`;
 
-			// Use snake_case redirect_url as required by Clerk API
 			const signUp = await clerk.client.signUp.create({
 				strategy,
-				redirect_url: callbackUrl
+				redirectUrl: callbackUrl
 			});
 
 			// Get the external OAuth redirect URL
@@ -54,7 +53,7 @@
 					const callbackUrl = `${window.location.origin}/sso-callback?redirect_url=${encodeURIComponent(safeRedirect)}`;
 					const signIn = await clerk.client.signIn.create({
 						strategy,
-						redirect_url: callbackUrl
+						redirectUrl: callbackUrl
 					});
 
 					const redirectUrl = signIn.firstFactorVerification?.externalVerificationRedirectURL;

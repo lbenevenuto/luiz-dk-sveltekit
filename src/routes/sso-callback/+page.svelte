@@ -49,7 +49,7 @@
 					signUpFallbackRedirectUrl: redirectTo
 				},
 				// Clerk calls this only when the sign-in did not finish, with a page of its hosted portal, which we don't use.
-				() => {
+				async () => {
 					finished = false;
 				}
 			);
