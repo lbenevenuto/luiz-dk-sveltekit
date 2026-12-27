@@ -1,13 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { browser } from '$app/env';
-	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import FormInput from '#lib/components/FormInput.svelte';
 	import SubmitButton from '#lib/components/SubmitButton.svelte';
 	import SocialLoginButtons from '#lib/components/SocialLoginButtons.svelte';
-	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
+	import AuthPanel from '#lib/components/AuthPanel.svelte';
 	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
 	import { activateSession, waitForClerk } from '#lib/client/clerk.ts';
 	import { getClerkErrorMessage } from '#lib/client/clerk-errors.ts';
@@ -21,35 +18,11 @@
 	let confirmPassword = $state('');
 	let verificationCode = $state('');
 	let loading = $state(false);
-	let clerkLoaded = $state(false);
-	let clerkError = $state('');
 	let error = $state('');
 	let successMessage = $state('');
 	let signUpAttempt = $state<ClerkSignUpAttempt | null>(null);
 
 	const RESEND_SUCCESS_TIMEOUT_MS = 3000;
-
-	onMount(async () => {
-		if (browser) {
-			if (!page.data.clerkPublishableKey || !page.data.clerkFrontendApi) {
-				clerkError = 'Authentication is not configured for this environment.';
-				return;
-			}
-
-			try {
-				const clerk = await waitForClerk();
-				clerkLoaded = true;
-				clerkError = '';
-
-				if (clerk.user) {
-					goto(resolve('/'));
-				}
-			} catch (err) {
-				console.error('Clerk failed to load:', err);
-				clerkError = 'Authentication failed to initialize. Check Clerk production keys and frontend API.';
-			}
-		}
-	});
 
 	async function handleSignUp(e: Event) {
 		e.preventDefault();
@@ -197,17 +170,8 @@
 			</p>
 		</div>
 
-		<div class="panel p-6 sm:p-8">
-			{#if !clerkLoaded}
-				<div class="flex flex-col items-center space-y-4">
-					{#if clerkError}
-						<ErrorAlert message={clerkError} class="text-sm" />
-					{:else}
-						<LoadingSpinner class="border-2 border-accent border-t-transparent" />
-						<p class="text-sm text-muted">Loading authentication...</p>
-					{/if}
-				</div>
-			{:else if step === 'form'}
+		<AuthPanel onSignedIn={() => goto(resolve('/'))}>
+			{#if step === 'form'}
 				<form onsubmit={handleSignUp} class="space-y-5">
 					{#if error}
 						<ErrorAlert message={error} />
@@ -288,7 +252,7 @@
 					</div>
 				</form>
 			{/if}
-		</div>
+		</AuthPanel>
 
 		<p class="mt-4 text-center text-sm text-muted">
 			Already have an account?

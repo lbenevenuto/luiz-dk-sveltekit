@@ -55,6 +55,14 @@ describe('login page', () => {
 		vi.unstubAllGlobals();
 	});
 
+	it('sends a visitor who is already signed in to the page they asked for', async () => {
+		await unmount(component);
+		vi.stubGlobal('Clerk', { client: {}, user: { id: 'user_1' } });
+		component = mount(Login, { target: document.body });
+		await vi.advanceTimersByTimeAsync(0);
+		expect(goto).toHaveBeenCalledExactlyOnceWith('/dashboard');
+	});
+
 	// Clerk answers needs_client_trust instead of needs_second_factor when only the device is new.
 	it.each(['needs_second_factor', 'needs_client_trust'])('asks for the emailed code on %s', async (status) => {
 		attemptFirstFactor.mockResolvedValue({

@@ -65,6 +65,14 @@ describe('forgot password page', () => {
 		await submit();
 	}
 
+	it('sends a visitor who is already signed in home', async () => {
+		await unmount(component);
+		vi.stubGlobal('Clerk', { client: {}, user: { id: 'user_1' } });
+		component = mount(ForgotPassword, { target: document.body });
+		await vi.advanceTimersByTimeAsync(0);
+		expect(goto).toHaveBeenCalledExactlyOnceWith('/');
+	});
+
 	it('confirms that the code was sent again', async () => {
 		await resend();
 		expect(prepareFirstFactor).toHaveBeenCalledTimes(2);

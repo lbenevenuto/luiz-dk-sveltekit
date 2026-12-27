@@ -7,7 +7,7 @@
 	import FormInput from '#lib/components/FormInput.svelte';
 	import SubmitButton from '#lib/components/SubmitButton.svelte';
 	import SocialLoginButtons from '#lib/components/SocialLoginButtons.svelte';
-	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
+	import AuthPanel from '#lib/components/AuthPanel.svelte';
 	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
 	import { activateSession, waitForClerk } from '#lib/client/clerk.ts';
 	import { normalizeRedirectPath } from '#lib/client/redirect.ts';
@@ -25,8 +25,6 @@
 	let password = $state('');
 	let secondFactorCode = $state('');
 	let loading = $state(false);
-	let clerkLoaded = $state(false);
-	let clerkError = $state('');
 	let error = $state('');
 	let redirectUrl = $state('/');
 	let signInAttempt = $state<ClerkSignInAttempt | null>(null);
@@ -50,28 +48,8 @@
 		return factor.strategy === 'totp';
 	}
 
-	onMount(async () => {
-		if (browser) {
-			redirectUrl = normalizeRedirectPath(page.url.searchParams.get('redirect_url'));
-
-			if (!page.data.clerkPublishableKey || !page.data.clerkFrontendApi) {
-				clerkError = 'Authentication is not configured for this environment.';
-				return;
-			}
-
-			try {
-				const clerk = await waitForClerk();
-				clerkLoaded = true;
-				clerkError = '';
-
-				if (clerk.user) {
-					goToRedirect(redirectUrl);
-				}
-			} catch (err) {
-				console.error('Clerk failed to load:', err);
-				clerkError = 'Authentication failed to initialize. Check Clerk production keys and frontend API.';
-			}
-		}
+	onMount(() => {
+		redirectUrl = normalizeRedirectPath(page.url.searchParams.get('redirect_url'));
 	});
 
 	async function handleCredentialsSubmit(e: Event) {
@@ -255,17 +233,8 @@
 			</p>
 		</div>
 
-		<div class="panel p-6 sm:p-8">
-			{#if !clerkLoaded}
-				<div class="flex flex-col items-center space-y-4">
-					{#if clerkError}
-						<ErrorAlert message={clerkError} class="text-sm" />
-					{:else}
-						<LoadingSpinner class="border-2 border-accent border-t-transparent" />
-						<p class="text-sm text-muted">Loading authentication...</p>
-					{/if}
-				</div>
-			{:else if step === 'credentials'}
+		<AuthPanel onSignedIn={() => goToRedirect(redirectUrl)}>
+			{#if step === 'credentials'}
 				<form onsubmit={handleCredentialsSubmit} class="space-y-5">
 					{#if error}
 						<ErrorAlert message={error} />
@@ -338,7 +307,7 @@
 					</div>
 				</form>
 			{/if}
-		</div>
+		</AuthPanel>
 
 		<p class="mt-4 text-center text-sm text-muted">
 			Don't have an account?

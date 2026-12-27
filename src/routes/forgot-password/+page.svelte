@@ -1,12 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
-	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import FormInput from '#lib/components/FormInput.svelte';
 	import SubmitButton from '#lib/components/SubmitButton.svelte';
-	import LoadingSpinner from '#lib/components/LoadingSpinner.svelte';
+	import AuthPanel from '#lib/components/AuthPanel.svelte';
 	import ErrorAlert from '#lib/components/ErrorAlert.svelte';
 	import { activateSession, waitForClerk } from '#lib/client/clerk.ts';
 	import { getClerkErrorMessage } from '#lib/client/clerk-errors.ts';
@@ -21,8 +19,6 @@
 	let newPassword = $state('');
 	let confirmPassword = $state('');
 	let loading = $state(false);
-	let clerkLoaded = $state(false);
-	let clerkError = $state('');
 	let error = $state('');
 	let signInAttempt = $state<ClerkSignInAttempt | null>(null);
 	const rateLimiter = createClientRateLimiter();
@@ -35,28 +31,6 @@
 	$effect(() => {
 		if (email || resetCode || newPassword || confirmPassword) {
 			error = '';
-		}
-	});
-
-	onMount(async () => {
-		if (browser) {
-			if (!page.data.clerkPublishableKey || !page.data.clerkFrontendApi) {
-				clerkError = 'Authentication is not configured for this environment.';
-				return;
-			}
-
-			try {
-				const clerk = await waitForClerk();
-				clerkLoaded = true;
-				clerkError = '';
-
-				if (clerk.user) {
-					goto(resolve('/'));
-				}
-			} catch (err) {
-				console.error('Clerk failed to load:', err);
-				clerkError = 'Authentication failed to initialize. Check Clerk production keys and frontend API.';
-			}
 		}
 	});
 
@@ -238,18 +212,8 @@
 			</p>
 		</div>
 
-		<div class="panel p-6 sm:p-8">
-			{#if !clerkLoaded}
-				<!-- Loading state -->
-				<div class="flex flex-col items-center space-y-4">
-					{#if clerkError}
-						<ErrorAlert message={clerkError} class="text-sm" />
-					{:else}
-						<LoadingSpinner class="border-2 border-accent border-t-transparent" />
-						<p class="text-sm text-muted">Loading...</p>
-					{/if}
-				</div>
-			{:else if step === 'email'}
+		<AuthPanel onSignedIn={() => goto(resolve('/'))}>
+			{#if step === 'email'}
 				<!-- Step 1: Email input -->
 				<form onsubmit={handleEmailSubmit} class="space-y-5">
 					<FormInput
@@ -324,7 +288,7 @@
 			{#if error}
 				<ErrorAlert message={error} class="mt-6 text-sm" />
 			{/if}
-		</div>
+		</AuthPanel>
 
 		{#if step === 'email'}
 			<p class="mt-4 text-center text-sm text-muted">
