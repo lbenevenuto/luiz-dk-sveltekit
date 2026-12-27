@@ -51,7 +51,7 @@ function pollForClerk(get: () => ClerkInstance | null, timeoutMs: number, messag
 }
 
 export function initializeClerk(
-	options: Parameters<ClerkInstance['load']>[0],
+	options: Parameters<ClerkInstance['load']>[0] & { publishableKey: string },
 	timeoutMs = DEFAULT_TIMEOUT_MS
 ): Promise<ClerkInstance> {
 	const existing = getClerkClient();

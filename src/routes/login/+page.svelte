@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import type { SignInResource, SignInSecondFactor } from '@clerk/shared/types';
 	import FormInput from '#lib/components/FormInput.svelte';
 	import SubmitButton from '#lib/components/SubmitButton.svelte';
 	import SocialLoginButtons from '#lib/components/SocialLoginButtons.svelte';
@@ -16,9 +17,6 @@
 	import SEO from '#lib/components/SEO.svelte';
 
 	type Step = 'credentials' | 'second-factor';
-	type EmailFactor = Extract<ClerkSupportedSecondFactor, { strategy: 'email_code' }>;
-	type PhoneFactor = Extract<ClerkSupportedSecondFactor, { strategy: 'phone_code' }>;
-	type TotpFactor = Extract<ClerkSupportedSecondFactor, { strategy: 'totp' }>;
 
 	let step = $state<Step>('credentials');
 	let email = $state('');
@@ -27,8 +25,8 @@
 	let loading = $state(false);
 	let error = $state('');
 	let redirectUrl = $state('/');
-	let signInAttempt = $state<ClerkSignInAttempt | null>(null);
-	let secondFactorStrategy = $state<ClerkSignInSecondFactorStrategy>('email_code');
+	let signInAttempt = $state<SignInResource | null>(null);
+	let secondFactorStrategy = $state<'email_code' | 'phone_code' | 'totp'>('email_code');
 	const rateLimiter = createClientRateLimiter();
 
 	function goToRedirect(path: string) {
@@ -36,15 +34,15 @@
 		return goto(path).catch(() => window.location.assign(path));
 	}
 
-	function isEmailFactor(factor: ClerkSupportedSecondFactor): factor is EmailFactor {
+	function isEmailFactor(factor: SignInSecondFactor) {
 		return factor.strategy === 'email_code';
 	}
 
-	function isPhoneFactor(factor: ClerkSupportedSecondFactor): factor is PhoneFactor {
+	function isPhoneFactor(factor: SignInSecondFactor) {
 		return factor.strategy === 'phone_code';
 	}
 
-	function isTotpFactor(factor: ClerkSupportedSecondFactor): factor is TotpFactor {
+	function isTotpFactor(factor: SignInSecondFactor) {
 		return factor.strategy === 'totp';
 	}
 

@@ -2,6 +2,7 @@
 	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import type { SignInResource } from '@clerk/shared/types';
 	import FormInput from '#lib/components/FormInput.svelte';
 	import SubmitButton from '#lib/components/SubmitButton.svelte';
 	import AuthPanel from '#lib/components/AuthPanel.svelte';
@@ -20,7 +21,7 @@
 	let confirmPassword = $state('');
 	let loading = $state(false);
 	let error = $state('');
-	let signInAttempt = $state<ClerkSignInAttempt | null>(null);
+	let signInAttempt = $state<SignInResource | null>(null);
 	const rateLimiter = createClientRateLimiter();
 	const PASSWORD_RESET_REDIRECT_MS = 2000;
 	const CLERK_CODE_OVERRIDES = { form_code_incorrect: 'Incorrect reset code. Please try again.' };

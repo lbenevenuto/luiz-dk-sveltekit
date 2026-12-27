@@ -42,6 +42,21 @@ describe('SocialLoginButtons', () => {
 		await vi.waitFor(() => expect(alertText()).toContain('Your account is locked.'));
 	});
 
+	it('tells Clerk which page the provider has to return to', async () => {
+		await unmount(component);
+		component = mount(SocialLoginButtons, { target: document.body, props: { redirectTo: '/dashboard?days=30' } });
+		signUp.mockRejectedValue({ errors: [{ code: 'external_account_exists' }] });
+		signIn.mockResolvedValue({
+			firstFactorVerification: { externalVerificationRedirectURL: new URL('#google', window.location.href) }
+		});
+		clickGoogle();
+		await vi.waitFor(() => expect(window.location.hash).toBe('#google'));
+
+		const redirectUrl = `${window.location.origin}/sso-callback?redirect_url=%2Fdashboard%3Fdays%3D30`;
+		expect(signUp).toHaveBeenCalledExactlyOnceWith({ strategy: 'oauth_google', redirectUrl });
+		expect(signIn).toHaveBeenCalledExactlyOnceWith({ strategy: 'oauth_google', redirectUrl });
+	});
+
 	it('shows an error when Clerk gives no provider address', async () => {
 		signUp.mockResolvedValue({ verifications: { externalAccount: { externalVerificationRedirectURL: null } } });
 		clickGoogle();
