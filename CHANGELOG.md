@@ -1,3 +1,11 @@
+## [1.10.29](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.28...v1.10.29) (2026-12-27)
+
+### 🔧 Chores
+
+* clean up the small leftovers of the review ([#164](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/164)) ([e18bda7](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/e18bda7961cc32717ae660a15605dc97d69adac7))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.28...v1.10.29
+
 ## [1.10.28](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.27...v1.10.28) (2026-12-27)
 
 ### ♻️ Refactoring
