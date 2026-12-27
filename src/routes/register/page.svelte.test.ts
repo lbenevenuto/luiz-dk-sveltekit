@@ -52,6 +52,14 @@ describe('register page', () => {
 		vi.unstubAllGlobals();
 	});
 
+	it('sends a visitor who is already signed in home', async () => {
+		await unmount(component);
+		vi.stubGlobal('Clerk', { client: {}, user: { id: 'user_1' } });
+		component = mount(Register, { target: document.body });
+		await vi.advanceTimersByTimeAsync(0);
+		expect(goto).toHaveBeenCalledExactlyOnceWith('/');
+	});
+
 	it('signs in and goes home after the email is verified', async () => {
 		await submit({ 'input[type="text"]': '123456' });
 		expect(setActive).toHaveBeenCalledWith({ session: 'sess_1' });

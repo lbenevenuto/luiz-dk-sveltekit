@@ -48,6 +48,23 @@ describe('SocialLoginButtons', () => {
 		await vi.waitFor(() => expect(alertText()).toContain('An error occurred'));
 	});
 
+	it('names the chosen provider as connecting and locks both buttons', async () => {
+		signUp.mockReturnValue(new Promise(() => undefined));
+		clickGoogle();
+		flushSync();
+		const buttons = [...document.querySelectorAll('button')];
+		expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Continue with GitHub', 'Connecting…']);
+		expect(buttons.map((b) => b.disabled)).toEqual([true, true]);
+	});
+
+	it('asks Clerk for GitHub and unlocks both buttons when that fails', async () => {
+		signUp.mockRejectedValue({ errors: [{ code: 'too_many_requests', message: 'Too many requests.' }] });
+		[...document.querySelectorAll('button')].find((b) => b.textContent?.includes('GitHub'))?.click();
+		await vi.waitFor(() => expect(alertText()).toContain('Too many requests.'));
+		expect(signUp).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ strategy: 'oauth_github' }));
+		expect(document.querySelectorAll('button:disabled')).toHaveLength(0);
+	});
+
 	it('shows the Google button with the logo colors and text that Google requires', () => {
 		const google = [...document.querySelectorAll('button')].find((b) => b.textContent?.includes('Google'));
 		const colors = [...(google?.querySelectorAll('svg path') ?? [])].map((path) => path.getAttribute('fill'));
