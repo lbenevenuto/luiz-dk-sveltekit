@@ -66,6 +66,27 @@ describe('root layout header', () => {
 		expect(location.href).toBe('/');
 	});
 
+	it('follows Clerk when the user changes, for example after a sign-out in another tab', async () => {
+		type Listener = (state: { user: { firstName: string } | null }) => void;
+		let notify: Listener = () => undefined;
+		const addListener = (listener: Listener) => {
+			notify = listener;
+			return () => undefined;
+		};
+		vi.stubGlobal('Clerk', { client: {}, user: { firstName: 'Ada' }, addListener });
+		mountLayout(true);
+		await vi.advanceTimersByTimeAsync(0);
+		expect(header()).toContain('Ada');
+
+		notify({ user: { firstName: 'Grace' } });
+		flushSync();
+		expect(header()).toContain('Grace');
+
+		notify({ user: null });
+		flushSync();
+		expect(header()).toContain('Sign In');
+	});
+
 	// Clerk's buttons set their own `--accent` to colorPrimary, so `var(--accent)` would refer to itself.
 	it('does not give Clerk a color that its buttons redefine', async () => {
 		const load = vi.fn().mockRejectedValue(new Error('stop before the module keeps this load'));

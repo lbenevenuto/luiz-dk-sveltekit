@@ -7,8 +7,8 @@
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
-	import type { User } from '@clerk/backend';
-	import { getClerkUser, initializeClerk, subscribeToClerkState, waitForClerk } from '#lib/client/clerk.ts';
+	import { initializeClerk, waitForClerk } from '#lib/client/clerk.ts';
+	import type { ClerkInstance } from '#lib/client/clerk.ts';
 
 	interface LayoutData {
 		clerkPublishableKey: string;
@@ -25,7 +25,7 @@
 	} = $props();
 
 	let isMobileMenuOpen = $state(false);
-	let user = $state<User | null>(null);
+	let user = $state<ClerkInstance['user']>(null);
 	let clerkSettled = $state(false);
 	const isSignedOut = $derived(!user && (clerkSettled || !data.mayBeSignedIn));
 	const navLinks = $derived([
@@ -54,7 +54,7 @@
 
 		void (async () => {
 			try {
-				await initializeClerk({
+				const clerk = await initializeClerk({
 					publishableKey: data.clerkPublishableKey,
 					appearance: {
 						variables: {
@@ -74,9 +74,9 @@
 					}
 				});
 
-				user = getClerkUser();
-				unsubscribe = subscribeToClerkState(({ user: nextUser }) => {
-					user = nextUser;
+				user = clerk.user;
+				unsubscribe = clerk.addListener((state) => {
+					user = state.user;
 				});
 			} catch {
 				user = null;
