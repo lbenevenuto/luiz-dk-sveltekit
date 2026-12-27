@@ -9,22 +9,20 @@ import { getErrorMessage, sanitizeUrlForLog } from '#lib/utils/validation.ts';
 function trackAnalytics(request: Request, shortCode: string): void {
 	try {
 		const analytics = getAnalyticsAdapter();
-		if (analytics) {
-			const userAgent = request.headers.get('user-agent') || 'unknown';
-			const referrer = request.headers.get('referer') || 'direct';
-			const cf = request.cf as IncomingRequestCfProperties | undefined;
-			const country = cf?.country || 'unknown';
-			const ipHash = cf?.colo || 'unknown'; // Using colo as proxy for IP hash for privacy
+		const userAgent = request.headers.get('user-agent') || 'unknown';
+		const referrer = request.headers.get('referer') || 'direct';
+		const cf = request.cf as IncomingRequestCfProperties | undefined;
+		const country = cf?.country || 'unknown';
+		const ipHash = cf?.colo || 'unknown'; // Using colo as proxy for IP hash for privacy
 
-			waitUntil(
-				analytics.trackRedirect(shortCode, {
-					ipHash,
-					userAgent,
-					referrer,
-					country
-				})
-			);
-		}
+		waitUntil(
+			analytics.trackRedirect(shortCode, {
+				ipHash,
+				userAgent,
+				referrer,
+				country
+			})
+		);
 	} catch (err) {
 		logger.error('redirect.analytics_error', { shortCode, error: getErrorMessage(err) });
 	}
