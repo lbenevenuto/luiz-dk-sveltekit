@@ -1,14 +1,9 @@
-import { browser } from '$app/env';
-import type { User } from '@clerk/backend';
-
-type ClerkInstance = NonNullable<Window['Clerk']>;
+export type ClerkInstance = NonNullable<Window['Clerk']>;
 
 const DEFAULT_TIMEOUT_MS = 10_000;
-let clerkScriptPromise: Promise<ClerkInstance> | null = null;
 let clerkReadyPromise: Promise<ClerkInstance> | null = null;
 
 function getClerkInstance() {
-	if (!browser) return null;
 	return window.Clerk ?? null;
 }
 
@@ -55,22 +50,6 @@ function pollForClerk(get: () => ClerkInstance | null, timeoutMs: number, messag
 	});
 }
 
-function waitForClerkScript(timeoutMs: number): Promise<ClerkInstance> {
-	const existing = getClerkInstance();
-	if (existing) return Promise.resolve(existing);
-
-	if (!browser) {
-		return Promise.reject(new Error('Clerk is only available in the browser'));
-	}
-
-	clerkScriptPromise ??= pollForClerk(getClerkInstance, timeoutMs, 'Clerk script failed to load').catch((error) => {
-		clerkScriptPromise = null;
-		throw error;
-	});
-
-	return clerkScriptPromise;
-}
-
 export function initializeClerk(
 	options: Parameters<ClerkInstance['load']>[0],
 	timeoutMs = DEFAULT_TIMEOUT_MS
@@ -83,7 +62,8 @@ export function initializeClerk(
 	}
 
 	clerkReadyPromise = (async () => {
-		const clerk = await waitForClerkScript(timeoutMs);
+		const clerk =
+			getClerkInstance() ?? (await pollForClerk(getClerkInstance, timeoutMs, 'Clerk script failed to load'));
 		if (!clerk.client) {
 			// The layout defers both scripts in order, so the components are missing here only when their script failed.
 			const ui = { ClerkUI: window.__internal_ClerkUICtor };
@@ -102,10 +82,6 @@ export function waitForClerk(timeoutMs = DEFAULT_TIMEOUT_MS): Promise<ClerkInsta
 	const existing = getClerkClient();
 	if (existing) return Promise.resolve(existing);
 
-	if (!browser) {
-		return Promise.reject(new Error('Clerk is only available in the browser'));
-	}
-
 	return clerkReadyPromise ?? pollForClerk(getClerkClient, timeoutMs, 'Clerk failed to initialize');
 }
 
@@ -120,21 +96,4 @@ export async function activateSession(clerk: ClerkInstance, session: string, des
 		window.location.assign(destination);
 		return false;
 	}
-}
-
-export function getClerkUser(): User | null {
-	return getClerkClient()?.user ?? null;
-}
-
-export function subscribeToClerkState(
-	callback: (state: { user: User | null; session: ClerkSession | null }) => void
-): () => void {
-	const clerk = getClerkClient();
-	if (!clerk) {
-		return () => undefined;
-	}
-
-	return clerk.addListener(({ user, session }) => {
-		callback({ user, session });
-	});
 }

@@ -117,6 +117,19 @@ describe('clerk client helpers', () => {
 		expect((error as Error).message).toBe('Clerk initialization timed out');
 	});
 
+	it('starts over on the next call when the script did not arrive', async () => {
+		const { initializeClerk } = await loadClerkModule();
+		const start = initializeClerk({ publishableKey: 'pk_test' }, 5000);
+		const failure = expect(start).rejects.toThrow('Clerk script failed to load');
+		await vi.advanceTimersByTimeAsync(5000);
+		await failure;
+
+		const stub = createClerkStub({ load: vi.fn(async () => undefined), client: undefined });
+		getTestWindow().Clerk = stub;
+		await expect(initializeClerk({ publishableKey: 'pk_test' }, 5000)).resolves.toBe(stub);
+		expect(stub.load).toHaveBeenCalledOnce();
+	});
+
 	it('leaves the page alone when the new session becomes active', async () => {
 		const { activateSession } = await loadClerkModule();
 		const assign = vi.fn();
