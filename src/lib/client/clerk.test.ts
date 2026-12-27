@@ -1,9 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$app/env', () => ({
-	browser: true
-}));
-
 function getTestWindow(): Window & { Clerk?: Window['Clerk'] } {
 	return globalThis as typeof globalThis & Window & { Clerk?: Window['Clerk'] };
 }
@@ -20,8 +16,6 @@ function createClerkStub(overrides: Partial<NonNullable<Window['Clerk']>> = {}):
 		session: null,
 		signOut: vi.fn(),
 		addListener: vi.fn(() => () => undefined),
-		openSignIn: vi.fn(),
-		openSignUp: vi.fn(),
 		setActive: vi.fn(),
 		mountUserProfile: vi.fn(),
 		unmountUserProfile: vi.fn(),
@@ -49,7 +43,7 @@ describe('clerk client helpers', () => {
 
 	it('waits for the script global before resolving', async () => {
 		const { initializeClerk } = await loadClerkModule();
-		const promise = initializeClerk({ publishableKey: 'pk_test' }, 5000);
+		const promise = initializeClerk({}, 5000);
 
 		// Simulate the Clerk script appearing on window
 		const stub = createClerkStub();
@@ -76,9 +70,9 @@ describe('clerk client helpers', () => {
 			client: undefined as unknown as NonNullable<Window['Clerk']>['client']
 		});
 
-		const clerk = await initializeClerk({ publishableKey: 'pk_test' }, 5000);
+		const clerk = await initializeClerk({}, 5000);
 
-		expect(load).toHaveBeenCalledWith({ publishableKey: 'pk_test', ui: { ClerkUI: undefined } });
+		expect(load).toHaveBeenCalledWith({ ui: { ClerkUI: undefined } });
 		expect(clerk.client).toBeDefined();
 		await expect(waitForClerk(5000)).resolves.toBe(clerk);
 	});
@@ -93,9 +87,9 @@ describe('clerk client helpers', () => {
 			client: undefined
 		});
 
-		await initializeClerk({ publishableKey: 'pk_test' }, 5000);
+		await initializeClerk({}, 5000);
 
-		expect(load).toHaveBeenCalledWith({ publishableKey: 'pk_test', ui: { ClerkUI } });
+		expect(load).toHaveBeenCalledWith({ ui: { ClerkUI } });
 	});
 
 	it('rejects when Clerk.load never resolves', async () => {
@@ -107,7 +101,7 @@ describe('clerk client helpers', () => {
 
 		// Attach the rejection handler before advancing timers so
 		// the re-throw in the .catch() chain is not reported as unhandled
-		const rejection = initializeClerk({ publishableKey: 'pk_test' }, 5000).catch((e: unknown) => e);
+		const rejection = initializeClerk({}, 5000).catch((e: unknown) => e);
 
 		// Advance past the withTimeout deadline to trigger rejection
 		await vi.advanceTimersByTimeAsync(5000);
@@ -119,14 +113,14 @@ describe('clerk client helpers', () => {
 
 	it('starts over on the next call when the script did not arrive', async () => {
 		const { initializeClerk } = await loadClerkModule();
-		const start = initializeClerk({ publishableKey: 'pk_test' }, 5000);
+		const start = initializeClerk({}, 5000);
 		const failure = expect(start).rejects.toThrow('Clerk script failed to load');
 		await vi.advanceTimersByTimeAsync(5000);
 		await failure;
 
 		const stub = createClerkStub({ load: vi.fn(async () => undefined), client: undefined });
 		getTestWindow().Clerk = stub;
-		await expect(initializeClerk({ publishableKey: 'pk_test' }, 5000)).resolves.toBe(stub);
+		await expect(initializeClerk({}, 5000)).resolves.toBe(stub);
 		expect(stub.load).toHaveBeenCalledOnce();
 	});
 

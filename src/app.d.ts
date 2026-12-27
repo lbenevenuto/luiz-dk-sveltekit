@@ -45,8 +45,6 @@ declare global {
 			| 'addListener'
 			| 'signOut'
 			| 'setActive'
-			| 'openSignIn'
-			| 'openSignUp'
 			| 'mountUserProfile'
 			| 'unmountUserProfile'
 			| 'handleRedirectCallback'
