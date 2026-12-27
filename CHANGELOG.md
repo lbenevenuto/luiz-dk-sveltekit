@@ -1,3 +1,15 @@
+## [1.10.27](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.26...v1.10.27) (2026-12-27)
+
+### ♻️ Refactoring
+
+* **server:** remove code that can never run ([#160](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/160)) ([9401d0f](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/9401d0feb910716506d37e404c3becd4b71b1ead))
+
+### 👷 CI/CD
+
+* **deploy:** run one deploy at a time ([#159](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/159)) ([dc01665](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/dc0166597227c7e0ef173e60e55a2430e8f30bed))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.26...v1.10.27
+
 ## [1.10.26](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.25...v1.10.26) (2026-12-26)
 
 ### ♻️ Refactoring
