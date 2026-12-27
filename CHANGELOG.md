@@ -1,3 +1,13 @@
+## [1.10.28](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.27...v1.10.28) (2026-12-27)
+
+### ♻️ Refactoring
+
+* **auth:** share the loading block and the provider buttons ([#161](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/161)) ([863fb2c](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/863fb2c627d43bb6c50ad022738ada0ca688de1c))
+* **auth:** shorten the Clerk helper ([#162](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/162)) ([aa480ca](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/aa480ca1194841b266900ee554c070c68eea6501))
+* **auth:** use Clerk's official types ([#163](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/163)) ([1ff6145](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/1ff614598753ed5ea1765e1bbe858908cb0b01c3))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.27...v1.10.28
+
 ## [1.10.27](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.26...v1.10.27) (2026-12-27)
 
 ### ♻️ Refactoring
