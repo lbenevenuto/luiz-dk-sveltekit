@@ -39,8 +39,8 @@ export default defineConfig({
 			// Coverage tracks .ts only; .svelte files are excluded even when rendered in tests.
 			include: ['src/**/*.ts'],
 			exclude: ['src/**/*.test.ts', 'src/**/*.d.ts'],
-			// Floor of the current numbers: ratchet up as coverage grows, never down.
-			thresholds: { statements: 81, branches: 73, functions: 75, lines: 82 }
+			// About one point below the current numbers: ratchet up as coverage grows, never down.
+			thresholds: { statements: 89, branches: 82, functions: 89, lines: 90 }
 		},
 
 		projects: [
