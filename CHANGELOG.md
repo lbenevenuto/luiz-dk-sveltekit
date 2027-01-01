@@ -1,3 +1,14 @@
+## [1.10.30](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.29...v1.10.30) (2027-01-01)
+
+### 🔧 Chores
+
+* **deps:** fix minimatch and glob advisories ([#166](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/166)) ([a7c8258](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/a7c8258873688412cd8c69e6aeaea19d8a4aa88b))
+* **deps:** update node dependencies ([#165](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/165)) ([780c99a](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/780c99a1b1a049e4d58be4918b7536c106412f1d))
+* **deps:** update Sentry to 11.30.0 ([#168](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/168)) ([4333962](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/433396273dd5ce6d04764a8bc734918c1b705fbf))
+* **deps:** update SvelteKit to 3.7.1 and Svelte to 5.64.0 ([#167](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/167)) ([441c87f](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/441c87fde4ee7cd833b9298567da1f861a20ce33))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.29...v1.10.30
+
 ## [1.10.29](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.28...v1.10.29) (2026-12-27)
 
 ### 🔧 Chores
