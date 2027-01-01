@@ -1,3 +1,11 @@
+## [1.10.31](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.30...v1.10.31) (2027-01-01)
+
+### 🔧 Chores
+
+* **deps:** update the lint tooling ([#169](https://github.com/lbenevenuto/luiz-dk-sveltekit/issues/169)) ([016a001](https://github.com/lbenevenuto/luiz-dk-sveltekit/commit/016a0018d929061b14276451d3d31033a616c23c))
+
+**Full Changelog**: https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.30...v1.10.31
+
 ## [1.10.30](https://github.com/lbenevenuto/luiz-dk-sveltekit/compare/v1.10.29...v1.10.30) (2027-01-01)
 
 ### 🔧 Chores
