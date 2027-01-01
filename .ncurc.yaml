@@ -1,6 +1,6 @@
 # npm-check-updates configuration.
 reject:
-  # typescript-eslint@8.77.0 (latest) caps typescript at "<6.1.0", and 6.0.3 is
-  # the last 6.x. Revisit once typescript-eslint accepts TS 7, which has no
-  # tsserver bin.
+  # typescript-eslint@8.79.0 (latest) caps typescript at "<6.1.0", and 6.0.3 is
+  # the last 6.x. Its experimental TS 7.1 support still needs TS 6 installed as
+  # `typescript`. Revisit once it accepts TS 7 there. TS 7 has no tsserver bin.
   - typescript
